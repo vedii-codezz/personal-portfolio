@@ -41,12 +41,17 @@ personal-portfolio/
 │   └── ornaments.ts         # per-font ornament placement map
 ├── lib/                     # small helpers (reduced-motion hook, etc.)
 ├── public/
-│   ├── fonts/               # Samarkan, Burgundia, Cormorant Garamond (woff2), supplied by Vedii
+│   ├── fonts/               # one folder per family: samarkan/, burgundia/ (git-ignored), cormorant-garamond/
 │   ├── images/              # portrait, screenshots (optimized)
 │   ├── svg/alpona/          # source SVGs for strokes
 │   └── files/               # resume PDF
-└── postcss.config.mjs       # Tailwind v4 PostCSS plugin (from scaffold)
+├── next.config.ts           # Tailwind v4 via @tailwindcss/turbopack loader (from scaffold)
+└── eslint.config.mjs
 ```
+
+Folders appear as their first file lands. Phase 1 created only `app/` and `public/fonts/`.
+
+Scaffold facts (Phase 1): Next.js 16.5.1, React 19.3.1, Tailwind CSS 4.3.3, Motion 15. `create-next-app --empty` defaults left on: Cache Components and Partial Prefetching. No `postcss.config` file; Tailwind runs through the Turbopack loader in `next.config.ts`.
 
 ## Page and section flow
 Single route `/`. Order top to bottom:
@@ -91,4 +96,4 @@ Content lives in typed TypeScript objects under `content/`. No CMS. Copy source 
 
 ## Open architecture questions
 - Main display font (Samarkan or Burgundia): Vedii decides from `/type-specimen`.
-- Font files and licences: TODO: ask Vedii.
+- Font licences (Burgundia, Samarkan) and woff2 conversion: TODO: ask Vedii. See `Design.md` font table.

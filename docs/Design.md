@@ -149,10 +149,22 @@ The `@theme` block is the single source: Tailwind generates the CSS variables (`
 
 ### Loading
 - All three load with `next/font/local` from `public/fonts/`. No font downloads from any CDN or Google Fonts.
-- Font files needed in `public/fonts/` (woff2 preferred):
-  - Samarkan: TODO: ask Vedii for the file and its licence (commercial/web use allowed?)
-  - Burgundia: TODO: ask Vedii for the file and its licence
-  - Cormorant Garamond: weights 500, 600, 700 (+ italic 500 if wanted). TODO: ask Vedii for the files
+- Font files in `public/fonts/` (received 2026-12-09; metadata read with `fc-scan`):
+
+| Path | Family | Format | Weight | Licence |
+|---|---|---|---|---|
+| `samarkan/SAMAN___.TTF` | Samarkan | TrueType | 400 (Normal), single style | Shareware (Titivillus Foundry, 1993/1995), see `samarkan/README.TXT`. Free to redistribute unaltered with the readme. **Use asks for a $7.50 registration.** Converting to woff2 counts as altering. |
+| `burgundia/Burgundia_PERSONAL_USE_ONLY.otf` | Burgundia PERSONAL USE | OpenType (CFF) | 400 (Regular), single style | **Personal use only, per the file name. No licence file was included.** Not committed to git. |
+| `cormorant-garamond/CormorantGaramond-VariableFont_wght.ttf` | Cormorant Garamond | TrueType variable | wght axis 300 to 700 | SIL OFL 1.1 (`OFL.txt`): web and commercial use allowed |
+| `cormorant-garamond/CormorantGaramond-Italic-VariableFont_wght.ttf` | Cormorant Garamond Italic | TrueType variable | wght axis 300 to 700 | SIL OFL 1.1 |
+| `cormorant-garamond/static/CormorantGaramond-{Light,Regular,Medium,SemiBold,Bold}.ttf` | Cormorant Garamond | TrueType static | 300, 400, 500, 600, 700 | SIL OFL 1.1 |
+| `cormorant-garamond/static/CormorantGaramond-{LightItalic,Italic,MediumItalic,SemiBoldItalic,BoldItalic}.ttf` | Cormorant Garamond Italic | TrueType static | 300, 400, 500, 600, 700 | SIL OFL 1.1 |
+
+- **Cormorant weights 500, 600 and 700 are all present** (static Medium, SemiBold and Bold, and the variable font covers 300 to 700). None missing.
+- Samarkan and Burgundia have one weight each, so headings use their single regular weight. Never synthesize bold for them (`font-synthesis: none`).
+- The folders are split by family because the Samarkan readme (`README.TXT`) and the Cormorant readme (`README.txt`) differ only by case. They would collide on macOS and Windows.
+- **No woff2 files yet.** The TTFs are large (Cormorant static ~400 to 670 KB each, variable ~1 MB). Phase 2 must use either the variable font alone or only the 500/600/700 statics, and decide on woff2 conversion (needs a converter tool, and Samarkan's licence forbids altering). TODO: ask Vedii.
+- Licence blockers before deploy: Burgundia (personal use only) and Samarkan (shareware registration). TODO: ask Vedii.
 - `display: "swap"`. Fallbacks: display `Georgia, serif`; body `"Times New Roman", serif`. Use `adjustFontFallback` to limit layout shift.
 - Exposed as CSS variables `--font-samarkan`, `--font-burgundia`, `--font-cormorant`, then mapped in `@theme` as `--font-display` and `--font-body`.
 - Check that Samarkan and Burgundia cover every character in Vedii's name and section titles (Latin only assumed; TODO: ask Vedii if any Bengali text appears in headings).
@@ -266,6 +278,7 @@ Stroke-draw on `stroke-dashoffset` (details and timing in `Motion.md`):
 
 ## Open design questions
 - Main display font: Samarkan or Burgundia (decide from `/type-specimen`).
-- Font files and licences for all three faces.
+- Licences: Burgundia (personal use only) and Samarkan (shareware registration). See the font table above.
+- Font file format and size: woff2 conversion and which Cormorant files to ship.
 - Which letters of the name get ornaments (after font choice).
 - Roles for the 12 reserved colours, or leave them unused.

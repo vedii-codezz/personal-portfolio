@@ -2,6 +2,18 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Phase 1 (Setup) done
+- Vedii confirmed Amaranth as the body-size accent colour.
+- Vedii accepted the ~4.2s hero timing for now.
+- Scaffolded with `create-next-app --empty` (TypeScript, Tailwind v4, ESLint, App Router, no `src/`, no React Compiler, no AGENTS.md). Next 16.5.1, React 19.3.1, Tailwind 4.3.3. Added `motion` (^15.0.2) as the only extra dependency.
+- Kept scaffold defaults Cache Components and Partial Prefetching on. Tailwind runs through the Turbopack loader in `next.config.ts`; there is no PostCSS config.
+- Fonts arrived in `fonts/`, not `public/fonts/`. Moved them to `public/fonts/<family>/` (one folder per family, since `README.TXT` and `README.txt` would collide on case-insensitive disks). Full table in `Design.md`.
+- Cormorant Garamond 500, 600 and 700 are all present (static and variable). None missing.
+- **Licence flags:** Burgundia is "personal use only" with no licence file, so `public/fonts/burgundia/` is git-ignored until cleared. Samarkan is shareware: free to redistribute unaltered, but using it asks for a $7.50 registration.
+- Font files are TTF/OTF, not woff2, and large. Phase 2 must pick files and decide on conversion.
+- `npm run build` and `npm run lint` pass. Placeholder home page only.
+- Empty folders from the planned structure are not created; each appears with its first file.
+
 ## 2026-12-09: Design system revision
 - Palette expanded to 27 named colours (see `Design.md`). Only these may be used. Tailwind defaults removed with `--color-*: initial`.
 - Roles: backgrounds Ivory Bloom, Honey Oatmilk, Chalk, Waterlight. Dark/text Espresso, Rose Ink, Wineblossom, Cacao Bark. Lotus/accents Petal Dust, Thulian Pink, Amaranth, Powder Rose. Leaf/water details Olive Grove, Pomelo Olive, Brook Green. The other 12 colours are tokens with no role yet.
@@ -23,13 +35,16 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "chore: Phase 1 setup" (scaffold, motion, fonts moved to public/fonts, docs updated).
 - 2026-12-09: Commit "docs: project documentation".
 - 2026-12-09: Rewrote `Design.md` (palette, contrast tables, typography, ornaments). Updated Architecture, Rules, Phases and Motion to match.
 - 2026-12-09: Created `CLAUDE.md` and `docs/` with PRD, Architecture, Rules, Phases, Design, Memory, Motion, Content.
 - 2026-12-09: `git init` on branch `master`.
 
 ## Open questions (for Vedii)
-- Font files for Samarkan, Burgundia and Cormorant Garamond (weights 500/600/700), and their licences for web use.
+- Burgundia licence: buy a commercial/web licence, or drop it? (personal use only; blocks deploy if chosen)
+- Samarkan: register the shareware ($7.50) before deploy?
+- Font files: convert to woff2 (needs a converter tool, and Samarkan's licence forbids altering), or ship TTF/OTF? Ship the Cormorant variable font or only the 500/600/700 statics?
 - Main display font: Samarkan or Burgundia (after `/type-specimen`).
 - Which letters of the name carry ornaments (after the font choice).
 - Roles for the 12 reserved colours, or leave unused.
@@ -44,7 +59,6 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Custom domain and GitHub repo name.
 - Alpona motif: traditional pattern or custom drawing?
 - Preloader skip button: yes or no?
-- Is ~4.2s to a fully settled hero acceptable?
 
 ## Decisions pending approval
-- Phase 1 start. Waiting for Vedii's go-ahead.
+- Phase 2 start. Waiting for Vedii's go-ahead.
