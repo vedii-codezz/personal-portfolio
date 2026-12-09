@@ -8,7 +8,7 @@ import { minorProjects } from "@/content/work";
 /** Quieter section: two editorial rows. */
 export function MinorWorks() {
   return (
-    <section id="minor" aria-labelledby="minor-title" className="border-t border-chalk py-24 md:py-32">
+    <section id="minor" aria-labelledby="minor-title" className="py-24 md:py-32">
       <Container>
         <SectionHeading id="minor-title">Minor Project Works</SectionHeading>
         <ul className="mt-12 border-t border-chalk">

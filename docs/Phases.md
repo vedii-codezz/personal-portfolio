@@ -50,7 +50,7 @@ Work one phase at a time. Each phase ends with a check. Do not start the next ph
   - Reduced motion and no JS: everything visible, no scroll-linked movement.
 - **Done when:** All five chapters plus Minor and Fun render from `content/work.ts`, and every GitHub and Live link works. Everything is readable by scrolling alone (no tabs, carousels, click-to-reveal, flip cards or modals). Finora's contribution reads as the demo video and pitch speech, and Luma's unbuilt AI features are labelled as planned. Reduced-motion and no-JS views show all content. CLS stays 0, first-load JS stays within budget, and the keyboard and mobile passes are clean.
 
-## Phase 5: My Story, Tech Stack, Contact
+## Phase 5: My Story, Tech Stack, Contact (built 2026-12-09, awaiting Vedii's review)
 - **Goal:** The rest of the scroll: three story chapters on one long vine, then Tech Stack, Contact and footer.
 - **Tasks:**
   - Build the vine SVG that draws as the user scrolls (Motion `useScroll` + `pathLength`).

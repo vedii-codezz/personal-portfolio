@@ -2,6 +2,27 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Phase 5 (My Story, dividers, Tech Stack, Contact, footer) built
+- **My Story:** three chapters from Vedii's facts (`content/story.ts`), each tagged "from Vedii, confirm" in dev only.
+  - Education: Techno India University, B.Tech CSE (AI/ML), Aug 2025 to Aug 2029, CGPA 9.1 / SGPA 9.16, 9.04.
+  - Gemma buildathon: GDG TIU, July 24–25, 2026, team The Orchestrators, 2nd runner-up, role = demo video and pitch speech. Kaggle winners and writeup links.
+  - Hackrit: GDG TIU, Sept 10–11, 2026, 24-hour on-campus, participated.
+  - Certificate links: dev-only TODOs, left out of production until the files arrive. No other achievements claimed.
+- **Vine:** one slender stretched stem, plus three original lotus nodes (five fanned petals, spiral tendril, teardrop leaves, dots) in the spirit of the reference; not traced. No cards, no "Continued" control.
+- **Mechanism:** new `ScrollVar` writes scroll progress to the CSS variable `--p`; CSS turns it into `stroke-dashoffset`, petal `rotate` and dot `opacity`. Unset `--p` = 1, so no-JS and reduced-motion views show the full vine, open lotuses and drawn dividers. The lotus is scroll-linked (closes when scrolling back up); Motion.md is updated, replacing "animates once".
+- **Dividers:** six `AlponaDivider`s (Pomelo Olive, our own design), replacing the old border lines between major sections.
+- **Tech Stack:** 4 groups and 19 `Tag`s, each group with its own `StackMotif`.
+- **Contact:** heading + three large Cormorant links. The email breaks only before "@" (`<wbr>`) on phones.
+- **Footer:** lotus mark, "© 2026 Bedantika Mondal" (full name for the copyright line), Email / GitHub / LinkedIn, Back to top (`#top`). The year uses a `"use cache"` component, because Next 16 Cache Components refuses a bare `new Date()` while prerendering. The page stays static.
+- `SectionStub` deleted. The lotus path moved to `components/illustrations/lotus.ts` and is shared by the preloader and the footer.
+- **JS:** about 148 KB transferred, the same as after Phase 4.
+- **Verified** (production build, Chrome, 1440px and 390px):
+  - The vine is part-drawn as the story enters and the lotuses open in turn; dividers draw on scroll.
+  - 19 stack items. All header anchors land 64px from the top, and Back to top returns to 0. CLS 0.
+  - Reduced motion: no `--p` anywhere and no progress line. No-JS HTML: all story, contact and footer text, no tags.
+  - Lint and build pass.
+- Not checked: whether the Kaggle links resolve (not fetched); real-device scroll smoothness.
+
 ## 2026-12-09: Phase 4 (Selected Work scroll chapters) built
 - Certificates: no separate section. Plain links to BedantikaMondal-Buildathon and BedantikaMondal-Hackrit go in My Story chapters 2 and 3 (Phase 5), as TODO until Vedii sends the files. No Certificates remnants are left in nav or docs.
 - Built:
@@ -130,6 +151,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "feat: Phase 5 story, dividers, stack, contact".
 - 2026-12-09: Commit "feat: Phase 4 work scroll chapters".
 - 2026-12-09: Commit "feat: Phase 3 hero copy from content merge".
 - 2026-12-09: Commit "docs: content merge".
@@ -159,7 +181,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Any Bengali text in headings? (Cormorant subset is Latin only.)
 - Project details: confirm the README drafts (Finora, Veyra, Aptly, Luma, Chroma Lab, Itera); fill Nikot-e-Metro (no README); areas for Veyra, Aptly, Luma; results; contribution for Veyra and Luma (solo or team?).
 - Certificate files: BedantikaMondal-Buildathon and BedantikaMondal-Hackrit (linked from My Story chapters 2 and 3).
-- Story copy for the three chapters.
+- Confirm the My Story facts (tagged "from Vedii, confirm").
 - Resume PDF.
 - Meta description and location.
 - Custom domain and GitHub repo name.

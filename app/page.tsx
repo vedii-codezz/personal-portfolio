@@ -1,11 +1,15 @@
+import { AlponaDivider } from "@/components/illustrations/AlponaDivider";
 import { INTRO_SCRIPT } from "@/components/motion/intro-script";
 import { Preloader } from "@/components/motion/Preloader";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
+import { Contact } from "@/components/sections/Contact";
 import { FunProject } from "@/components/sections/FunProject";
 import { Hero } from "@/components/sections/Hero";
 import { MinorWorks } from "@/components/sections/MinorWorks";
-import { SectionStub } from "@/components/sections/SectionStub";
+import { MyStory } from "@/components/sections/MyStory";
 import { SelectedWork } from "@/components/sections/SelectedWork";
+import { TechStack } from "@/components/sections/TechStack";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 
 export default function Home() {
@@ -17,13 +21,20 @@ export default function Home() {
       <SiteHeader />
       <main id="main">
         <Hero />
+        <AlponaDivider />
         <SelectedWork />
+        <AlponaDivider />
         <MinorWorks />
+        <AlponaDivider />
         <FunProject />
-        <SectionStub id="story" title="My Story" />
-        <SectionStub id="stack" title="Tech Stack" />
-        <SectionStub id="contact" title="Have something in mind? Let’s make it real." />
+        <AlponaDivider />
+        <MyStory />
+        <AlponaDivider />
+        <TechStack />
+        <AlponaDivider />
+        <Contact />
       </main>
+      <SiteFooter />
     </>
   );
 }

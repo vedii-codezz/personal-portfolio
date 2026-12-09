@@ -268,3 +268,23 @@ html {
   opacity: 1 !important;
   transform: none !important;
 }
+
+/* ------------------------------------------------------------------
+   Scroll-drawn line art (vine, lotuses, alpona dividers). --p comes from
+   ScrollVar; unset means 1 (no JS, reduced motion): fully drawn and open.
+   Animates only stroke-dashoffset, transform and opacity.
+   ------------------------------------------------------------------ */
+.draw-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--p, 1));
+}
+
+.draw-dot {
+  opacity: var(--p, 1);
+}
+
+.lotus-petal {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: rotate(calc(var(--a) * (0.12 + 0.88 * var(--p, 1))));
+}

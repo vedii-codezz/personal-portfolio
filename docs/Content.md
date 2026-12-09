@@ -124,24 +124,29 @@ A short, playful section with a link. Not a rebuild of the pet on this site.
 - **Label above the title:** Fun project. **Buttons:** Live (primary), GitHub (secondary).
 
 ## My Story
-One continuous vine, three chapters, one lotus per chapter. Chapters in this order only. There is no separate Certificates section: certificates are plain links inside the chapter they belong to.
+One long section: one slender vine that draws as you scroll, three chapters in this order, one lotus per chapter that opens as the chapter enters. No chapter cards, no "Continued" control, tight spacing. There is no separate Certificates section: certificates are plain links inside their chapter.
 
-### Chapter 1: Education
-- **Heading:** TODO: ask Vedii
-- **Body:** TODO: ask Vedii (role: CSE student specializing in AI/ML)
-- **Lotus label:** TODO: ask Vedii
+Facts below were supplied by Vedii (2026-12-09) and are marked "from Vedii, confirm" (dev-only tag) until she signs off. No other achievements are claimed.
 
-### Chapter 2: Build with Gemma buildathon
-- **Heading:** TODO: ask Vedii
-- **Body:** TODO: ask Vedii
-- **Lotus label:** TODO: ask Vedii
-- **Certificate (plain link):** BedantikaMondal-Buildathon. File: TODO: ask Vedii (planned path `public/files/certificates/BedantikaMondal-Buildathon.pdf`)
+### 1. Education
+- **Heading:** Education
+- **Where:** Techno India University
+- **What:** B.Tech CSE (AI/ML)
+- **When:** Aug 2025 to Aug 2029
+- **Grades:** CGPA 9.1 (SGPA 9.16 in semester 1, 9.04 in semester 2)
 
-### Chapter 3: Hackrit
-- **Heading:** TODO: ask Vedii
-- **Body:** TODO: ask Vedii
-- **Lotus label:** TODO: ask Vedii
-- **Certificate (plain link):** BedantikaMondal-Hackrit. File: TODO: ask Vedii (planned path `public/files/certificates/BedantikaMondal-Hackrit.pdf`)
+### 2. Build with Gemma buildathon
+- **Heading:** Build with Gemma buildathon
+- **Meta:** GDG TIU · July 24–25, 2026
+- **Body:** Team The Orchestrators built "Multi-Agent Personal CFO" (Finora) and placed 2nd runner-up. My role: the demo video and the pitch speech.
+- **Links:** Kaggle winners page https://www.kaggle.com/competitions/gemma-ai-buildathon/hackathon-winners · Team writeup https://www.kaggle.com/competitions/gemma-ai-buildathon/writeups/multi-agent-personal-cfo
+- **Certificate (plain link):** BedantikaMondal-Buildathon. File: TODO: ask Vedii (planned path `public/files/certificates/BedantikaMondal-Buildathon.pdf`). Dev only until the file arrives.
+
+### 3. Hackrit
+- **Heading:** Hackrit
+- **Meta:** GDG TIU · Sept 10–11, 2026
+- **Body:** A 24-hour on-campus hackathon organised by GDG TIU. I participated.
+- **Certificate (plain link):** BedantikaMondal-Hackrit. File: TODO: ask Vedii (planned path `public/files/certificates/BedantikaMondal-Hackrit.pdf`). Dev only until the file arrives.
 
 ## Tech Stack
 Exactly 19 items in 4 labelled groups, all visible at once (no flipping, no hover-to-reveal).
@@ -158,13 +163,11 @@ These are Vedii's skills. They don't change this site's own stack (no GSAP here)
 
 ## Contact
 - **Heading:** Have something in mind? Let's make it real.
-- **Email:** bedantikamondal28@gmail.com (mailto link)
-- **Links:** GitHub, LinkedIn (see Site meta), resume
+- **Links (large serif text links):** bedantikamondal28@gmail.com (mailto) · GitHub · LinkedIn
 - No contact form.
 
 ## Footer
-- Minimal: name, year (generated at build time) and a "Back to top" link.
-- **Line:** TODO: ask Vedii (optional)
+- Lotus mark, "© {year} Bedantika Mondal" (year generated at build time), social links (Email, GitHub, LinkedIn), "Back to top".
 
 ## Accessibility and SEO copy
 - **Skip link:** Skip to content

@@ -5,7 +5,7 @@ import { WorkChapter } from "./WorkChapter";
 
 export function SelectedWork() {
   return (
-    <section id="work" aria-labelledby="work-title" className="pt-24 md:pt-32">
+    <section id="work" aria-labelledby="work-title" className="pt-16 md:pt-24">
       <Container className="pb-12 md:pb-16">
         <SectionHeading id="work-title">Selected Work</SectionHeading>
       </Container>

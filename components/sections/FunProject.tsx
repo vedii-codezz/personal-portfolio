@@ -7,7 +7,7 @@ import { funProject } from "@/content/work";
 /** Short, playful section: a line, a small drawing, two links. Not a rebuild of the app. */
 export function FunProject() {
   return (
-    <section id="fun" aria-labelledby="fun-title" className="border-t border-chalk bg-honey-oatmilk py-24 md:py-32">
+    <section id="fun" aria-labelledby="fun-title" className="bg-honey-oatmilk py-24 md:py-32">
       <Container className="grid items-center gap-10 md:grid-cols-12">
         <ScrollReveal rise={32} className="md:col-span-3">
           <PenguMark className="mx-auto w-28 -rotate-6 md:w-36" />

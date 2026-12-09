@@ -29,8 +29,9 @@ The page is one continuous scroll. Scroll-linked effects use Motion `useScroll` 
   - Details never sit inside a pinned, fixed-height panel, so long text can't be clipped on small screens.
   - **Implementation (Phase 4):** `ScrollReveal` and `ScrollProgress` call Motion `useScroll` and write `opacity` / `transform` straight onto the element in a `scrollYProgress.on("change")` handler, instead of using `<motion.div>`. Same effect, but the full motion component would add about 36 KB gzip; this way Phase 4 adds about 5 KB. `lib/useMotionAllowed.ts` gates everything: styles are applied only after hydration and only without reduced motion. `.scroll-reveal:focus-within` forces full visibility when a link inside gets keyboard focus.
   - Keyboard: tabbing to a button scrolls it into view, which reveals it.
-- **Alpona dividers:** between sections, a brook-green stroke draws from 0% to 100% as the divider crosses the middle of the viewport. Scroll-linked, not time-based.
-- **My Story vine:** the vine stroke draws as the reader scrolls through the section. Each chapter's lotus fills (petal to rose) when its node enters the viewport. Each lotus animates once.
+- **Alpona dividers:** between sections, a Pomelo Olive stroke (centre diamond, two mirrored curling arms, dots) draws from 0% to 100% as the divider moves from 95% to 55% of the viewport height. Scroll-linked, not time-based.
+- **My Story vine:** one slender Petal Dust stem draws (`stroke-dashoffset`) as the chapter list moves from "start 70%" to "end 55%". Each chapter's lotus opens as its chapter enters ("start 85%" to "start 45%"): five petals fan out from one base (`rotate`), and its spiral tendril draws while the leaves and dots fade in. It is scroll-linked, so it closes again if you scroll back up. This replaces the earlier "animates once" idea, to keep every effect following the scroll.
+- **Implementation (Phase 5):** `ScrollVar` (client) writes its own scroll progress into the CSS variable `--p`; CSS in `globals.css` ("Scroll-drawn line art") maps it to `stroke-dashoffset` (`.draw-path`, with `pathLength=1`), `opacity` (`.draw-dot`) and petal `rotate` (`.lotus-petal`). When `--p` is unset (no JS, reduced motion, before hydration) CSS treats it as 1: fully drawn, lotuses open. The stem is one SVG stretched to the list height (`preserveAspectRatio="none"`, nearly vertical, so the stroke stays even); the lotuses are separate SVGs, so they never distort.
 - **Reveal:** text blocks fade in with 16px rise, once, when 20% visible. No re-trigger on scroll up.
 
 ## Interaction
@@ -65,10 +66,10 @@ Implement with one shared hook in `lib/` (reduced motion via Motion's `useReduce
 ## Performance budgets (targets, verify in Phase 6)
 - Preloader and hero LCP: under 2.5s on a mid-range phone on 4G (Lighthouse mobile).
 - Cumulative Layout Shift: under 0.05.
-- Total JS on first load (gzipped): under 150 KB, including Motion. **Measured in Phase 4:** about 148 KB actually transferred (brotli). Re-gzipped, Next 16 + React 19 alone are 178 KB and the Phase 4 page is 183 KB, so the framework itself is close to the limit. Keep new client code small.
+- Total JS on first load (gzipped): under 150 KB, including Motion. **Measured in Phases 4 and 5:** about 148 KB actually transferred (brotli); Phase 5 added nothing measurable. Re-gzipped, Next 16 + React 19 alone are 178 KB and the Phase 4 page is 183 KB, so the framework itself is close to the limit. Keep new client code small.
 - Animated elements: at most ~10 on screen at once. No animation of more than 2 large SVGs at the same time.
 - Animation frame budget: 60fps on mid-range Android. Only `transform` and `opacity` animated.
-- Each alpona or lotus SVG: under 20 KB. Preloader lotus under 10 KB.
+- Each alpona or lotus SVG: under 20 KB. Preloader lotus under 10 KB. (All line art is inline and well under 2 KB each.)
 - No video or Lottie files in v1.
 - Fonts: Cormorant woff2 is 116.6 KB (both styles). Lora is managed by `next/font/google`. Target total font weight under ~250 KB; measure in Phase 6.
 

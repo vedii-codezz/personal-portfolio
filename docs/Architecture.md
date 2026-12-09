@@ -30,14 +30,15 @@ personal-portfolio/
 ├── components/
 │   ├── ui/                  # Button, Link, Tag, Container, SectionHeading, Todo (dev-only placeholder tag)
 │   ├── SiteHeader.tsx       # skip link + sticky anchor nav
-│   ├── motion/              # Preloader (+ intro-script.ts); later ScrollProgress, ScrollReveal, AlponaStroke
-│   ├── sections/            # Hero, SelectedWork + WorkChapter, MinorWorks, FunProject, MyStory, TechStack, Contact, Footer
+│   ├── SiteFooter.tsx       # lotus mark, year, social links, back to top
+│   ├── motion/              # Preloader (+ intro-script.ts), ScrollProgress, ScrollReveal, ScrollVar
+│   ├── sections/            # Hero, SelectedWork + WorkChapter, MinorWorks, FunProject, MyStory, TechStack, Contact
 │   ├── typography/          # OrnamentedHeading: DEFERRED, kept unused
-│   └── illustrations/       # lotus, alpona SVG components
+│   └── illustrations/       # lotus.ts, StoryLotus, AlponaDivider, StackMotif, ProjectMark, PenguMark
 │       └── ornaments.tsx    # Bud, Bloom, Tendril, Bindu, Flourish: DEFERRED, kept unused
 ├── content/                 # typed data objects mirroring Content.md
 │   ├── work.ts              # selected (5), minor (2) and fun (Pengu) projects (null = TODO, draft = from README)
-│   ├── story.ts
+│   ├── story.ts             # three chapters: facts from Vedii, links, certificate placeholders
 │   ├── stack.ts             # Tech Stack: 19 items in 4 groups
 │   ├── site.ts              # name, tagline, role, contact links, resume link, nav
 │   └── ornaments.ts         # Cormorant ornament placement map: DEFERRED, kept unused
@@ -85,13 +86,13 @@ Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noi
 | `ScrollReveal` | `WorkChapter`, `MinorWorks`, `FunProject` | Motion `useScroll` on its own element → opacity + translateY, written directly to the element's style (no `motion.div`). Static (fully visible) before hydration, without JS and with reduced motion |
 | `FieldText` | Work sections | Renders a `content/work.ts` field: drafts get a dev-only "draft from README, confirm" tag, and unknown fields a dev-only TODO (omitted in production) |
 | `ProjectMark`, `PenguMark` | `WorkChapter`, `FunProject` | Original decorative line art (alpona-style petals per project; a small penguin). `aria-hidden` |
-| `SectionStub` | `page.tsx` | Temporary full-height anchor targets for Story, Stack and Contact until Phase 5 |
-| `MyStory` | `page.tsx` | Long vine SVG drawn with Motion `useScroll` + `pathLength`, three `StoryChapter` nodes |
-| `StoryChapter` | `MyStory` | Text plus its lotus |
-| `TechStack` | `page.tsx` | 4 labelled groups from `content/stack.ts`, all visible |
+| `MyStory` | `page.tsx` | Chapter list from `content/story.ts`; one stretched stem SVG in a `ScrollVar`, and per chapter a `StoryLotus` in its own `ScrollVar` beside the text |
+| `StoryLotus` | `MyStory` | Original lotus node: five petals, spiral tendril, teardrop leaves, dots. Opens with `--p` |
+| `ScrollVar` | `MyStory`, `AlponaDivider` | Client: Motion `useScroll` → CSS variable `--p` on its own element. Unset (= fully drawn) without JS or with reduced motion |
+| `TechStack` | `page.tsx` | 4 labelled groups from `content/stack.ts`, all visible, each with a `StackMotif` |
 | `Contact` | `page.tsx` | Heading, mailto email, GitHub, LinkedIn, resume. No form |
-| `Footer` | `page.tsx` | Name, year, back-to-top link |
-| `AlponaStroke` | Section dividers, `MyStory` | Scroll-driven stroke draw, reduced-motion fallback |
+| `SiteFooter` | `page.tsx` | Lotus mark, © year (cached, `"use cache"`) + full name, Email / GitHub / LinkedIn, back-to-top (`#top`) |
+| `AlponaDivider` | `page.tsx`, between sections | Original Pomelo Olive alpona line in a `ScrollVar` |
 | `Button`, `Link`, `Tag`, `Container`, `SectionHeading` | All | Shared UI primitives |
 
 ## Data
