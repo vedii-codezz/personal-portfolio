@@ -262,3 +262,9 @@ html {
     display: none;
   }
 }
+
+/* A focused link inside a half-revealed block must be fully visible (beats Motion's inline style). */
+.scroll-reveal:focus-within {
+  opacity: 1 !important;
+  transform: none !important;
+}

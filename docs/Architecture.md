@@ -41,7 +41,7 @@ personal-portfolio/
 │   ├── stack.ts             # Tech Stack: 19 items in 4 groups
 │   ├── site.ts              # name, tagline, role, contact links, resume link, nav
 │   └── ornaments.ts         # Cormorant ornament placement map: DEFERRED, kept unused
-├── lib/                     # small helpers (reduced-motion hook, etc.)
+├── lib/                     # useMotionAllowed (hydrated + no reduced motion)
 ├── fonts/
 │   └── cormorant-garamond/  # Latin-subset woff2 (used) + OFL.txt; source/ holds the original TTFs (not built)
 ├── public/
@@ -82,7 +82,10 @@ Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noi
 | `WorkChapter` | `SelectedWork` | One tall project section: sticky number + title; details, visual (abstract illustration or labelled placeholder, no fake screenshots) and GitHub / Live buttons wrapped in `ScrollReveal` |
 | `MinorWorks` | `page.tsx` | Two compact entries from `content/work.ts` (summary, stack, GitHub, Live) |
 | `FunProject` | `page.tsx` | Pengu: a line, a small illustration and links. No rebuild of the pet |
-| `ScrollReveal` | `WorkChapter`, later others | Motion `useScroll` on its own element → opacity + translateY. Static (fully visible) before hydration, without JS and with reduced motion |
+| `ScrollReveal` | `WorkChapter`, `MinorWorks`, `FunProject` | Motion `useScroll` on its own element → opacity + translateY, written directly to the element's style (no `motion.div`). Static (fully visible) before hydration, without JS and with reduced motion |
+| `FieldText` | Work sections | Renders a `content/work.ts` field: drafts get a dev-only "draft from README, confirm" tag, and unknown fields a dev-only TODO (omitted in production) |
+| `ProjectMark`, `PenguMark` | `WorkChapter`, `FunProject` | Original decorative line art (alpona-style petals per project; a small penguin). `aria-hidden` |
+| `SectionStub` | `page.tsx` | Temporary full-height anchor targets for Story, Stack and Contact until Phase 5 |
 | `MyStory` | `page.tsx` | Long vine SVG drawn with Motion `useScroll` + `pathLength`, three `StoryChapter` nodes |
 | `StoryChapter` | `MyStory` | Text plus its lotus |
 | `TechStack` | `page.tsx` | 4 labelled groups from `content/stack.ts`, all visible |

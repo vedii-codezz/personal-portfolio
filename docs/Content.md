@@ -38,7 +38,9 @@ No click-to-reveal, carousels, tabs, flip cards or modals: everything is readabl
 ## Selected Work
 Five projects, in this order, each its own tall scroll chapter (see `Motion.md`). Fields: **Area, Problem, What I built (or What the team built), My contribution, Stack, Result**, plus a visual and two buttons: **GitHub** and **Live**.
 
-**Visuals:** no fake product screenshots. Each chapter uses an abstract original illustration or a clearly labelled placeholder ("[Visual: Finora]").
+**Visuals:** no fake product screenshots. Each chapter shows an abstract original alpona-style mark (`ProjectMark`, a different petal count per project) in a Honey Oatmilk frame, decorative, with screen-reader text "Abstract illustration, not a screenshot".
+
+**Unknown fields:** shown as a dashed TODO in `npm run dev`, left out entirely in production.
 
 Field status labels:
 - `TODO: ask Vedii`: unknown.
@@ -92,7 +94,7 @@ Field status labels:
 - **Live:** https://luma-rust-beta.vercel.app/
 - **Problem:** Students need one place to keep study material and find the gaps in what they know. (draft from repo description, confirm)
 - **What I built:** A study workspace with email sign-in (Supabase), subjects you can create and edit, and private PDF uploads. A public demo shows the planned tutor, quiz and progress screens with sample data. (draft from README, confirm)
-- **Status (must stay honest):** AI tutoring, RAG over notes, PDF extraction, AI quizzes and computed mastery are **not built yet**. They are planned for later phases. The README says so, and the tutor screen uses mock data. Never describe them as working.
+- **Status (must stay honest; shown in a "Status:" box above the details):** AI tutoring, RAG over notes, PDF extraction, AI quizzes and computed mastery are **not built yet**. They are planned for later phases. The README says so, and the tutor screen uses mock data. Never describe them as working.
 - **My contribution:** TODO: ask Vedii
 - **Stack:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion, Supabase. (draft from README, confirm)
 - **Result:** TODO: ask Vedii
@@ -118,10 +120,11 @@ A short, playful section with a link. Not a rebuild of the pet on this site.
 - **More copy:** TODO: ask Vedii (optional one-liner)
 - **GitHub:** https://github.com/vedii-codezz/virtual-pet-pengu
 - **Live:** https://pengu-three-omega.vercel.app/
-- **Visual:** small original illustration or labelled placeholder; no screenshot.
+- **Visual:** small original line drawing of a penguin (`PenguMark`); no screenshot.
+- **Label above the title:** Fun project. **Buttons:** Live (primary), GitHub (secondary).
 
 ## My Story
-One continuous vine, three chapters, one lotus per chapter. Chapters in this order only.
+One continuous vine, three chapters, one lotus per chapter. Chapters in this order only. There is no separate Certificates section: certificates are plain links inside the chapter they belong to.
 
 ### Chapter 1: Education
 - **Heading:** TODO: ask Vedii
@@ -132,11 +135,13 @@ One continuous vine, three chapters, one lotus per chapter. Chapters in this ord
 - **Heading:** TODO: ask Vedii
 - **Body:** TODO: ask Vedii
 - **Lotus label:** TODO: ask Vedii
+- **Certificate (plain link):** BedantikaMondal-Buildathon. File: TODO: ask Vedii (planned path `public/files/certificates/BedantikaMondal-Buildathon.pdf`)
 
 ### Chapter 3: Hackrit
 - **Heading:** TODO: ask Vedii
 - **Body:** TODO: ask Vedii
 - **Lotus label:** TODO: ask Vedii
+- **Certificate (plain link):** BedantikaMondal-Hackrit. File: TODO: ask Vedii (planned path `public/files/certificates/BedantikaMondal-Hackrit.pdf`)
 
 ## Tech Stack
 Exactly 19 items in 4 labelled groups, all visible at once (no flipping, no hover-to-reveal).
@@ -160,9 +165,6 @@ These are Vedii's skills. They don't change this site's own stack (no GSAP here)
 ## Footer
 - Minimal: name, year (generated at build time) and a "Back to top" link.
 - **Line:** TODO: ask Vedii (optional)
-
-## Removed
-- **Certificates:** not in the new section order, so dropped from v1. TODO: ask Vedii whether certificates should come back.
 
 ## Accessibility and SEO copy
 - **Skip link:** Skip to content

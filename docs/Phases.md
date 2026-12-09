@@ -36,7 +36,7 @@ Work one phase at a time. Each phase ends with a check. Do not start the next ph
   - Add the portrait placeholder until Vedii provides the image.
 - **Done when:** Preloader plays once, hero appears after it, reduced-motion path works, and LCP is within the budget in `Motion.md`.
 
-## Phase 4: Selected Work scroll chapters
+## Phase 4: Selected Work scroll chapters (built 2026-12-09, awaiting Vedii's review)
 - **Goal:** The work sections of the one long scroll: Selected Work chapters, Minor Project Works and Fun (Pengu).
 - **Tasks:**
   - Build `WorkChapter` for each project in `content/work.ts` (Finora, Veyra, Aptly, Nikot-e-Metro, Luma). Each has a sticky title and project number. The details (area, tagline, problem, built, contribution, stack, result), the visual and the GitHub / Live buttons are revealed with Motion `useScroll` (transform and opacity only). Spec in `Motion.md`.
@@ -44,8 +44,9 @@ Work one phase at a time. Each phase ends with a check. Do not start the next ph
   - Show draft fields with a dev-only "draft from README, confirm" tag and unknown fields with the "TODO: ask Vedii" tag.
   - Build `MinorWorks` (Chroma Lab, Itera) as a quieter section, and `FunProject` (Pengu) as a short playful section with a link.
   - Add the thin Petal Dust scroll-progress line at the top.
-  - Add alpona section dividers with scroll-driven stroke draw.
+  - Alpona section dividers: moved to Phase 5, built with the vine since both use the same stroke-draw code.
   - Section titles use `SectionHeading` (plain Cormorant 600).
+  - Anchor stubs for Story, Stack and Contact (`SectionStub`, full height) so every header link and hero button already lands; Phase 5 replaces them.
   - Reduced motion and no JS: everything visible, no scroll-linked movement.
 - **Done when:** All five chapters plus Minor and Fun render from `content/work.ts`, and every GitHub and Live link works. Everything is readable by scrolling alone (no tabs, carousels, click-to-reveal, flip cards or modals). Finora's contribution reads as the demo video and pitch speech, and Luma's unbuilt AI features are labelled as planned. Reduced-motion and no-JS views show all content. CLS stays 0, first-load JS stays within budget, and the keyboard and mobile passes are clean.
 
@@ -53,9 +54,11 @@ Work one phase at a time. Each phase ends with a check. Do not start the next ph
 - **Goal:** The rest of the scroll: three story chapters on one long vine, then Tech Stack, Contact and footer.
 - **Tasks:**
   - Build the vine SVG that draws as the user scrolls (Motion `useScroll` + `pathLength`).
-  - Build `StoryChapter` for Education, Build with Gemma buildathon and Hackrit, each with its lotus, lit on enter.
+  - Build `StoryChapter` for Education, Build with Gemma buildathon and Hackrit, each with its lotus, lit on enter. Chapters 2 and 3 carry a plain link to their certificate (BedantikaMondal-Buildathon, BedantikaMondal-Hackrit), shown as a TODO until the files arrive.
   - Build `TechStack`: 19 items in 4 labelled groups, all visible at once.
   - Build `Contact` (heading, mailto email, GitHub, LinkedIn, resume; no form) and a minimal `Footer` with back-to-top.
+  - Add alpona section dividers with scroll-driven stroke draw (moved from Phase 4).
+  - Replace the `SectionStub` placeholders.
   - Reduced motion: static vine, all chapters visible.
 - **Done when:** The vine draws on scroll, all three chapters read correctly without motion, the stack shows exactly 19 items, every header anchor lands on its section, and the performance budget holds.
 

@@ -2,6 +2,22 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Phase 4 (Selected Work scroll chapters) built
+- Certificates: no separate section. Plain links to BedantikaMondal-Buildathon and BedantikaMondal-Hackrit go in My Story chapters 2 and 3 (Phase 5), as TODO until Vedii sends the files. No Certificates remnants are left in nav or docs.
+- Built:
+  - `SelectedWork` + `WorkChapter` ×5. Number and title stick: a left column at `md+` (`top-28`), a band under the header on mobile. Area, tagline, Luma's "Status:" box, the five fields, an original `ProjectMark` and GitHub/Live buttons each reveal on scroll.
+  - `MinorWorks`: two editorial rows with text links.
+  - `FunProject`: Pengu on Honey Oatmilk, with an original `PenguMark` and Live/GitHub buttons.
+  - `ScrollProgress`: 2px Petal Dust line.
+  - `SectionStub` (full height) for #story, #stack and #contact, so every header link and the View work / Contact buttons land on a section.
+- Motion: `useScroll` with direct style writes rather than `<motion.div>`. `<motion.div>` measured +41 KB gzip; direct writes measured +5 KB. Details in Motion.md.
+- JS budget: about 148 KB transferred. The framework baseline is 178 KB (re-gzipped), so the 150 KB target is tight before any of our code. Noted in Motion.md.
+- Production omits unknown (TODO) fields, while dev shows them dashed: 16 TODO tags, 20 draft tags and 3 Phase-5 stub tags on the dev page, none in production.
+- Project numbers use lining figures (`lining-nums`); Cormorant's default old-style "01" read as "OI". The Pengu beak uses the line colour because Peach Fuzz is reserved.
+- Alpona dividers moved from Phase 4 to Phase 5 (built with the vine).
+- Verified (production build, Chrome): sticky headers hold, reveals follow the scroll, all anchors land 64px from the top, CLS 0 at 1440px and 390px. Reduced motion: every block at opacity 1 and no progress line. No JS: all content is in the HTML with no inline hiding. Lint and build pass.
+- Not checked: whether the five live project URLs respond; real-device scrolling smoothness.
+
 ## 2026-12-09: Phase 3 hero copy after the content merge
 - Hero order: "Bedantika Mondal" (h1) → "Vedii · creative developer" (italic lead) → "Built to think. Made to feel." (Cormorant 600, `text-h3`) → "CSE student specializing in AI/ML." The positioning-line placeholder is gone: the tagline and role fill that slot. The only dev TODO tag left in the hero is on Resume.
 - `content/site.ts` now holds the email, GitHub and LinkedIn links. Nav is Work, Story, Stack, Contact.
@@ -114,6 +130,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "feat: Phase 4 work scroll chapters".
 - 2026-12-09: Commit "feat: Phase 3 hero copy from content merge".
 - 2026-12-09: Commit "docs: content merge".
 - 2026-12-09: Commit "feat: hero portrait".
@@ -141,7 +158,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Keep or delete `/type-specimen` once fonts and ornaments are approved.
 - Any Bengali text in headings? (Cormorant subset is Latin only.)
 - Project details: confirm the README drafts (Finora, Veyra, Aptly, Luma, Chroma Lab, Itera); fill Nikot-e-Metro (no README); areas for Veyra, Aptly, Luma; results; contribution for Veyra and Luma (solo or team?).
-- Certificates: dropped from the new section order. Bring them back?
+- Certificate files: BedantikaMondal-Buildathon and BedantikaMondal-Hackrit (linked from My Story chapters 2 and 3).
 - Story copy for the three chapters.
 - Resume PDF.
 - Meta description and location.

@@ -27,6 +27,7 @@ The page is one continuous scroll. Scroll-linked effects use Motion `useScroll` 
   - The project number ("01") and title stick: in a left column on desktop (`md` and up), and in a slim band under the header on mobile. They stay put while you scroll through that project.
   - The details flow beside or under the title: tagline, Problem, What I built, My contribution, Stack, Result, the screenshot placeholder, then the GitHub and Live buttons. Each item reveals as it scrolls into view: `useScroll({ target: item, offset: ["start 90%", "start 60%"] })` → opacity 0 → 1 and translateY 24px → 0. The screenshot rises 32px.
   - Details never sit inside a pinned, fixed-height panel, so long text can't be clipped on small screens.
+  - **Implementation (Phase 4):** `ScrollReveal` and `ScrollProgress` call Motion `useScroll` and write `opacity` / `transform` straight onto the element in a `scrollYProgress.on("change")` handler, instead of using `<motion.div>`. Same effect, but the full motion component would add about 36 KB gzip; this way Phase 4 adds about 5 KB. `lib/useMotionAllowed.ts` gates everything: styles are applied only after hydration and only without reduced motion. `.scroll-reveal:focus-within` forces full visibility when a link inside gets keyboard focus.
   - Keyboard: tabbing to a button scrolls it into view, which reveals it.
 - **Alpona dividers:** between sections, a brook-green stroke draws from 0% to 100% as the divider crosses the middle of the viewport. Scroll-linked, not time-based.
 - **My Story vine:** the vine stroke draws as the reader scrolls through the section. Each chapter's lotus fills (petal to rose) when its node enters the viewport. Each lotus animates once.
@@ -64,7 +65,7 @@ Implement with one shared hook in `lib/` (reduced motion via Motion's `useReduce
 ## Performance budgets (targets, verify in Phase 6)
 - Preloader and hero LCP: under 2.5s on a mid-range phone on 4G (Lighthouse mobile).
 - Cumulative Layout Shift: under 0.05.
-- Total JS on first load (gzipped): under 150 KB, including Motion. Check in Phase 4, when Motion is first used.
+- Total JS on first load (gzipped): under 150 KB, including Motion. **Measured in Phase 4:** about 148 KB actually transferred (brotli). Re-gzipped, Next 16 + React 19 alone are 178 KB and the Phase 4 page is 183 KB, so the framework itself is close to the limit. Keep new client code small.
 - Animated elements: at most ~10 on screen at once. No animation of more than 2 large SVGs at the same time.
 - Animation frame budget: 60fps on mid-range Android. Only `transform` and `opacity` animated.
 - Each alpona or lotus SVG: under 20 KB. Preloader lotus under 10 KB.
