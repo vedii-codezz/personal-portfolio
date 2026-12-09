@@ -1,0 +1,94 @@
+# Architecture
+
+## Stack (decided)
+| Concern | Choice | Notes |
+|---|---|---|
+| Framework | Next.js (App Router) | Static-first pages, server components by default |
+| Language | TypeScript | Strict mode |
+| Styling | Tailwind CSS v4 | Tokens in a CSS `@theme` block from `Design.md` (no `tailwind.config.ts`) |
+| Fonts | `next/font/local` | Samarkan, Burgundia, Cormorant Garamond from `public/fonts/`. Built into Next, no extra dependency |
+| Animation | Motion (framer-motion) | Preloader, hero, scroll-linked alpona strokes |
+| Hosting | Vercel | Preview deploys per branch, production from `main` |
+
+No other dependencies without asking Vedii first.
+
+## Planned folder structure
+```
+personal-portfolio/
+├── CLAUDE.md
+├── docs/                    # project docs (this folder)
+├── app/
+│   ├── layout.tsx           # fonts, metadata, theme root
+│   ├── fonts.ts             # next/font/local definitions for the three faces
+│   ├── page.tsx             # single page composing sections in order
+│   ├── type-specimen/
+│   │   └── page.tsx         # unlinked, noindex: compare display fonts (Phase 2)
+│   ├── globals.css          # Tailwind v4 @theme: palette, fonts, base styles
+│   ├── sitemap.ts
+│   ├── robots.ts
+│   └── opengraph-image.tsx  # optional, Phase 6
+├── components/
+│   ├── ui/                  # Button, Link, Tag, Container, SectionHeading
+│   ├── motion/              # Preloader, LotusDraw, AlponaStroke, Reveal
+│   ├── sections/            # Hero, SelectedWork, MyStory, Certificates, Contact
+│   ├── typography/          # OrnamentedHeading (letter spans + ornament overlay)
+│   └── illustrations/       # lotus, alpona SVG components
+│       └── ornaments/       # bud, bloom, tendril, bindu, flourish
+├── content/                 # typed data objects mirroring Content.md
+│   ├── work.ts
+│   ├── story.ts
+│   ├── site.ts
+│   └── ornaments.ts         # per-font ornament placement map
+├── lib/                     # small helpers (reduced-motion hook, etc.)
+├── public/
+│   ├── fonts/               # Samarkan, Burgundia, Cormorant Garamond (woff2), supplied by Vedii
+│   ├── images/              # portrait, screenshots (optimized)
+│   ├── svg/alpona/          # source SVGs for strokes
+│   └── files/               # resume PDF
+└── postcss.config.mjs       # Tailwind v4 PostCSS plugin (from scaffold)
+```
+
+## Page and section flow
+Single route `/`. Order top to bottom:
+1. Preloader (full screen, one-time per session, skippable on reduced motion)
+2. Hero
+3. Selected Work
+4. My Story (one vine, three lotus chapters)
+5. Certificates
+6. Contact and footer
+
+Navigation: a slim sticky header with anchor links to each section. No multi-page routing in v1.
+
+Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noindex`. Used only to choose the display font.
+
+## Component map
+| Component | Used in | Responsibility |
+|---|---|---|
+| `Preloader` | `page.tsx` | Plays lotus draw, then unmounts and reveals hero |
+| `Hero` | `page.tsx` | Name, positioning, portrait (fades in after preloader), CTAs |
+| `SelectedWork` | `page.tsx` | Renders list of `WorkCard` from `content/work.ts` |
+| `WorkCard` | `SelectedWork` | Title, one-line summary, tags, link to case study anchor |
+| `CaseStudy` | `SelectedWork` | Problem, built, contribution, stack, result, screenshots |
+| `MyStory` | `page.tsx` | Vine SVG with three `StoryChapter` nodes |
+| `StoryChapter` | `MyStory` | Text plus its lotus |
+| `Certificates` | `page.tsx` | List with placeholder slots |
+| `Contact` | `page.tsx` | Email, GitHub, LinkedIn, resume |
+| `OrnamentedHeading` | `Hero`, section titles | Renders heading text, wraps chosen letters, overlays ornaments from `content/ornaments.ts` |
+| `Ornament` (bud, bloom, tendril, bindu, flourish) | `OrnamentedHeading` | Single-stroke SVG with stroke-draw and static fallback |
+| `AlponaStroke` | Section dividers, `MyStory` | Scroll-driven stroke draw, reduced-motion fallback |
+| `Reveal` | Any section | Simple fade and rise on enter |
+| `Button`, `Link`, `Tag`, `Container`, `SectionHeading` | All | Shared UI primitives |
+
+## Data
+Content lives in typed TypeScript objects under `content/`. No CMS. Copy source of truth is `docs/Content.md`; code mirrors it.
+
+## Deployment
+- Git repo on GitHub (TODO: ask Vedii for repo name and visibility).
+- Vercel project linked to the repo. `main` deploys to production; other branches get previews.
+- Custom domain: TODO: ask Vedii.
+- Environment variables: none planned for v1.
+- Resume PDF lives in `public/files/` and is linked, not embedded.
+
+## Open architecture questions
+- Main display font (Samarkan or Burgundia): Vedii decides from `/type-specimen`.
+- Font files and licences: TODO: ask Vedii.

@@ -1,0 +1,57 @@
+# Rules
+
+## Build principles
+- Prefer small, reusable components. One job per component. Split when a file passes about 150 lines or repeats markup.
+- Server components by default. Add `"use client"` only where state, effects or Motion need it.
+- Content in `content/`, not hardcoded in components.
+- Use the design tokens from `Design.md`. No raw hex values in components. Only the 27 palette colours exist (Tailwind defaults are removed); the 12 "reserved" colours need Vedii's OK before use.
+- Fonts: display fonts (Samarkan, Burgundia) only for hero name, section headings and accents. Cormorant Garamond for everything else, at 18px minimum and weight 500 or heavier. Fonts load only from `public/fonts/` via `next/font/local`; never fetch fonts from the web.
+- Letter ornaments are our own SVG line art, only on the hero name (2 to 3 letters + flourish) and H2 section titles (1 letter each). Never copy the reference image or another font's artwork.
+- Keep the diff small. Do not refactor unrelated code in a feature change.
+
+## Dependencies
+- No new dependencies without asking Vedii first.
+- Prefer platform features (native `<dialog>`, CSS, `next/font`, `next/image`) over libraries.
+
+## Accessibility (required)
+- WCAG 2.2 AA contrast for all text. Check pairs with a contrast tool when colors change.
+- Follow the contrast tables in `Design.md`. Petal Dust (#B65A7C) and Thulian Pink are large text and fills only. Powder Rose (#E2A6BA) is never text on light backgrounds. Body-size accent text is Amaranth on light, Powder Rose on dark.
+- Every interactive element has a visible focus style and is reachable by keyboard.
+- Images have meaningful `alt`. Decorative SVG uses `aria-hidden="true"`.
+- One `h1` (name) and logical heading order below it.
+- Respect `prefers-reduced-motion`: no preloader, no scroll-linked strokes, no ornament draw, no looping motion. Content and ornaments still appear, static.
+- Ornament SVGs are `aria-hidden`. Ornamented headings must still read as whole words in VoiceOver and NVDA.
+- Touch targets at least 44 by 44 px.
+- Page language set (`lang="en"`). Skip link to main content.
+
+## Performance (required)
+- Use `next/image` for all raster images with explicit width and height.
+- Portrait and screenshots: WebP or AVIF, under 200 KB each where possible.
+- SVG alpona and lotus files optimized (SVGO-style) and under 20 KB each.
+- No layout shift: reserve space for images and fonts (`next/font` with `display: swap`).
+- Animate only `transform` and `opacity`.
+- Budgets are in `Motion.md`.
+
+## SEO (required)
+- Unique `<title>` and meta description. Open Graph and Twitter card tags.
+- Structured data: `Person` JSON-LD on the home page.
+- `sitemap.ts` and `robots.ts`.
+- Semantic HTML: `main`, `section` with headings, `nav`, `footer`.
+- Real text for all content. Do not hide copy inside images or animations.
+
+## Visual avoid list
+- No terminal, cyberpunk, neon or scanline effects.
+- No 3D carousels, tilt cards or heavy WebGL.
+- No color overuse. Follow the 60 / 30 / 10 split in `Design.md`.
+- No gradient text, glassmorphism or glowing shadows.
+- No emoji as decoration in headings or labels.
+
+## Copy
+- Plain, specific sentences. Results and numbers only when true and sourced in `Content.md`.
+- Never invent facts, metrics, dates or quotes. Use `TODO: ask Vedii`.
+
+## Definition of done (every change)
+- Builds with no TypeScript or lint errors.
+- Checked at mobile and desktop widths.
+- Keyboard pass and reduced-motion pass.
+- `docs/Memory.md` updated.
