@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Todo } from "@/components/ui/Todo";
@@ -34,11 +35,18 @@ export function Hero() {
           </div>
         </div>
         <div className="intro-portrait md:col-span-5">
-          {/* Portrait placeholder: no image yet (docs/Content.md). */}
-          <div
-            aria-hidden="true"
-            className="mx-auto aspect-[4/5] w-full max-w-sm rounded-md border border-chalk bg-honey-oatmilk md:max-w-none"
-          />
+          {/* The file is uncropped 9:16; the 4:5 frame shows face and shoulders via object-position. */}
+          <div className="mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-md border border-chalk bg-honey-oatmilk md:max-w-none">
+            <Image
+              src="/images/profile.jpg"
+              alt="Portrait of Bedantika Mondal"
+              width={675}
+              height={1200}
+              sizes="(min-width: 768px) 430px, 384px"
+              preload
+              className="h-full w-full object-cover object-[50%_18%]"
+            />
+          </div>
         </div>
       </Container>
     </section>

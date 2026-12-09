@@ -2,6 +2,12 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Hero portrait added
+- Vedii's photo arrived as `ProfilePic.jpg` in the project root (JPEG, 2304×4096, 3,262,209 B, no GPS data). Moved the original to `images/originals/profile.jpg`, **git-ignored** (camera EXIF; stays out of the build and the public repo). Site copy: `public/images/profile.jpg`, 675×1200 (same 9:16, no crop), JPEG q82 progressive, 113,703 B, metadata removed.
+- Hero uses `next/image` with `width={675} height={1200}`, `sizes`, and `preload`. That's Next 16's name for the deprecated `priority` prop, and it emits a `<link rel="preload">`. The 4:5 frame crops on screen only (`object-cover`, `object-[50%_18%]`).
+- Verified: the image loads during the preloader but stays at opacity 0 until the portrait step (after the name); CLS 0 at 1440px and 390px; lint and build pass.
+- Open: if the original should be kept in git (for example in a private backup), say so; right now it exists only on this machine.
+
 ## 2026-12-09: Phase 3 hero updated to the full name
 - Hero h1 is "Bedantika Mondal" (`site.fullName`), with "Vedii · creative developer" (`site.tagline`) in italic lead under it. `site.role` removed. Page title "Bedantika Mondal · creative developer".
 - The hero is now a full-height chapter (`min-h-[calc(100svh-3rem)]`, content centred vertically) to match the continuous-scroll layout.
@@ -90,6 +96,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "feat: hero portrait".
 - 2026-12-09: Commit "feat: Phase 3 hero with full name".
 - 2026-12-09: Commit "docs: works and scroll layout".
 - 2026-12-09: Commit "feat: Phase 3 preloader and hero".

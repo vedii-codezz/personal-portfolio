@@ -23,7 +23,7 @@ All copy and data for the site. Code mirrors this file in `content/`. Anything n
 - **Heading:** Bedantika Mondal (Cormorant Garamond 600, `text-hero`)
 - **Line under it:** Vedii · creative developer
 - **Positioning line:** see Site meta. Placeholders carry a dashed "TODO: ask Vedii" tag in `npm run dev` only; production shows the placeholder text alone.
-- **Portrait:** [placeholder: Chalk-bordered frame, radius md, 4:5, no image yet]
+- **Portrait:** `public/images/profile.jpg` (675×1200, 111 KB, resized from Vedii's 2304×4096 original; no crop, no filters, EXIF removed). Alt text: "Portrait of Bedantika Mondal". Shown in a 4:5 Chalk-bordered frame, radius md, `object-cover` focused on the face (`object-[50%_18%]`). The original lives in `images/originals/profile.jpg`, git-ignored and outside the build.
 - **Buttons:** View work (primary, #work) · Resume (secondary, link TODO: ask Vedii, currently "#") · Contact (secondary, #contact)
 
 ## Selected Work
