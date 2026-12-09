@@ -153,8 +153,12 @@ The `@theme` block is the single source: Tailwind generates the CSS variables (`
 
 | Path | Family | Format | Weight | Licence |
 |---|---|---|---|---|
-| `samarkan/SAMAN___.TTF` | Samarkan | TrueType | 400 (Normal), single style | Shareware (Titivillus Foundry, 1993/1995), see `samarkan/README.TXT`. Free to redistribute unaltered with the readme. **Use asks for a $7.50 registration.** Converting to woff2 counts as altering. |
-| `burgundia/Burgundia_PERSONAL_USE_ONLY.otf` | Burgundia PERSONAL USE | OpenType (CFF) | 400 (Regular), single style | **Personal use only, per the file name. No licence file was included.** Not committed to git. |
+| `samarkan/SAMAN___.ttf` | Samarkan | TrueType | 400 (Normal), single style | Shareware (Titivillus Foundry, 1993/1995), see `samarkan/README.TXT`. Free to redistribute unaltered with the readme. **Use asks for a $7.50 registration.** Converting to woff2 counts as altering. File extension lowercased from `.TTF` (next/font rejects uppercase); font bytes unchanged. |
+| `burgundia/Burgundia_PERSONAL_USE_ONLY.otf` | Burgundia PERSONAL USE | OpenType (CFF) | 400 (Regular), single style | **Personal use only, per the file name. No licence file was included.** Not committed to git. Loaded only on the dev-only `/type-specimen` page. |
+
+Glyph findings from the specimen (2026-12-09):
+- **Samarkan has no true capitals.** The A–Z slots show lowercase-style letterforms, so "Vedii" and "Selected Work" render all-lowercase.
+- **Burgundia's digits 0–9 are watermark glyphs** ("PERSONAL USE ONLY / MK.SG/BURGUNDIA"). This demo build can't set numbers. A licensed full version would be needed.
 | `cormorant-garamond/CormorantGaramond-VariableFont_wght.ttf` | Cormorant Garamond | TrueType variable | wght axis 300 to 700 | SIL OFL 1.1 (`OFL.txt`): web and commercial use allowed |
 | `cormorant-garamond/CormorantGaramond-Italic-VariableFont_wght.ttf` | Cormorant Garamond Italic | TrueType variable | wght axis 300 to 700 | SIL OFL 1.1 |
 | `cormorant-garamond/static/CormorantGaramond-{Light,Regular,Medium,SemiBold,Bold}.ttf` | Cormorant Garamond | TrueType static | 300, 400, 500, 600, 700 | SIL OFL 1.1 |
@@ -184,7 +188,7 @@ The `@theme` block is the single source: Tailwind generates the CSS variables (`
 - No all-caps tracked labels by default. If a label needs emphasis, use italic or weight 600.
 
 ### `/type-specimen` page (Phase 2)
-Unlinked route (not in nav or sitemap; `robots: noindex`). Shows, side by side:
+Built in Phase 2 as `app/type-specimen/page.dev.tsx`. **Dev only**: `next.config.ts` adds the `dev.tsx` page extension only under `next dev`, so the route (and Burgundia) is never part of `next build`. A `postbuild` script fails the build if any `.otf` file reaches production output. Unlinked, `robots: noindex, nofollow`. Shows, side by side:
 - Vedii's name (hero size) in Samarkan and in Burgundia, on Ivory Bloom and on Wineblossom.
 - A sample section title ("Selected Work", "My Story") in both.
 - One hero name with letter ornaments in each display font, so the ornament fit can be judged.
@@ -198,7 +202,7 @@ No default chosen. Remove or keep unlinked after Vedii decides (TODO: ask Vedii)
 Small hand-drawn ornaments live inside a few headline letters, and a small flourish sits above the hero name. All artwork is our own lotus and alpona line art. Do not trace or copy the reference image, and do not imitate any existing font's ornament artwork.
 
 ### Ornament set
-All are single-stroke SVG paths on a 24×24 viewBox (flourish: 120×24), stroke only, round caps and joins, no fill except where noted. Stored in `components/illustrations/ornaments/`.
+All are single-stroke SVG paths on a 24×24 viewBox (flourish: 120×24), stroke only, round caps and joins, no fill except where noted. Stored in `components/illustrations/ornaments.tsx` (one file, five exports). Colour comes from `currentColor`, so set it with a `text-*` class. `Flourish` fills its wrapper's width; the wrapper sets the 40% / 320px limit.
 
 | ID | Name | Drawing | Default colour |
 |---|---|---|---|

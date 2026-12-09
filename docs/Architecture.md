@@ -22,7 +22,7 @@ personal-portfolio/
 │   ├── fonts.ts             # next/font/local definitions for the three faces
 │   ├── page.tsx             # single page composing sections in order
 │   ├── type-specimen/
-│   │   └── page.tsx         # unlinked, noindex: compare display fonts (Phase 2)
+│   │   └── page.dev.tsx     # dev-only (next dev), unlinked, noindex: compare display fonts
 │   ├── globals.css          # Tailwind v4 @theme: palette, fonts, base styles
 │   ├── sitemap.ts
 │   ├── robots.ts
@@ -33,7 +33,7 @@ personal-portfolio/
 │   ├── sections/            # Hero, SelectedWork, MyStory, Certificates, Contact
 │   ├── typography/          # OrnamentedHeading (letter spans + ornament overlay)
 │   └── illustrations/       # lotus, alpona SVG components
-│       └── ornaments/       # bud, bloom, tendril, bindu, flourish
+│       └── ornaments.tsx    # Bud, Bloom, Tendril, Bindu, Flourish
 ├── content/                 # typed data objects mirroring Content.md
 │   ├── work.ts
 │   ├── story.ts
@@ -64,7 +64,9 @@ Single route `/`. Order top to bottom:
 
 Navigation: a slim sticky header with anchor links to each section. No multi-page routing in v1.
 
-Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noindex`. Used only to choose the display font.
+Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noindex`. Used only to choose the display font. It exists only under `next dev` (`page.dev.tsx` + dev-only `pageExtensions` in `next.config.ts`). In production it is a 404.
+
+Build guard: `npm run build` runs `postbuild`, which fails if any `.otf` file (only Burgundia uses .otf) appears in `.next` outside `.next/dev`.
 
 ## Component map
 | Component | Used in | Responsibility |

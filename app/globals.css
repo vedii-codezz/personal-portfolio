@@ -1,1 +1,116 @@
 @import "tailwindcss";
+
+/* Palette: the only colours that exist. Source and roles: docs/Design.md */
+@theme {
+  --color-*: initial;
+
+  --color-rose-ink: #3A071F;
+  --color-blush-wine: #6F1F3B;
+  --color-petal-dust: #B65A7C;
+  --color-powder-rose: #E2A6BA;
+  --color-ivory-bloom: #FFF0F5;
+  --color-desert-rose: #E8CFC8;
+  --color-mauve-ash: #C99A92;
+  --color-marsala: #7A4E4A;
+  --color-cacao-bark: #4A2C2A;
+  --color-carafe: #1E1A1A;
+  --color-honey-oatmilk: #F5EDD9;
+  --color-dusty-rose: #BA7D7D;
+  --color-olive-grove: #595528;
+  --color-dark-coffee: #2E2418;
+  --color-wine-plum: #762937;
+  --color-peach-fuzz: #FFD2BE;
+  --color-light-coral: #E5938F;
+  --color-espresso: #482226;
+  --color-amaranth: #933B5B;
+  --color-thulian-pink: #B5728A;
+  --color-brook-green: #AABAAE;
+  --color-chalk: #E3D6BF;
+  --color-pomelo-olive: #9F9679;
+  --color-pondstone: #BFAA8F;
+  --color-waterlight: #E5D8C9;
+  --color-silvermist: #AFAFAB;
+  --color-wineblossom: #621841;
+
+  /* Type scale. Defaults removed so nothing can drop below 18px. */
+  --text-*: initial;
+  --text-hero: clamp(3rem, 8vw, 6rem);
+  --text-hero--line-height: 1;
+  --text-h2: clamp(2.25rem, 4.5vw, 3.5rem);
+  --text-h2--line-height: 1.1;
+  --text-h3: 1.75rem;
+  --text-h3--line-height: 1.2;
+  --text-lead: 1.5rem;
+  --text-lead--line-height: 1.5;
+  --text-body: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+  --text-body--line-height: 1.6;
+  --text-meta: 1.125rem;
+  --text-meta--line-height: 1.4;
+
+  /* Cormorant is never lighter than 500. */
+  --font-weight-*: initial;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --radius-*: initial;
+  --radius-sm: 4px;
+  --radius-md: 12px;
+
+  --shadow-*: initial;
+  --shadow-soft: 0 1px 2px rgb(72 34 38 / 0.08);
+
+  --container-page: 70rem;
+}
+
+@theme inline {
+  /* semantic aliases, so components say what, not which colour */
+  --color-bg: var(--color-ivory-bloom);
+  --color-surface: var(--color-honey-oatmilk);
+  --color-border: var(--color-chalk);
+  --color-text: var(--color-espresso);
+  --color-heading: var(--color-wineblossom);
+  --color-accent: var(--color-amaranth);
+  --color-ornament: var(--color-petal-dust);
+  --color-focus: var(--color-wineblossom);
+
+  /* --font-samarkan and --font-cormorant are set by next/font in app/fonts.ts.
+     Display is provisionally Samarkan: Burgundia cannot ship until it is licensed. */
+  --font-*: initial;
+  --font-display: var(--font-samarkan), Georgia, serif;
+  --font-body: var(--font-cormorant), "Times New Roman", serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-body);
+    line-height: 1.6;
+    /* display fonts have one weight; never fake bold or italic */
+    font-synthesis: none;
+  }
+
+  ::selection {
+    background-color: var(--color-powder-rose);
+    color: var(--color-rose-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+}
+
+/* ornament strokes stay hairline at any size */
+[data-ornament] * {
+  vector-effect: non-scaling-stroke;
+}
+
+@media (forced-colors: active) {
+  [data-ornament] {
+    display: none;
+  }
+}

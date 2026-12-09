@@ -2,6 +2,18 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Phase 2 (Design tokens) done, pending display-font choice
+- `app/globals.css`: Tailwind v4 `@theme` with the 27 colours, semantic aliases, type scale, weights, radii and shadow. Tailwind defaults removed for colours, text sizes (nothing below 18px), font weights (500/600/700 only), radii, shadows and font families. Page is Ivory Bloom with Espresso text, body in Cormorant 500.
+- `app/fonts.ts`: Samarkan (400) and Cormorant Garamond variable (300 to 700, normal and italic) via `next/font/local`, exposed as `--font-samarkan` / `--font-cormorant`.
+- `--font-display` is **provisionally Samarkan**: Burgundia can't ship unlicensed. This is not the font decision; Vedii still chooses.
+- Burgundia gating: loaded only in `app/type-specimen/page.dev.tsx`. The `dev.tsx` page extension exists only under `next dev`, so `next build` never compiles the route or the font. A `postbuild` guard fails the build if any `.otf` reaches `.next` (outside `.next/dev`). Tested: fails with a planted .otf, passes clean. Production build output has no `/type-specimen` route and only the three .ttf files in `static/media`.
+- Renamed `SAMAN___.TTF` to `SAMAN___.ttf`: next/font rejects uppercase extensions. Bytes unchanged.
+- Ornaments: `components/illustrations/ornaments.tsx` with Bud, Bloom (optional fill), Tendril, Bindu, Flourish. Static, `aria-hidden`, `currentColor`, non-scaling strokes, hidden in forced-colours mode. Stroke-draw and the 8px minimum rule come in Phase 3.
+- UI primitives in `components/ui/`: Container, Button (primary / secondary / onDark; `<a>` with href, `<button>` without), Link, Tag, SectionHeading.
+- Specimen findings: **Samarkan has no real capitals** (A–Z draws lowercase-style forms). **Burgundia's digits are "PERSONAL USE ONLY" watermark glyphs.**
+- Rough ornament placement on "Vedii" in the specimen is untuned; per-font placement is Phase 3.
+- Checked by headless-Chrome screenshot of `/` and `/type-specimen` in dev. Lint and build pass.
+
 ## 2026-12-09: Phase 1 (Setup) done
 - Vedii confirmed Amaranth as the body-size accent colour.
 - Vedii accepted the ~4.2s hero timing for now.
@@ -35,6 +47,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "feat: Phase 2 design tokens, fonts, ornaments, ui primitives".
 - 2026-12-09: Commit "chore: Phase 1 setup" (scaffold, motion, fonts moved to public/fonts, docs updated).
 - 2026-12-09: Commit "docs: project documentation".
 - 2026-12-09: Rewrote `Design.md` (palette, contrast tables, typography, ornaments). Updated Architecture, Rules, Phases and Motion to match.
@@ -45,7 +58,8 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Burgundia licence: buy a commercial/web licence, or drop it? (personal use only; blocks deploy if chosen)
 - Samarkan: register the shareware ($7.50) before deploy?
 - Font files: convert to woff2 (needs a converter tool, and Samarkan's licence forbids altering), or ship TTF/OTF? Ship the Cormorant variable font or only the 500/600/700 statics?
-- Main display font: Samarkan or Burgundia (after `/type-specimen`).
+- Main display font: Samarkan or Burgundia (after `/type-specimen`). Note Samarkan's missing capitals and Burgundia's watermarked digits.
+- Ornament artwork: approve the five drawings, or ask for changes?
 - Which letters of the name carry ornaments (after the font choice).
 - Roles for the 12 reserved colours, or leave unused.
 - Keep or delete `/type-specimen` after the choice.
@@ -61,4 +75,4 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Preloader skip button: yes or no?
 
 ## Decisions pending approval
-- Phase 2 start. Waiting for Vedii's go-ahead.
+- Phase 2 sign-off: needs Vedii's display-font choice (Phase 2 "done when"). Phase 3 waits for it.

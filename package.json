@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "! find .next -path .next/dev -prune -o -iname \"*.otf\" -print | grep -q . || { echo \"Burgundia (.otf) found in build output: it must not ship\" >&2; exit 1; }",
     "start": "next start",
     "lint": "eslint"
   },
