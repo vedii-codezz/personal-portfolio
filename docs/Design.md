@@ -216,6 +216,13 @@ Keep or delete after the body font is confirmed: TODO: ask Vedii.
 - Screenshots: Chalk-bordered frame, radius md, Lora italic caption (16px).
 - Illustrations: SVG only. Single line colour plus at most one rose fill.
 
+## 3D lotus (Phase 8)
+- Our own procedural lotus: three rings of curved, cupped petals (outer 8, middle 8, inner 6) around a small seed pod. No model files or assets.
+- Colours: outer petals Petal Dust, middle Powder Rose, inner Ivory Bloom, seed pod Olive Grove. Matte (Lambert) materials, soft hemisphere light plus one warm key light. Transparent canvas, so it sits on Ivory Bloom.
+- Placement: beside the name, in the free space at the right of the name column, vertically on the name's two lines. The slot is sized in `em` of the hero name (1.8em square), so it scales with the heading: about 170px at 1440px wide, about 86px (and quieter, 85% opacity) at 390px. It never overlaps the name text or the portrait.
+- Fallback: the preloader lotus path (Petal Dust stroke, Powder Rose fill at 30%), static, in the same slot.
+- One accent per screen still holds: the lotus is quiet pastel; the name stays the focus.
+
 ## Open design questions
 - Body font: Lora confirmed, or switch to Source Serif 4 after comparing on `/type-specimen`?
 - Roles for the 12 reserved colours, or leave them unused.

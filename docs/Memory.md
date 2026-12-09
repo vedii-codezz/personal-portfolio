@@ -2,6 +2,47 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Phase 8: 3D hero lotus
+- **Approval:** Vedii approved `three` as a new dependency for this feature only and put one lightweight 3D lotus in scope. The docs were updated first: CLAUDE, PRD, Rules ("3D lotus" section replaces "no heavy WebGL"), Architecture, Design, Motion, Phases.
+- **Dependencies:** `three` 0.187.0 (r187, latest on npm). Also `@types/three` as a dev dependency, because three ships no TypeScript types (needed for the build).
+- **Sources:** the threejsresources MCP was connected. Guides used:
+  - `/guides/scene-renderer`: renderer setup, DPR cap, render loop, dispose.
+  - `/guides/mobile-performance`: DPR cap, context loss (verified r181).
+  - `/guides/shader-precompile`: `compileAsync` (verified r186). Not in the final worker version.
+  - `/guides/addons-imports-cdn`: named imports.
+  - The API was checked against the installed r187 source.
+- **Placement:** beside the name, with no option screenshots needed.
+  - Measured at 1440px and 390px, there is free space right of the name of about 2em of the name's font size.
+  - The slot is `absolute`, sized in `em` of the hero name: 1.8em (about 173px) on desktop, 1.6em (77px, 85% opacity) on mobile.
+  - It doesn't overlap the name, the text or the portrait, and CLS is 0.
+  - The h1 and the slot share a wrapper that carries `intro-name`.
+- **Design:** three rings of curved, cupped petals (8 Petal Dust, 8 Powder Rose, 6 Ivory Bloom) around a flat-topped Olive Grove seed pod.
+  - Lambert materials, hemisphere light plus one key light, transparent canvas.
+  - Colours are read from the theme CSS variables. No leaf: not needed.
+- **Behaviour:**
+  - The bud swaps in behind the preloader.
+  - It blooms over 2s from the end of `preloader-out`, then breathes and turns slowly.
+  - Pointer tilt on fine-pointer, hover-capable devices only.
+- **Architecture: three.js runs in a Web Worker on an OffscreenCanvas.**
+  - Why: the first main-thread version took Lighthouse from 99 to 76–88 (TBT up to 1.2s). three's evaluation and WebGL context creation are single 250–315ms tasks under 4× throttling, and yields can't split them. They would also stutter the preloader's stroke draw on slow phones.
+  - With the worker: Performance 97–98, TBT 170–200ms.
+  - Files: `HeroLotus.tsx` (gate, in first-load), `lotus-host.ts` (lazy, main thread), `lotus.worker.ts` (worker, the only file that imports three).
+  - No react-three-fiber: it would add React reconciler code on top of three, and the scene is about 200 lines.
+- **Fallbacks, all verified:**
+  - JS off, no WebGL (`--disable-3d-apis`), software WebGL (SwiftShader) and 2 cores: SVG stays, no errors.
+  - Reduced motion: three is never requested (7 JS requests, same as before).
+  - A 30ms-per-frame main-thread load fell back in the first (main-thread) version. With the worker, the frame check times the worker's own frames, so main-thread load no longer triggers it.
+  - Visibility: the host sends `run:false` when scrolled away or the tab is hidden, and `run:true` on return.
+  - One worker and one canvas.
+- **Intro order (measured):** `preloader-out` ends 2.78s → bloom starts, name rises at 3.08s, text at 3.33s, portrait ends 3.68s. The portrait is still the last element to appear; the lotus keeps opening until about 4.8s.
+- **Numbers:** in `Motion.md` (first-load +0.4 KB brotli, lazy 108.5 KB of a 120 KB budget, frames p95 16.8ms).
+
+### Open questions (Phase 8)
+- Vedii to review the look (petal shape, colours, size beside the name) on a real phone.
+- First-load JS grew by 0.4 KB brotli: the gate component. It can't be zero with any client-side gate; accept?
+- Turbopack also copies `lotus.worker.ts` source into `/_next/static/media/` (7 KB). Never requested; it's our own code. Left as is.
+- Safari before 17 (no OffscreenCanvas WebGL) gets the SVG, by design.
+
 ## 2026-12-09: Certificates added (Vedii approved publishing; pushed in `633bb14`)
 - The root files are really named "Buildaton Certificate.png" and "Hackrit Certificate.png" (PNG, 2250×1591 and 2000×1414), not "BuildationCertificate"/"HackritCertificate".
 - Site copies: `public/certificates/buildathon-certificate.png` and `hackrit-certificate.png`.
@@ -261,6 +302,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "feat: Phase 8 3D hero lotus (three.js in a worker)".
 - 2026-12-09: Commit "feat: certificates in My Story (metadata stripped)" (pushed after Vedii's OK).
 - 2026-12-09: Commit "feat: remove resume, drop JSON-LD, no location".
 - 2026-12-09: Commit "feat: Phase 6 polish, SEO and launch checks".

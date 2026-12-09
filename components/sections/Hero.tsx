@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { HeroLotus } from "@/components/three/HeroLotus";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { site } from "@/content/site";
@@ -10,9 +11,13 @@ export function Hero() {
     <section aria-labelledby="hero-title" className="flex min-h-[calc(100svh-3rem)] items-center py-20 md:py-28">
       <Container className="grid items-center gap-12 md:grid-cols-12 md:gap-16">
         <div className="md:col-span-7">
-          <h1 id="hero-title" className="intro-name font-heading text-hero font-semibold text-heading">
-            {site.fullName}
-          </h1>
+          {/* text-hero here sizes the lotus slot in em of the name, so it scales with the heading */}
+          <div className="intro-name relative text-hero">
+            <h1 id="hero-title" className="font-heading text-hero font-semibold text-heading">
+              {site.fullName}
+            </h1>
+            <HeroLotus />
+          </div>
           <div className="intro-text mt-6 space-y-4">
             <p className="text-lead text-cacao-bark italic">{site.nameLine}</p>
             <p className="font-heading text-h3 font-semibold text-heading">{site.tagline}</p>

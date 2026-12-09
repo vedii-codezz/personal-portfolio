@@ -91,6 +91,17 @@ Split into two steps on 2026-12-09.
   - Final copy review against `Content.md`. Remove any remaining TODO that Vedii has answered.
 - **Done when:** Lighthouse 90+ in all four categories on mobile, no unresolved TODO that blocks a section, and Vedii signs off on copy.
 
+## Phase 8: 3D hero lotus (approved by Vedii 2026-12-09, with `three` as a new dependency for this feature only; built 2026-12-09, awaiting Vedii's review)
+- **Goal:** One lightweight procedural 3D lotus in the hero that opens after the preloader.
+- **Tasks:**
+  - Docs first: record the approval and replace the "no heavy WebGL" rule (CLAUDE, PRD, Rules, Architecture, Design, Motion, Phases, Memory).
+  - Build the lotus from code: outer, middle and inner petal rings and a seed pod in palette colours; transparent canvas.
+  - Bloom from bud over about 2s when the preloader ends; then breathe, turn, and tilt toward the pointer on desktop.
+  - Place it beside the name; smaller and quieter on mobile. (If there were no room, stop and show two options.)
+  - Lazy chunk at idle, DPR cap 2, visibility-gated loop, full disposal, SVG fallbacks (no JS, no WebGL, reduced motion, low-power, errors).
+  - Keep the preloader SVG lotus unchanged.
+- **Done when:** first-load JS has not grown, the 3D chunk is within its budget, CLS 0, frame timings and Lighthouse reported before and after at 1440px and 390px, the portrait is still the last intro element, lint and build pass.
+
 ## Phase 7: Deploy (launch checks run with Phase 6; the custom domain and final smoke test wait for Vedii)
 - **Goal:** Live on Vercel.
 - **Tasks:**

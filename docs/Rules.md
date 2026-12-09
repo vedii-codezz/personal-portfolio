@@ -11,7 +11,7 @@
 - Keep the diff small. Do not refactor unrelated code in a feature change.
 
 ## Dependencies
-- No new dependencies without asking Vedii first.
+- No new dependencies without asking Vedii first. Approved: `motion`; `three` for the Phase 8 hero lotus only (2026-12-09).
 - Prefer platform features (native `<dialog>`, CSS, `next/font`, `next/image`) over libraries.
 
 ## Accessibility (required)
@@ -33,6 +33,15 @@
 - Animate only `transform` and `opacity`.
 - Budgets are in `Motion.md`.
 
+## 3D lotus (Phase 8, the only WebGL on the site)
+- One procedural lotus built in code (petal meshes, seed pod). No model files, textures, loaders or downloaded assets.
+- `three` only; named imports from `"three"`. No OrbitControls, loaders or react-three-fiber unless required (and explained).
+- Loaded with a dynamic `import()` after the page is interactive (`requestIdleCallback`), in its own client chunk. three.js runs in a Web Worker on an OffscreenCanvas, so it never blocks the main thread. First-load JS must not grow (beyond the tiny gate component); the 3D chunk has its own budget in `Motion.md`.
+- devicePixelRatio capped at 2. Render only while the canvas is on screen (IntersectionObserver) and the tab is visible. One renderer and one loop; dispose geometries, materials, renderer and listeners on unmount.
+- Fallback to the existing SVG lotus: no JS, no WebGL, no OffscreenCanvas (Safari before 17), `prefers-reduced-motion` (still frame), low-power or slow devices (fewer than 4 cores, software WebGL, or a median frame over 24ms in a 30-frame check), Save-Data, and any WebGL error, worker error or context loss.
+- Never blocks the page or shifts layout: the slot's size is reserved in CSS. The canvas is decorative and `aria-hidden`.
+- Palette only: colours are read from the theme's CSS variables, no raw hex in components.
+
 ## SEO (required)
 - Unique `<title>` and meta description. Open Graph and Twitter card tags.
 - No structured data (JSON-LD): Vedii wants only the invisible link-preview basics, title and description (2026-12-09).
@@ -43,7 +52,7 @@
 
 ## Visual avoid list
 - No terminal, cyberpunk, neon or scanline effects.
-- No 3D carousels, tilt cards or heavy WebGL.
+- No 3D carousels or tilt cards. The only WebGL is the one hero lotus, under "3D lotus" below.
 - No color overuse. Follow the 60 / 30 / 10 split in `Design.md`.
 - No gradient text, glassmorphism or glowing shadows.
 - No emoji as decoration in headings or labels.

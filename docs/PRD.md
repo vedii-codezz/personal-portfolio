@@ -17,7 +17,7 @@ A single-page personal portfolio for Bedantika Mondal (Vedii), a creative develo
 ## Non-goals
 - No blog, CMS or login in v1.
 - No terminal or cyberpunk styling.
-- No 3D carousels or heavy WebGL.
+- No 3D carousels. WebGL only for the single lightweight 3D hero lotus (Phase 8, approved 2026-12-09), under the 3D rules in `Rules.md`. No other 3D.
 - No tabs, carousels, click-to-reveal, accordions, flip cards or modals. The only clicks are links and buttons.
 - No contact form.
 - No dark mode in v1. Colours stay semantic tokens so one can be added later.
@@ -28,7 +28,7 @@ A single-page personal portfolio for Bedantika Mondal (Vedii), a creative develo
 ## Sections (v1)
 One page, in this order, each a full-height scroll chapter, linked from the sticky header. A thin Petal Dust scroll-progress line runs along the top.
 1. **Preloader**: lotus draws, then clears (see `Motion.md`).
-2. **Hero**: "Bedantika Mondal", the line "Vedii · creative developer", the tagline, the role line, portrait, CTAs (View work, Contact).
+2. **Hero**: "Bedantika Mondal", the line "Vedii · creative developer", the tagline, the role line, portrait, CTAs (View work, Contact). Beside the name, a small procedural 3D lotus that opens after the preloader (Phase 8); the SVG lotus is its fallback.
 3. **Selected Work**: 5 projects, in order Finora, Veyra, Aptly, Nikot-e-Metro, Luma. Each is its own tall section: title and number stay sticky while details, a visual and GitHub/Live buttons reveal as you scroll.
 4. **Minor Project Works**: a quieter section with Chroma Lab and Itera.
 5. **Fun**: Pengu, a short playful section with a link.

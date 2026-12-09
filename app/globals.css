@@ -270,6 +270,21 @@ html {
 }
 
 /* ------------------------------------------------------------------
+   Hero 3D lotus (components/three). The SVG lotus shows until the scene
+   sets data-lotus="3d" on the slot; then the canvas cross-fades in.
+   ------------------------------------------------------------------ */
+.hero-lotus > * {
+  transition: opacity 600ms ease-out;
+}
+.hero-lotus > canvas,
+.hero-lotus[data-lotus="3d"] > svg {
+  opacity: 0;
+}
+.hero-lotus[data-lotus="3d"] > canvas {
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------------
    Scroll-drawn line art (vine, lotuses, alpona dividers). --p comes from
    ScrollVar; unset means 1 (no JS, reduced motion): fully drawn and open.
    Animates only stroke-dashoffset, transform and opacity.

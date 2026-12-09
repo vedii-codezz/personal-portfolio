@@ -15,6 +15,8 @@ Motion is a supporting element, not decoration. Every animation must help the re
 3. **Hero name (starts ~2.4s):** name fades and rises (12px), 500ms.
 4. **Portrait (~2.9s):** fades in (~600ms) after the name. Portrait is the last element to appear.
 
+**3D lotus (Phase 8):** the lotus slot appears with the name (2.4s). The 3D bud replaces the SVG behind the preloader (about 1s, once the frame check passes). When the preloader's fade ends (2.8s measured), it unfolds to full bloom over 2s (ease-out cubic, outer ring first). The portrait still fades in last as an element; the lotus is already visible while it keeps opening. Afterwards it breathes (petals open and close by a few degrees, about 6s cycle), turns slowly, and on desktop tilts lightly toward the pointer (max about 0.2 rad, eased). Without a preloader (repeat visit) it opens as soon as it has loaded.
+
 Total to fully settled hero: about 3.5s (was ~4.2s while letter ornaments drew between name and portrait; they are deferred). The name is readable from ~2.4s.
 
 Preloader runs once per session. Use `sessionStorage` to mark it played. A return visit in the same tab shows the hero immediately.
@@ -61,6 +63,7 @@ When `prefers-reduced-motion: reduce`:
 - Selected Work: every detail, screenshot and button visible; no reveal. Sticky title and number stay (that's layout, not movement).
 - No scroll-progress line.
 - No looping or autoplay motion anywhere.
+- No 3D lotus: three.js is never loaded; the static SVG lotus shows.
 
 Implement with one shared hook in `lib/` (reduced motion via Motion's `useReducedMotion`, plus a mounted flag) and a CSS media query fallback.
 
@@ -80,6 +83,11 @@ Implement with one shared hook in `lib/` (reduced motion via Motion's `useReduce
 - Animation frame budget: 60fps on mid-range Android. Only `transform` and `opacity` animated.
 - Each alpona or lotus SVG: under 20 KB. Preloader lotus under 10 KB. (All line art is inline and well under 2 KB each.)
 - No video or Lottie files in v1.
+- **3D lotus chunk (Phase 8):** three.js + scene in one lazy worker chunk, loaded at idle, never in first-load JS. **Budget: 120 KB brotli** for everything loaded lazily. Render loop only while visible; at most one renderer and one worker.
+  - **Measured 2026-12-09** (production build, Brotli q11): first-load JS 161.6 → 162.0 KB (+0.4 KB, the `HeroLotus` gate); Lighthouse transfer (gzip) 151 → 154 KB. Lazy: worker chunk with three 106.7 KB, host 1.2 KB, worker runtime 0.6 KB = 108.5 KB.
+  - Frames (Intel iGPU, DPR 1, Chrome): rAF p50 16.7ms, p95 16.8ms, 0 frames over 20ms during the bloom and after it, at 1440px and 390px. 23 draw calls per frame. Main thread: no long task from the lotus (worker).
+  - Lighthouse 13.7 mobile, 3 runs, localhost: before Performance 99, TBT 100–120ms; after Performance 97–98, TBT 170–200ms; FCP/LCP 0.9–1.0s and CLS 0 both times; Accessibility, Best Practices and SEO 100. Lighthouse's headless Chrome has only software WebGL, so it takes the SVG fallback after the chunk loads.
+  - A first main-thread version scored 76–88 (TBT up to 1.2s: three's evaluation and context creation were 250–315ms tasks under 4× throttling). That's why the scene runs in a worker.
 - Fonts: Cormorant woff2 is 116.6 KB (both styles). Lora is managed by `next/font/google`. Target total font weight under ~250 KB; measure in Phase 6.
 
 ## Open motion questions
