@@ -3,16 +3,17 @@
 // Timeline (seconds from "ready", same as the SVG lotus in app/globals.css): bloom 0-2.5, fill 2.5-5.5,
 // then rest; on request, burst (1.2s) and reform (1.5s), then rest again until disposed.
 import {
+  BufferGeometry,
   Color,
   CylinderGeometry,
   DirectionalLight,
   DoubleSide,
-  EdgesGeometry,
+  Float32BufferAttribute,
   Group,
   HemisphereLight,
   InstancedMesh,
   LineBasicMaterial,
-  LineSegments,
+  LineLoop,
   Mesh,
   MeshStandardMaterial,
   Object3D,
@@ -62,18 +63,26 @@ function halfWidth(v: number) {
 // A smooth ovate petal in its own space: base at the origin, length along +Y, the cup's hollow facing
 // -Z (the centre), the lengthwise bend along Z. uv.x runs across, uv.y base to tip (the fill shader).
 // 24 segments along, 12 across; smooth vertex normals.
-function petalGeometry({ len, width, cup, bend }: (typeof LAYERS)[number]) {
+function petalPoint({ len, width, cup, bend }: (typeof LAYERS)[number], u: number, v: number): [number, number, number] {
+  const w = halfWidth(v) * width * 0.5;
+  const cross = -(1 - Math.sqrt(Math.max(0, 1 - u * u * 0.85))) * w * cup * 1.6 * (1 - 0.35 * v); // round cup, flatter at the tip
+  return [u * w, v * len, cross + bend * len * v * v];
+}
+
+function petalGeometry(layer: (typeof LAYERS)[number]) {
   const g = new PlaneGeometry(1, 1, 12, 24);
   const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const u = p.getX(i) * 2; // -1..1 across
-    const v = p.getY(i) + 0.5; // 0..1 along
-    const w = halfWidth(v) * width * 0.5;
-    const cross = -(1 - Math.sqrt(Math.max(0, 1 - u * u * 0.85))) * w * cup * 1.6 * (1 - 0.35 * v); // round cup, flatter at the tip
-    p.setXYZ(i, u * w, v * len, cross + bend * len * v * v);
-  }
+  for (let i = 0; i < p.count; i++) p.setXYZ(i, ...petalPoint(layer, p.getX(i) * 2, p.getY(i) + 0.5));
   g.computeVertexNormals();
   return g;
+}
+
+// The gold rim: the petal's outline only (up one edge, down the other), never the inner facets.
+function outlineGeometry(layer: (typeof LAYERS)[number]) {
+  const pts: number[] = [];
+  for (let i = 0; i <= 48; i++) pts.push(...petalPoint(layer, -1, i / 48));
+  for (let i = 47; i > 0; i--) pts.push(...petalPoint(layer, 1, i / 48));
+  return new BufferGeometry().setAttribute("position", new Float32BufferAttribute(pts, 3));
 }
 
 const ease = (t: number) => 1 - Math.pow(1 - Math.min(Math.max(t, 0), 1), 3);
@@ -144,8 +153,8 @@ function createLotus({ canvas, size, dpr, colours }: Extract<ToWorker, { type: "
   const camera = new PerspectiveCamera(34, 1, 0.1, 30);
   camera.position.set(0, 3.7, 6.2);
   camera.lookAt(0, 0.12, 0);
-  scene.add(new HemisphereLight(colour("ivory-bloom"), colour("ivory-bloom"), 1.6));
-  const key = new DirectionalLight(colour("ivory-bloom"), 2.4);
+  scene.add(new HemisphereLight(colour("ivory-bloom"), colour("ivory-bloom"), 0.95));
+  const key = new DirectionalLight(colour("ivory-bloom"), 1.6);
   key.position.set(1.2, 3.5, 5); // frontal enough to reach the undersides of the near petals
   const rim = new DirectionalLight(colour("powder-rose"), 1.4);
   rim.position.set(-2.5, 2, -4);
@@ -161,16 +170,17 @@ function createLotus({ canvas, size, dpr, colours }: Extract<ToWorker, { type: "
   const petals: { mesh: Mesh; layer: number; out: number; up: number; sx: number; sy: number; sz: number }[] = [];
   const layerMats = LAYERS.map((layer, li) => {
     const geo = keep(petalGeometry(layer));
-    const edges = keep(new EdgesGeometry(geo, 80)); // boundary only: the gold rim
+    const outline = keep(outlineGeometry(layer));
     const mat = keep(new MeshStandardMaterial({ roughness: 0.6, metalness: 0, transparent: true, opacity: 0.92, side: DoubleSide }));
     const rimMat = keep(new LineBasicMaterial({ color: colour("pomelo-olive"), transparent: true }));
     const uniforms = {
       uFill: { value: 0 },
       uPearl: { value: pearl },
+      // deep base (Petal Dust #B65A7C), light tip (Powder Rose #E2A6BA, paler still on inner layers)
       uBase: { value: colour("petal-dust") },
-      uTip: { value: li > 2 ? colour("powder-rose").lerp(pearl, 0.45) : colour("powder-rose") },
+      uTip: { value: colour("powder-rose").lerp(pearl, li > 2 ? 0.15 : 0.2) },
     };
-    // Fill: a colour front rises from base (uv.y 0) to tip; pink gradient with fine veins below it.
+    // Fill: a colour front rises from base (uv.y 0) to tip; base-to-tip pink with a soft midrib streak.
     mat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms);
       shader.vertexShader = shader.vertexShader
@@ -181,20 +191,20 @@ function createLotus({ canvas, size, dpr, colours }: Extract<ToWorker, { type: "
         .replace(
           "vec4 diffuseColor = vec4( diffuse, opacity );",
           `float unfilled = smoothstep(uFill * 1.15 - 0.15, uFill * 1.15, vPetal.y);
-          vec3 pink = mix(uBase, uTip, smoothstep(0.0, 0.95, vPetal.y));
-          float vein = 1.0 - smoothstep(0.0, 0.05, abs(fract(vPetal.x * 7.0) - 0.5));
-          pink *= 1.0 - 0.16 * vein * (1.0 - vPetal.y * 0.7);
+          vec3 pink = mix(uBase, uTip, smoothstep(0.0, 1.0, vPetal.y));
+          float vein = 1.0 - smoothstep(0.0, 0.09, abs(vPetal.x - 0.5));
+          pink = mix(pink, uBase * 0.85, 0.5 * vein * (1.0 - vPetal.y * 0.75));
           vec4 diffuseColor = vec4(mix(pink, uPearl, unfilled), opacity);`,
         )
         // translucency: petals pass some light through, so no side goes dark
-        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.28;");
+        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.22;");
     };
     for (let i = 0; i < layer.n; i++) {
       const arm = new Group();
       arm.rotation.y = layer.turn + (i / layer.n) * Math.PI * 2;
       const mesh = new Mesh(geo, mat);
       mesh.position.z = 0.08 - li * 0.015;
-      mesh.add(new LineSegments(edges, rimMat));
+      mesh.add(new LineLoop(outline, rimMat));
       arm.add(mesh);
       spin.add(arm);
       // Stored burst motion: outward (+Z of the arm), up, and a spin of its own.
@@ -259,10 +269,10 @@ function createLotus({ canvas, size, dpr, colours }: Extract<ToWorker, { type: "
       fillSum += uniforms.uFill.value;
       const shown = 1 - burstOf(bt, li);
       mat.opacity = 0.92 * shown;
-      rimMat.opacity = shown;
+      rimMat.opacity = shown * (li > 2 ? 0.4 : 1); // inner rims fainter: they overlap in the bud
     });
     const centre = 1 - burstOf(bt, 2);
-    glow.intensity = (fillSum / LAYERS.length) * 2.2 * centre;
+    glow.intensity = (fillSum / LAYERS.length) * 1.1 * centre;
     crownMat.opacity = centre;
     crown.scale.setScalar(Math.max(0.001, bloomOf(t, 3)));
 

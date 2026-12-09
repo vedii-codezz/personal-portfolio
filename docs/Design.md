@@ -227,8 +227,9 @@ Our own procedural lotus, after two reference images Vedii gave (a pearl-white l
 - **Colour:**
   - Bloom: pearl, near-white Ivory Bloom, glossy.
   - Fill: a colour front rises from base to tip, outer layers first. Base deep Petal Dust, fading to light Powder Rose at the tip; the inner layers and the bud lighten toward Ivory Bloom at the tip. (Vedii's brief said "deep Powder Rose at the base, lighter Petal Dust at the tip"; in our palette Petal Dust is the deeper of the two, so the lightness was followed, not the names. To confirm.)
-  - Fine darker vein lines run up each petal.
-- **Rims and stamens:** Pomelo Olive. There is no gold token. Pondstone (#BFAA8F) is closer to gold but reserved; Pomelo Olive (#9F9679) is active and its role ("thin leaf and water lines") fits a hairline rim. TODO: ask Vedii whether to allow Pondstone instead.
+  - Polish (2026-12-09): the gradient spans the whole petal and is clearly visible on every layer; outer tips lift 20% toward Ivory Bloom, inner 15%. Lights are lower (hemisphere 0.95, key 1.6, translucency 0.22, centre glow 1.1) so the pinks don't wash out to white.
+  - One soft darker midrib streak up the middle of each petal (no side veins).
+- **Rims and stamens:** Pomelo Olive. The 3D rim is each petal's outline only (a line loop up one edge and down the other), never the inner mesh facets; the two inner layers' rims are at 40% opacity because they overlap in the bud. There is no gold token. Pondstone (#BFAA8F) is closer to gold but reserved; Pomelo Olive (#9F9679) is active and its role ("thin leaf and water lines") fits a hairline rim. TODO: ask Vedii whether to allow Pondstone instead.
 - **3D material:** `MeshStandardMaterial`, satin roughness (0.6, so no hard white highlight), opacity about 0.92. One hemisphere, one key and one soft rim light, plus the warm centre light. No environment map.
 - **SVG fallback (never shown to capable browsers):** the same five layers in a three-quarter side view, each petal a teardrop path with a linear gradient (ivory to rose, by layer) over a pearl base and a Pomelo Olive hairline stroke.
 - **Prompt:** "Scroll To Load More" in Cormorant Garamond italic, Amaranth (AA at body size on Ivory Bloom), 1.5rem, with a small chevron below. A real button.

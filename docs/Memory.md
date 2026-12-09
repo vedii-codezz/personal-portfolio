@@ -2,6 +2,14 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Lotus polish (rims, gradient) and the draft/TODO markers
+- **Rims:** the white crisscross lines came from `EdgesGeometry` picking up the collapsed (zero-area) rows at each petal's tip and base. The rim is now each petal's outline only: a `LineLoop` traced from the same surface function as the petal (`petalPoint`), up the u=-1 edge and down the u=+1 edge, 48 steps. Inner two layers' rims at 40% opacity. `EdgesGeometry` and `LineSegments` are no longer imported.
+- **Gradient:** colours follow the lightness again: deep at the base (Petal Dust #B65A7C), light at the tip (Powder Rose #E2A6BA). Vedii's brief again named them the other way round ("deeper Powder Rose", "lighter Petal Dust"); in our palette Powder Rose is the lighter one, so "deeper base, lighter tip" was kept. The gradient spans the full petal; outer tips lift 20% toward Ivory Bloom, inner 15%. One midrib streak replaces the 7 side veins. Lights are lower (hemisphere 1.6 → 0.95, key 2.4 → 1.6, translucency 0.28 → 0.22, centre glow 2.2 → 1.1), because the old lighting washed the pinks out to white.
+- **Markers, confirmed dev only:**
+  - `components/ui/Todo.tsx` returns only its children when `process.env.NODE_ENV === "production"`; `FieldText`, `WorkChapter` and `StoryTimeline` hide empty TODO fields with `isProd`.
+  - Production HTML: 0 visible "[draft from README, confirm]" or "[TODO: ask Vedii]" markers. Dev server HTML: 20 and 15. In the client chunk, production compiles `Todo` to `return a`; the label string remains only as an unused default value. The `.outline-dashed` CSS rule exists in the stylesheet but nothing uses it in production.
+- **Strip:** `.playwright-mcp/lotus-polish-strip-390.png` (filled, mid-burst, reformed). Sequence and layout unchanged.
+
 ## 2026-12-09: Phase 8 fixes after Vedii's video review
 - **Asked:** (1) petals looked like flat pointy stars; (2) no SVG on first paint; (3) burst, then reform, then a scroll-linked hero reveal in a pinned stage, because one flick skipped the hero; (4) play on every reload; (5) a blank "Loading…" tab for about 16s.
 - **Docs updated before code:** PRD, Rules, Architecture, Design, Motion, Phases, Content.
@@ -371,6 +379,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "fix: lotus outline rims and visible pink gradient".
 - 2026-12-09: Commit "fix: Phase 8 loading page after video review" (pushed after Vedii's OK on the 5-frame strip).
 - 2026-12-09: Commit "feat: Phase 8 rework, 3D lotus loading page" (pushed after Vedii's OK on the screenshot strip).
 - 2026-12-09: Commit "feat: Phase 8 3D hero lotus (three.js in a worker)".
