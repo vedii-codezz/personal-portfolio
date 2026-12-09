@@ -2,6 +2,15 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Phase 3 (Preloader and hero) built
+- Hero: "Vedii" in Cormorant 600 `text-hero`; role and positioning placeholders (`content/site.ts`), tagged "TODO: ask Vedii" in dev only via `components/ui/Todo.tsx`; portrait placeholder frame (Chalk border, radius md, 4:5, Honey Oatmilk); buttons View work (primary, #work), Resume (secondary, href "#" until the PDF arrives), Contact (secondary, #contact).
+- Page title "Bedantika Mondal · Vedii" (full name supplied by Vedii for metadata).
+- Header: skip link ("Skip to content" → `#main`) + sticky nav with Work, Story, Certificates, Contact. **The anchor targets don't exist yet** (sections come in Phases 4 and 5), so those links don't scroll anywhere for now. `scroll-padding-top: 4rem` for the sticky header; smooth scroll only without reduced motion.
+- Preloader: pure CSS keyed on `html[data-intro]`, started by an inline script before first paint (once per session via `sessionStorage`, never with reduced motion or without JS). One-path lotus, Petal Dust stroke draw 1.5s, Powder Rose fill to 30%, fade out 2.2 to 2.6s; name 2.4s, text 2.65s, portrait 2.9s; settled ~3.5s. Skip button from 1s. **The Motion library is not used** (a fixed timeline doesn't need it); it is still installed for later scroll work.
+- `<html suppressHydrationWarning>` because the script sets `data-intro` before hydration. The script lives in `components/motion/intro-script.ts`, not in the client component, since a `"use client"` module can't hand a plain string to a server component.
+- Verified in Chrome (DevTools protocol, production build): real-time event order draw → fill → fade → name → text → portrait, state becomes `done`; Skip at 1.2s fades in 250ms and reveals at 0.1/0.25/0.4s; a same-session reload shows no preloader; **CLS 0** at 1440px and 390px; reduced motion shows the hero immediately; with all scripts stripped the hero shows and the preloader stays hidden. Mid-preloader screenshots confirm the portrait is hidden.
+- Lint and build pass.
+
 ## 2026-12-09: Letter ornaments deferred
 - Decision (Vedii): **shelve the letter ornaments and the hero flourish, revisit after launch.** They are removed from all phase tasks and "done when" checks, and marked deferred in Design, Motion, Phases, Architecture and Rules.
 - Code kept, unused, with a "DEFERRED" header comment: `components/illustrations/ornaments.tsx`, `components/typography/OrnamentedHeading.tsx`, `content/ornaments.ts`. Nothing imports them. The full spec (sizes, measured placements, visibility rule, fallbacks) sits at the end of `Design.md` under "Deferred: letter ornaments".
@@ -67,6 +76,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "feat: Phase 3 preloader and hero".
 - 2026-12-09: Commit "chore: defer letter ornaments".
 - 2026-12-09: Commit "Retune ornaments: larger, measured placements, gap-based visibility".
 - 2026-12-09: Commit "Switch to Cormorant headings and Lora body, tune ornaments".
@@ -96,10 +106,10 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Resume PDF and links (GitHub, LinkedIn, email).
 - Custom domain and GitHub repo name.
 - Alpona motif: traditional pattern or custom drawing?
-- Preloader skip button: yes or no?
 
 ## Deferred (revisit after launch)
 - Letter ornaments and hero flourish (spec and code kept; see `Design.md`).
 
 ## Decisions pending approval
-- Phase 2 sign-off: Vedii confirms the body font (Lora or Source Serif 4). Phase 3 waits for the go-ahead.
+- Phase 3 review: Vedii checks the preloader and hero. Phase 4 waits for the go-ahead.
+- Body font: Lora in use; Source Serif 4 comparison still on `/type-specimen`.

@@ -3,20 +3,25 @@
 All copy and data for the site. Code mirrors this file in `content/`. Anything not known is marked `TODO: ask Vedii`. Nothing here is invented.
 
 ## Site meta
-- **Name:** TODO: ask Vedii (full name for hero and metadata)
-- **Role line:** TODO: ask Vedii
-- **Positioning line (hero):** TODO: ask Vedii
+- **Name (hero):** Vedii
+- **Full name (metadata):** Bedantika Mondal. Page title: "Bedantika Mondal · Vedii".
+- **Role line:** TODO: ask Vedii. Placeholder on the page: "Role line goes here".
+- **Positioning line (hero, one sentence):** TODO: ask Vedii. Placeholder: "One sentence on what you build and who it is for goes here." 
 - **Meta description (under 160 characters):** TODO: ask Vedii
 - **Location:** TODO: ask Vedii
 - **Email:** TODO: ask Vedii
 - **GitHub:** TODO: ask Vedii
 - **LinkedIn:** TODO: ask Vedii
 
+## Header
+- **Skip link:** Skip to content
+- **Nav (anchor links):** Work (#work), Story (#story), Certificates (#certificates), Contact (#contact)
+
 ## Hero
-- **Portrait:** [placeholder: portrait image, to be supplied]
-- **Primary CTA:** View selected work
-- **Secondary CTA:** Download resume
-- **Tertiary CTA:** Contact
+- **Name:** Vedii (Cormorant Garamond 600, `text-hero`)
+- **Role line / positioning line:** see Site meta. Placeholders carry a dashed "TODO: ask Vedii" tag in `npm run dev` only; production shows the placeholder text alone.
+- **Portrait:** [placeholder: Chalk-bordered frame, radius md, 4:5, no image yet]
+- **Buttons:** View work (primary, #work) · Resume (secondary, link TODO: ask Vedii, currently "#") · Contact (secondary, #contact)
 
 ## Selected Work
 Each case study uses the same five fields: **Problem, What I built, My contribution, Stack, Result**. Screenshots go under each case.

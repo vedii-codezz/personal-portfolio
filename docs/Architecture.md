@@ -7,7 +7,7 @@
 | Language | TypeScript | Strict mode |
 | Styling | Tailwind CSS v4 | Tokens in a CSS `@theme` block from `Design.md` (no `tailwind.config.ts`) |
 | Fonts | `next/font/local` + `next/font/google` | Cormorant Garamond (headings) from Latin-subset woff2 in `fonts/`; Lora (body) self-hosted by `next/font/google` at build time. Built into Next, no extra dependency |
-| Animation | Motion (framer-motion) | Preloader, hero, scroll-linked alpona strokes |
+| Animation | CSS, plus Motion (framer-motion) where JS timing is needed | Preloader and hero intro are pure CSS (Phase 3). Motion is installed, still unused; candidate for scroll-linked alpona strokes and the vine |
 | Hosting | Vercel | Preview deploys per branch, production from `main` |
 
 No other dependencies without asking Vedii first.
@@ -28,8 +28,9 @@ personal-portfolio/
 │   ├── robots.ts
 │   └── opengraph-image.tsx  # optional, Phase 6
 ├── components/
-│   ├── ui/                  # Button, Link, Tag, Container, SectionHeading
-│   ├── motion/              # Preloader, LotusDraw, AlponaStroke, Reveal
+│   ├── ui/                  # Button, Link, Tag, Container, SectionHeading, Todo (dev-only placeholder tag)
+│   ├── SiteHeader.tsx       # skip link + sticky anchor nav
+│   ├── motion/              # Preloader (+ intro-script.ts); later AlponaStroke, Reveal
 │   ├── sections/            # Hero, SelectedWork, MyStory, Certificates, Contact
 │   ├── typography/          # OrnamentedHeading: DEFERRED, kept unused
 │   └── illustrations/       # lotus, alpona SVG components
@@ -37,7 +38,7 @@ personal-portfolio/
 ├── content/                 # typed data objects mirroring Content.md
 │   ├── work.ts
 │   ├── story.ts
-│   ├── site.ts
+│   ├── site.ts              # name, role/positioning placeholders, resume link, nav
 │   └── ornaments.ts         # Cormorant ornament placement map: DEFERRED, kept unused
 ├── lib/                     # small helpers (reduced-motion hook, etc.)
 ├── fonts/
@@ -56,7 +57,7 @@ Scaffold facts (Phase 1): Next.js 16.5.1, React 19.3.1, Tailwind CSS 4.3.3, Moti
 
 ## Page and section flow
 Single route `/`. Order top to bottom:
-1. Preloader (full screen, one-time per session, skippable on reduced motion)
+1. Preloader (full screen, once per session, Skip button from 1s, never shown under reduced motion or without JS)
 2. Hero
 3. Selected Work
 4. My Story (one vine, three lotus chapters)
@@ -70,7 +71,7 @@ Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noi
 ## Component map
 | Component | Used in | Responsibility |
 |---|---|---|
-| `Preloader` | `page.tsx` | Plays lotus draw, then unmounts and reveals hero |
+| `Preloader` | `page.tsx` | Lotus overlay + Skip button; CSS runs the intro, the component only handles Skip and marks the intro done |
 | `Hero` | `page.tsx` | Name, positioning, portrait (fades in after preloader), CTAs |
 | `SelectedWork` | `page.tsx` | Renders list of `WorkCard` from `content/work.ts` |
 | `WorkCard` | `SelectedWork` | Title, one-line summary, tags, link to case study anchor |

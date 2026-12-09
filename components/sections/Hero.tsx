@@ -1,0 +1,46 @@
+import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { Todo } from "@/components/ui/Todo";
+import { site } from "@/content/site";
+
+// intro-* classes: revealed in sequence after the preloader (app/globals.css, "Intro").
+// Without the preloader they are plain, visible, server-rendered content.
+export function Hero() {
+  return (
+    <section aria-labelledby="hero-title" className="py-20 md:py-32">
+      <Container className="grid items-center gap-12 md:grid-cols-12 md:gap-16">
+        <div className="md:col-span-7">
+          <h1 id="hero-title" className="intro-name font-heading text-hero font-semibold text-heading">
+            {site.name}
+          </h1>
+          <div className="intro-text mt-6 space-y-4">
+            <p className="text-lead text-cacao-bark italic">
+              <Todo>{site.role}</Todo>
+            </p>
+            <p className="max-w-[52ch]">
+              <Todo>{site.positioning}</Todo>
+            </p>
+            <div className="flex flex-wrap items-center gap-4 pt-4">
+              <Button href="#work">View work</Button>
+              <Todo>
+                <Button href={site.resumeHref} variant="secondary">
+                  Resume
+                </Button>
+              </Todo>
+              <Button href="#contact" variant="secondary">
+                Contact
+              </Button>
+            </div>
+          </div>
+        </div>
+        <div className="intro-portrait md:col-span-5">
+          {/* Portrait placeholder: no image yet (docs/Content.md). */}
+          <div
+            aria-hidden="true"
+            className="mx-auto aspect-[4/5] w-full max-w-sm rounded-md border border-chalk bg-honey-oatmilk md:max-w-none"
+          />
+        </div>
+      </Container>
+    </section>
+  );
+}

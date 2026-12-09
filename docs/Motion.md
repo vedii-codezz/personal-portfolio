@@ -2,8 +2,15 @@
 
 Motion is a supporting element, not decoration. Every animation must help the reader understand order or focus. Use Motion (framer-motion) for component animation and plain SVG stroke-dash for the alpona and lotus line drawings.
 
+## Implementation (Phase 3)
+- Pure CSS animation (`app/globals.css`, "Intro") keyed on `html[data-intro]`. The Motion library is not used for the intro: a fixed timeline needs no JS timing, and Rules.md prefers platform features.
+- An inline script (`components/motion/intro-script.ts`) runs while the HTML is parsed, before the hero paints. It sets `data-intro="play"` only if JS runs, `prefers-reduced-motion` is not `reduce`, and `sessionStorage["intro-played"]` is unset; then it sets that flag.
+- States: unset (no JS, reduced motion, played already: preloader hidden, hero visible) · `play` · `skip` (Skip pressed) · `done` (set by `Preloader` when the portrait finishes, so client navigation never replays it).
+- The hero is server-rendered and visible by default. The preloader is a fixed overlay, and the hero animates only opacity and transform, so layout shift is 0 (measured at 1440px and 390px).
+- Lotus: one continuous path (five petal loops through one base point), `pathLength=1` dash draw, plus a duplicate path for the Powder Rose fill (opacity 0 to 0.3). Inline SVG, well under 1 KB.
+
 ## Sequence on first visit
-1. **Preloader (0 to ~2.2s):** a lotus draws in one continuous stroke, then fills with rose at low opacity. The page is blank ivory behind it.
+1. **Preloader (0 to ~2.2s):** a lotus draws in one continuous Petal Dust stroke (0 to 1.5s), then fills with Powder Rose at 30% opacity (1.3 to 1.9s), and holds. A "Skip" text button appears at 1s. The hero, including the portrait, is hidden behind it.
 2. **Handoff (~2.2 to 2.6s):** preloader lifts or fades out.
 3. **Hero name (starts ~2.4s):** name fades and rises (12px), 500ms.
 4. **Portrait (~2.9s):** fades in (~600ms) after the name. Portrait is the last element to appear.
@@ -53,7 +60,7 @@ Implement with one shared hook in `lib/` and CSS media query fallback.
 - Fonts: Cormorant woff2 is 116.6 KB (both styles). Lora is managed by `next/font/google`. Target total font weight under ~250 KB; measure in Phase 6.
 
 ## Open motion questions
-- Does the preloader show a skip control for slow connections? Proposal: yes, after 1s, a small text button "Skip" in the corner. TODO: ask Vedii.
+- None open. (Skip control decided: small "Skip" text button, bottom right, from 1s. Pressing it fades the preloader in 250ms and reveals name, text and portrait at 0.1s, 0.25s and 0.4s.)
 
 ## Deferred: letter ornaments (revisit after launch)
 The letter-ornament and hero-flourish stroke-draws (flourish 900ms, then each letter ornament 600ms with a 120ms stagger, between the name and the portrait; section-title ornaments drawn once on enter) are shelved. They are not in any phase. Spec kept in `Design.md`.

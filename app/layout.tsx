@@ -3,13 +3,18 @@ import { cormorant, lora } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  // Real title and description arrive in Phase 6 (see docs/Content.md).
-  title: "Portfolio",
+  // Description, Open Graph and JSON-LD arrive in Phase 6 (see docs/Content.md).
+  title: "Bedantika Mondal · Vedii",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${lora.variable}`}>
+    // suppressHydrationWarning: the intro script sets data-intro on <html> before React hydrates.
+    <html
+      lang="en"
+      className={`${cormorant.variable} ${lora.variable}`}
+      suppressHydrationWarning
+    >
       <body>{children}</body>
     </html>
   );

@@ -26,7 +26,7 @@ Work one phase at a time. Each phase ends with a check. Do not start the next ph
   - Build the `ui/` primitives: Container, Button, Link, Tag, SectionHeading.
 - **Done when:** Only palette colours compile, fonts are self-hosted with no runtime font requests, Cormorant woff2 is under 150 KB, `/type-specimen` shows plain Cormorant 600 headings on light and dark plus the body comparison, primitives pass the keyboard check, and **Vedii confirms the body font**.
 
-## Phase 3: Preloader and hero
+## Phase 3: Preloader and hero (built 2026-12-09, awaiting Vedii's review)
 - **Goal:** First impression: lotus preloader, then the hero with portrait.
 - **Tasks:**
   - Build `Preloader` with lotus draw (SVG stroke, one-time per session, sessionStorage flag).
