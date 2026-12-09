@@ -2,6 +2,18 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Pearl detail
+- **Asked:** a glowing pearl at the orbit centre: sphere plus glow, theme tokens only, 0.6s fade-in with the burst, 4s pulse, fade-out over the last third of the orbit; SVG fallback with the same timing; reduced motion still. Nothing else in the sequence changes.
+- **Already there from the orbit rework:** the glow sprite (0.8s fade-in, 4s pulse), the SVG pearl circle, orbits centred on it. Added: the sphere mesh, token mixes toward Ivory Bloom, 0.6s fade-in, its own fade-out over 0.67–0.95 of the stage, the SVG timing, and the still pearl under reduced motion.
+- **Decisions:**
+  - "About the size of the old seed pod": there never was a seed pod; sized to the centre bud (sphere radius 0.09, glow 0.62).
+  - "Fades out while the name rises in the same spot": the pearl fades 0.67–0.95 while the name rises 0.6–0.78, but the name stays in its hero column (left on desktop, top on a phone); moving it would change the layout, which this brief says not to touch.
+  - Reduced motion has no burst, so its pearl shows still at the lotus centre once the cross-fade starts.
+- **Built:** worker sphere (radius 0.11) plus glow sprite (0.85), colours mixed from Honey Oatmilk and Powder Rose toward Ivory Bloom through three's `Color` (no hex in code); fade-in 0.6s, fade-out over 0.67–0.95 of the stage, 4s pulse on both; CSS: SVG pearl fades in over 600ms, out over the same last third, pulse only without reduced motion.
+- **Tuning:** the first glow had an Ivory Bloom core, which disappeared on the Ivory Bloom background, so the pearl barely read; the core is now warm (Honey Oatmilk with 35% Powder Rose), and the pearl a little larger (0.09 → 0.11).
+- **Tests:** frames 60fps everywhere (see `Motion.md`); reduced motion: SVG pearl at opacity 1, no animation, once the cross-fade starts; Lighthouse ×3 97, 96, 98; lazy 111.3 KB (under 120).
+- **Strips:** `.playwright-mcp/lotus-pearl-strip-3d-390.png`, `.playwright-mcp/lotus-pearl-strip-3d-1440.png`, `.playwright-mcp/lotus-pearl-strip-svg-390.png` (burst, orbit mid 0.5, orbit late 0.8 with the pearl fading).
+
 ## 2026-12-09: Orbit rework and smooth petals
 - **Asked:** remove all petal outlines and facet seams, make petals opaque with faked softness, replace the reform with a scroll-linked orbit around a glowing pearl in a pinned 250vh landing stage, lock input for the burst only.
 - **Docs updated before code:** Motion, Design, Rules, Architecture, PRD, Phases.
@@ -402,6 +414,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "feat: glowing pearl at the lotus orbit centre" (pushed after Vedii's OK on the 3-frame strip).
 - 2026-12-09: Commit "feat: lotus burst into a scroll-linked orbit, smooth petals" (pushed after Vedii's OK on the 6-frame strip).
 - 2026-12-09: Commit "fix: lotus outline rims and visible pink gradient".
 - 2026-12-09: Commit "fix: Phase 8 loading page after video review" (pushed after Vedii's OK on the 5-frame strip).

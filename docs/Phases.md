@@ -127,6 +127,10 @@ Split into two steps on 2026-12-09.
 - C. Keep: every load, Skip, manual scroll restoration, ring first, lazy chunk under 120 KB.
 - **Done when:** a 6-frame strip (filled, burst, orbit early, mid, late, hero) is approved; wheel, touch, keys, click, Skip, slow scroll, hard flick, reduced motion, no WebGL, reload tested; Lighthouse mobile ×3; frame timings at 390 and 1440px; lint and build.
 
+## Phase 8: pearl detail (asked by Vedii 2026-12-09)
+- A smooth sphere plus a radial glow sprite at the orbit centre, in the worker scene (no dependency, no texture files); theme tokens only; fades in over 0.6s with the burst, 4s pulse, fades out over the last third of the orbit. SVG fallback: a circle with a radial-gradient glow, same timing, transform and opacity only. Reduced motion: still pearl, no pulse. Nothing else in the sequence changes.
+- **Done when:** a 3-frame strip (burst, orbit mid, orbit late with the pearl fading) is approved; Lighthouse mobile ×3; frame timings at 390 and 1440px; lazy chunk under 120 KB brotli.
+
 ## Phase 7: Deploy (launch checks run with Phase 6; the custom domain and final smoke test wait for Vedii)
 - **Goal:** Live on Vercel.
 - **Tasks:**

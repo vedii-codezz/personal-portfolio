@@ -248,14 +248,22 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
     crown.add(ring);
   }
 
-  // The pearl: a soft radial glow sprite (Honey Oatmilk core, Powder Rose, then transparent), no edge.
+  // The pearl, the anchor the petals orbit: a smooth sphere (warm tan, lit from inside by the accent)
+  // inside a soft radial glow sprite. Theme tokens only, mixed toward Ivory Bloom; drawn in code.
+  const ivory = colour("ivory-bloom");
+  const css = (c: Color, a: number) => {
+    const o = { r: 0, g: 0, b: 0 };
+    c.getRGB(o, SRGBColorSpace);
+    return `rgba(${Math.round(o.r * 255)},${Math.round(o.g * 255)},${Math.round(o.b * 255)},${a})`;
+  };
   const tex = new OffscreenCanvas(128, 128);
   const g2 = tex.getContext("2d")!;
   const grad = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
-  grad.addColorStop(0, colours["ivory-bloom"]);
-  grad.addColorStop(0.18, colours["honey-oatmilk"]);
-  grad.addColorStop(0.45, colours["powder-rose"] + "99");
-  grad.addColorStop(1, colours["powder-rose"] + "00");
+  // on the pale background a glow reads as a warm rosy halo, so its core is tinted, not Ivory Bloom
+  grad.addColorStop(0, css(colour("honey-oatmilk").lerp(colour("powder-rose"), 0.35), 1));
+  grad.addColorStop(0.25, css(colour("powder-rose").lerp(ivory, 0.2), 0.8));
+  grad.addColorStop(0.6, css(colour("powder-rose").lerp(ivory, 0.4), 0.3));
+  grad.addColorStop(1, css(colour("powder-rose").lerp(ivory, 0.5), 0));
   g2.fillStyle = grad;
   g2.fillRect(0, 0, 128, 128);
   const pearlTex = keep(new CanvasTexture(tex));
@@ -263,7 +271,12 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
   const pearlMat = keep(new SpriteMaterial({ map: pearlTex, transparent: true, depthWrite: false, opacity: 0 }));
   const pearlSprite = new Sprite(pearlMat);
   pearlSprite.position.copy(CENTRE);
-  scene.add(pearlSprite);
+  const orbMat = keep(
+    new MeshStandardMaterial({ color: colour("honey-oatmilk").lerp(ivory, 0.3), emissive: colour("powder-rose").lerp(ivory, 0.4), emissiveIntensity: 0.55, roughness: 0.35, transparent: true, opacity: 0 }),
+  );
+  const orb = new Mesh(keep(new SphereGeometry(0.11, 32, 24)), orbMat);
+  orb.position.copy(CENTRE);
+  scene.add(pearlSprite, orb);
 
   // Clock: real time since "ready" (rendering may pause; the timeline doesn't). Before that, the bud.
   let readyAt = -1;
@@ -307,10 +320,13 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
     crownMat.opacity = 1 - ease(Math.max(bt, 0) / 0.5);
     crown.visible = crownMat.opacity > 0;
     crown.scale.setScalar(Math.max(0.001, bloomOf(t, 3)));
-    const pearlIn = bt < 0 ? 0 : ease(bt / 0.8);
-    pearlMat.opacity = pearlIn;
-    pearlSprite.visible = pearlIn > 0;
-    pearlSprite.scale.setScalar(0.62 * (1 + 0.06 * Math.sin((t * Math.PI * 2) / 4))); // slow 4s pulse
+    // in with the burst (0.6s), out over the last third of the orbit
+    const pearlIn = bt < 0 ? 0 : ease(bt / 0.6) * (1 - smooth(0.67, 0.95, progress));
+    const pulse = 1 + 0.06 * Math.sin((t * Math.PI * 2) / 4); // very slow, 4s
+    pearlMat.opacity = orbMat.opacity = pearlIn;
+    pearlSprite.visible = orb.visible = pearlIn > 0;
+    pearlSprite.scale.setScalar(0.85 * pulse);
+    orb.scale.setScalar(0.97 + 0.03 * pulse);
     glow.intensity = (fillSum / LAYERS.length) * 1.1 * (1 - burst) + 0.9 * pearlIn;
 
     const widen = orbitScale * (1 + 1.3 * smooth(0.5, 1, progress)); // second half: orbits widen, petals drift out
