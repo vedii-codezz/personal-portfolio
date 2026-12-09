@@ -19,7 +19,17 @@ async function Year() {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-chalk py-10">
+    <footer className="pb-10">
+      {/* thin alpona line echoing the preloader lotus */}
+      <Container aria-hidden="true" className="flex items-center gap-3 pb-8">
+        <span className="h-px flex-1 bg-pomelo-olive" />
+        <span className="size-1 rounded-full bg-pomelo-olive" />
+        <svg viewBox="0 0 120 96" className="w-9">
+          <path d={LOTUS} fill="none" strokeWidth="2.5" strokeLinejoin="round" className="stroke-petal-dust" />
+        </svg>
+        <span className="size-1 rounded-full bg-pomelo-olive" />
+        <span className="h-px flex-1 bg-pomelo-olive" />
+      </Container>
       <Container className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-3">
           <svg viewBox="0 0 120 96" aria-hidden="true" className="w-10">

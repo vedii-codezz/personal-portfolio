@@ -91,9 +91,9 @@ Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noi
 | `LotusBud` | `StoryTimeline` | Original five-petal lotus; petals open with `--p` (unset = open) |
 | `ScrollVar` | `AlponaDivider` | Client: Motion `useScroll` → CSS variable `--p` on its own element. Unset (= fully drawn) without JS or with reduced motion |
 | `TechStack` | `page.tsx` | 4 labelled groups from `content/stack.ts`, all visible, each with a `StackMotif` |
-| `Contact` | `page.tsx` | Heading, mailto email, GitHub, LinkedIn, resume. No form |
-| `SiteFooter` | `page.tsx` | Lotus mark, © year (cached, `"use cache"`) + full name, Email / GitHub / LinkedIn, back-to-top (`#top`) |
-| `AlponaDivider` | `page.tsx`, between sections | Original Pomelo Olive alpona line in a `ScrollVar` |
+| `Contact` | `page.tsx` | Heading, large serif mailto email, GitHub, LinkedIn, a lotus line drawing. No form |
+| `SiteFooter` | `page.tsx` | Static alpona line with the preloader lotus, lotus mark, © year (cached, `"use cache"`) + full name, Email / GitHub / LinkedIn, back-to-top (`#top`) |
+| `AlponaDivider` | `page.tsx`, between sections | Original Pomelo Olive alpona arms with a Petal Dust centre lotus, in a `ScrollVar` |
 | `Button`, `Link`, `Tag`, `Container`, `SectionHeading` | All | Shared UI primitives |
 
 ## Data

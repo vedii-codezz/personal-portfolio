@@ -283,6 +283,17 @@ html {
   opacity: var(--p, 1);
 }
 
+/* dividers: the centre lotus draws in the first 40%, the arms over the last 70% */
+.draw-path-early {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - min(1, var(--p, 1) / 0.4));
+}
+
+.draw-path-late {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - clamp(0, (var(--p, 1) - 0.3) / 0.7, 1));
+}
+
 .lotus-petal {
   transform-box: fill-box;
   transform-origin: 50% 100%;

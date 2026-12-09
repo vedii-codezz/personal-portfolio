@@ -63,9 +63,14 @@ Split into two steps on 2026-12-09.
   - Reduced motion and no JS: all three chapters at full strength, full vine, year shows chapter 1, counter reads "3 chapters".
 - **Done when:** The year, counter, marker and dimming follow the scroll at 1440px and 390px; the static views read fully; text contrast is at least 4.5:1 in every state; CLS 0; first-load JS stays near budget.
 
-### Step B: Alpona dividers, Tech Stack, Contact, footer (built early, 2026-12-09, before the split)
-- **Tasks:** alpona section dividers (scroll-drawn, Pomelo Olive); `TechStack` (19 items, 4 groups, all visible, a motif per group); `Contact` (heading, large serif email / GitHub / LinkedIn links, no form); `SiteFooter` (lotus mark, year, social links, back to top).
-- **Done when:** Every header anchor lands on its section, the stack shows exactly 19 items, and the dividers are static under reduced motion. (All verified when built.)
+### Step B: Alpona dividers, Tech Stack, Contact, footer (first built early 2026-12-09; refined to this spec 2026-12-09, awaiting Vedii's review)
+- **Tasks:**
+  - Alpona dividers between the main sections (Hero, Selected Work, Minor Works, Pengu, My Story, Tech Stack, Contact). Our own line art in Pomelo Olive with a small Petal Dust lotus at the centre. Scroll-linked (`useScroll` → `stroke-dashoffset`), static under reduced motion and without JS, `aria-hidden`.
+  - `TechStack`: heading "Tools I reach for."; exactly 19 items in 4 labelled groups from `content/stack.ts`, all visible (no flipping, clicking or hover-only content). Each group has its own small alpona motif, all from one family. Items are quiet Honey Oatmilk chips (`Tag`). Columns: 4 at `lg`, 2 at `md`, 1 on mobile.
+  - `Contact`: large Cormorant heading "Have something in mind? Let's make it real."; the email as a large serif mailto link, then GitHub and LinkedIn as large text links. Subtle hover (Amaranth underline). No form. One small lotus line drawing, generous whitespace.
+  - `SiteFooter`: minimal. Lotus mark, "Bedantika Mondal", the current year (computed), back to top, social links, and a thin alpona line above it that echoes the preloader lotus.
+  - Header Stack and Contact links land on their sections.
+- **Done when:** The stack shows exactly 19 items; the dividers draw on scroll and are static under reduced motion; every header anchor lands on its section; CLS 0; first-load JS reported against the 150 KB budget.
 
 ## Phase 6: Polish and SEO
 - **Goal:** Ready for strangers to judge it.

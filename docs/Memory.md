@@ -2,8 +2,25 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Phase 5 step B refined (dividers, Tech Stack, Contact, footer)
+- This answers the step-B open question: Vedii specified step B, so the early build was refined to the new spec rather than rebuilt. My Story untouched.
+- **Dividers:** the centre diamond is replaced by the preloader's one-stroke lotus, scaled to about 26px, in Petal Dust with a faint Powder Rose fill. The arms (Pomelo Olive) now start beside the lotus.
+  - New CSS `.draw-path-early` draws the lotus over the first 40% of the divider's range; `.draw-path-late` grows the arms over the last 70%. Both are driven by the same `--p` from `ScrollVar`.
+  - Six dividers sit between Hero / Work / Minor / Pengu / Story / Stack / Contact.
+- **Tech Stack:** label "Tech Stack" + heading "Tools I reach for."; columns 4 at `lg`, 2 at `md`, 1 on mobile, with a motif above each group label.
+  - Motifs redrawn as one family: dotted ring + centre bindu, with 3 / 4 / 5 / 6 petals.
+  - `content/stack.ts` now throws at build time if the total isn't 19.
+- **Contact:** lotus line drawing, large heading, the email as the biggest link (`text-h2` on desktop, breaks before "@" on phones), then GitHub and LinkedIn (`text-h3`). There's no underline until hover or focus, when an Amaranth underline appears.
+  - The section has a minimum height of `100svh − 4rem`, so the Contact anchor can reach the top on phones (it landed at 113px before).
+- **Footer:** the border is replaced by a thin Pomelo Olive line with two dots and the preloader lotus at its centre. The rest is unchanged: lotus mark, "© {year} Bedantika Mondal" (year computed through a `"use cache"` component), social links, Back to top.
+- **JS:** about 150 KB transferred, right at the 150 KB budget, and unchanged by this step (all four parts are server components; the dividers reuse `ScrollVar`).
+- **Verified** (production, Chrome, 1440, 1024 and 390px):
+  - 19 stack items; columns 4 / 4 / 1 (1024px counts as `lg`). Six dividers.
+  - Divider progress follows the scroll (0.25 → 0.5 → 0.875 → 1); at 0.5 the lotus is fully drawn and the arms are about 30% grown.
+  - Every header anchor lands 64px from the top. Reduced motion: no `--p` set and the dividers are fully drawn. CLS 0. Lint and build pass.
+
 ## 2026-12-09: Phase 5 step A: My Story rebuilt as a scroll timeline
-- Vedii split Phase 5 into step A (My Story) and step B (dividers, Tech Stack, Contact, footer). Step B was already built and pushed in `bbc494f` before the split. I left it untouched and recorded it as "built early" in Phases.md. **Open:** keep step B as is, or take it out until it's asked for?
+- Vedii split Phase 5 into step A (My Story) and step B (dividers, Tech Stack, Contact, footer). Step B was already built and pushed in `bbc494f` before the split. I left it untouched and recorded it as "built early" in Phases.md. (Resolved later the same day: Vedii specified step B; refined, not removed.)
 - New structure, our own wording and art:
   - Desktop: sticky left column with label "My Story", heading "The journey so far.", a huge year (Cormorant 600, lining figures, `clamp(8rem,12vw,13rem)`, Wineblossom), the date range in small italic, and an "01 / 03" counter with a Petal Dust bar.
   - Right: an Olive Grove vine spine, a sliding Petal Dust `LotusBud` marker, and three chapters (date in Cormorant small caps, title, subtitle, two bullets, links).
@@ -171,6 +188,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "feat: Phase 5B dividers, stack, contact, footer".
 - 2026-12-09: Commit "feat: Phase 5A story scroll timeline".
 - 2026-12-09: Commit "feat: Phase 5 story, dividers, stack, contact".
 - 2026-12-09: Commit "feat: Phase 4 work scroll chapters".

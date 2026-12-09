@@ -154,7 +154,9 @@ All chapter facts were supplied by Vedii (2026-12-09) and carry a dev-only "from
 - **Links:** Certificate "BedantikaMondal-Hackrit": TODO: ask Vedii for the file (dev-only placeholder; planned path `public/files/certificates/BedantikaMondal-Hackrit.pdf`)
 
 ## Tech Stack
-Exactly 19 items in 4 labelled groups, all visible at once (no flipping, no hover-to-reveal).
+- **Heading:** Tools I reach for.
+
+Exactly 19 items in 4 labelled groups, all visible at once (no flipping, no hover-to-reveal). Each group has its own small alpona motif (one family: same ring and centre dot, a different petal pattern).
 - **Languages (6):** Python, JavaScript, HTML5, CSS3, C, Java
 - **Frontend and creative (3):** GSAP, Framer Motion, Spline
 - **AI/ML and backend (5):** Generative AI, Gemini API, Multi-Agent Systems, NumPy, FastAPI
@@ -168,11 +170,13 @@ These are Vedii's skills. They don't change this site's own stack (no GSAP here)
 
 ## Contact
 - **Heading:** Have something in mind? Let's make it real.
-- **Links (large serif text links):** bedantikamondal28@gmail.com (mailto) · GitHub · LinkedIn
-- No contact form.
+- **Email (large serif mailto link):** bedantikamondal28@gmail.com
+- **Then (large text links):** GitHub https://github.com/vedii-codezz · LinkedIn https://www.linkedin.com/in/bedantikamondal2007/
+- Hover: Amaranth underline. One small lotus line drawing. No contact form.
 
 ## Footer
-- Lotus mark, "© {year} Bedantika Mondal" (year generated at build time), social links (Email, GitHub, LinkedIn), "Back to top".
+- A thin alpona line above it, echoing the preloader lotus.
+- Lotus mark, "© {year} Bedantika Mondal" (year computed at build or revalidation), social links (Email, GitHub, LinkedIn), "Back to top".
 
 ## Accessibility and SEO copy
 - **Skip link:** Skip to content
