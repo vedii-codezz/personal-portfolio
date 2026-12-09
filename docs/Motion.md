@@ -6,17 +6,15 @@ Motion is a supporting element, not decoration. Every animation must help the re
 1. **Preloader (0 to ~2.2s):** a lotus draws in one continuous stroke, then fills with rose at low opacity. The page is blank ivory behind it.
 2. **Handoff (~2.2 to 2.6s):** preloader lifts or fades out.
 3. **Hero name (starts ~2.4s):** name fades and rises (12px), 500ms.
-4. **Ornaments (~2.9s):** flourish draws above the name (900ms), then each letter ornament draws in turn (600ms each, 120ms stagger).
-5. **Portrait (~3.6s):** fades in (~600ms). Portrait is the last element to appear.
+4. **Portrait (~2.9s):** fades in (~600ms) after the name. Portrait is the last element to appear.
 
-Total to fully settled hero: about 4.2s. The name text is visible and readable from ~2.4s; nothing waits on the ornaments. If this feels long, shorten the flourish first. TODO: ask Vedii after seeing it.
+Total to fully settled hero: about 3.5s (was ~4.2s while letter ornaments drew between name and portrait; they are deferred). The name is readable from ~2.4s.
 
 Preloader runs once per session. Use `sessionStorage` to mark it played. A return visit in the same tab shows the hero immediately.
 
 ## Scroll behaviour
 - **Alpona dividers:** between sections, a brook-green stroke draws from 0% to 100% as the divider crosses the middle of the viewport. Scroll-linked, not time-based.
 - **My Story vine:** the vine stroke draws as the reader scrolls through the section. Each chapter's lotus fills (petal to rose) when its node enters the viewport. Each lotus animates once.
-- **Section title ornaments:** each H2 ornament draws once (600ms) when its title is 50% visible. No re-draw on scroll up.
 - **Reveal:** text blocks fade in with 16px rise, once, when 20% visible. No re-trigger on scroll up.
 
 ## Interaction
@@ -37,7 +35,7 @@ Do not animate: layout properties (width, height, top, left), box-shadow, or fil
 ## Reduced motion
 When `prefers-reduced-motion: reduce`:
 - Skip preloader. Show hero immediately.
-- Stroke draws render fully drawn (static). This includes letter ornaments and the hero flourish.
+- Stroke draws render fully drawn (static): alpona dividers, the vine and the lotuses.
 - No vine animation. All three chapters visible at once.
 - Reveal becomes a plain opacity change with no movement, or none.
 - No looping or autoplay motion anywhere.
@@ -53,7 +51,9 @@ Implement with one shared hook in `lib/` and CSS media query fallback.
 - Each alpona or lotus SVG: under 20 KB. Preloader lotus under 10 KB.
 - No video or Lottie files in v1.
 - Fonts: Cormorant woff2 is 116.6 KB (both styles). Lora is managed by `next/font/google`. Target total font weight under ~250 KB; measure in Phase 6.
-- Ornaments: each under 2 KB, flourish under 4 KB.
 
 ## Open motion questions
 - Does the preloader show a skip control for slow connections? Proposal: yes, after 1s, a small text button "Skip" in the corner. TODO: ask Vedii.
+
+## Deferred: letter ornaments (revisit after launch)
+The letter-ornament and hero-flourish stroke-draws (flourish 900ms, then each letter ornament 600ms with a 120ms stagger, between the name and the portrait; section-title ornaments drawn once on enter) are shelved. They are not in any phase. Spec kept in `Design.md`.

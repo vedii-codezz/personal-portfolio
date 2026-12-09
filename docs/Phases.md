@@ -21,22 +21,20 @@ Work one phase at a time. Each phase ends with a check. Do not start the next ph
 - **Tasks:**
   - Add the Tailwind v4 `@theme` block from `Design.md` (27 colours, defaults removed, semantic aliases).
   - Load Cormorant Garamond (Latin-subset woff2, `next/font/local`) for headings and Lora (`next/font/google`) for body.
-  - Build the ornament set (bud, bloom, tendril, bindu, flourish) as static SVG components.
-  - Build `OrnamentedHeading` (static) and the Cormorant placement map; tune placements on the unlinked, noindex `/type-specimen` page.
+  - Build the unlinked, noindex `/type-specimen` page (headings, body-font comparison, UI primitives).
+  - (Built, then **deferred, revisit after launch**: letter-ornament SVGs, `OrnamentedHeading` and the Cormorant placement map. Code kept, unused. Not part of any phase now.)
   - Build the `ui/` primitives: Container, Button, Link, Tag, SectionHeading.
-- **Done when:** Only palette colours compile, fonts are self-hosted with no runtime font requests, Cormorant woff2 is under 150 KB, `/type-specimen` shows ornamented headings on light and dark plus the body comparison, primitives pass the keyboard check, and **Vedii approves the ornament placements and the body font**.
+- **Done when:** Only palette colours compile, fonts are self-hosted with no runtime font requests, Cormorant woff2 is under 150 KB, `/type-specimen` shows plain Cormorant 600 headings on light and dark plus the body comparison, primitives pass the keyboard check, and **Vedii confirms the body font**.
 
 ## Phase 3: Preloader and hero
 - **Goal:** First impression: lotus preloader, then the hero with portrait.
 - **Tasks:**
   - Build `Preloader` with lotus draw (SVG stroke, one-time per session, sessionStorage flag).
-  - Build `Hero` with name, positioning line, portrait and three CTAs.
-  - Use `OrnamentedHeading` for the real name: add its letters to the placement map (2 to 3 letters plus the flourish).
-  - Sequence: preloader ends, name appears, flourish and letter ornaments draw, then portrait fades in.
-  - Add stroke-draw and the remaining ornament fallbacks from `Design.md` (reduced motion, no JS, font not loaded). Mobile, the 8px / 1px-gap visibility rule, forced colours and screen-reader text already exist.
+  - Build `Hero` with name (plain Cormorant 600 `h1`), positioning line, portrait and three CTAs.
+  - Sequence: preloader ends, name appears, then portrait fades in.
   - Reduced-motion path: skip preloader, show hero immediately.
   - Add the portrait placeholder until Vedii provides the image.
-- **Done when:** Preloader plays once, hero appears after it, ornaments draw then stay static, the name reads as one word in a screen reader, reduced-motion path works, and LCP is within the budget in `Motion.md`.
+- **Done when:** Preloader plays once, hero appears after it, reduced-motion path works, and LCP is within the budget in `Motion.md`.
 
 ## Phase 4: Sections
 - **Goal:** Selected Work and the other content sections, built from `content/`.
@@ -46,7 +44,7 @@ Work one phase at a time. Each phase ends with a check. Do not start the next ph
   - Build `Contact` and footer.
   - Add sticky nav with anchor links and the skip link.
   - Add alpona section dividers with scroll-driven stroke draw.
-  - Use `OrnamentedHeading` for H2 section titles (1 ornament each, drawn on enter).
+  - Section titles use `SectionHeading` (plain Cormorant 600).
 - **Done when:** Every section renders from `content/`, each case study has all 5 fields or a visible TODO, and the keyboard and mobile passes are clean.
 
 ## Phase 5: My Story

@@ -81,7 +81,7 @@ Rules from the table:
 - Accent text at body size: Amaranth on light, Powder Rose on dark.
 - Petal Dust: large text and fills only (4.0:1 on Ivory Bloom). Never on Wineblossom or Cacao Bark.
 - Powder Rose: never text on light backgrounds.
-- Ornaments and lotus art are decorative (`aria-hidden`), so their contrast is not a WCAG requirement. Keep them legible anyway: on Chalk or Waterlight, use Petal Dust rather than Powder Rose.
+- Lotus and alpona art are decorative (`aria-hidden`), so their contrast is not a WCAG requirement. Keep them legible anyway: on Chalk or Waterlight, use Petal Dust rather than Powder Rose.
 
 ### CSS (Tailwind v4, `app/globals.css`)
 The `@theme` block is the single source: Tailwind generates the CSS variables (`--color-rose-ink`) and utilities (`bg-rose-ink`, `text-rose-ink`) from it. `--color-*: initial` removes Tailwind's default palette so only our colours exist.
@@ -177,16 +177,55 @@ The `@theme` block is the single source: Tailwind generates the CSS variables (`
 - No all-caps tracked labels by default. For emphasis use italic or weight 600.
 
 ### `/type-specimen` page
-`app/type-specimen/page.tsx`. Unlinked, `robots: noindex, nofollow`, to be excluded from the sitemap. It ships with the site (there is nothing unlicensed on it any more). Shows:
-- Hero name and section titles in Cormorant 600 with ornaments, on Ivory Bloom (Petal Dust ornaments) and on Wineblossom (Powder Rose ornaments). Resize below 640px for the mobile set.
-- Placement close-ups: each mapped letter at 12rem.
-- The five ornaments, enlarged.
+`app/type-specimen/page.tsx`. Unlinked, `robots: noindex, nofollow`, to be excluded from the sitemap. It ships with the site. Shows:
+- Hero name and section titles in plain Cormorant Garamond 600, on Ivory Bloom and on Wineblossom.
+- A short note that letter ornaments are deferred.
 - Body comparison: Lora (chosen) and Source Serif 4 (alternative, loaded only on this page) at 17, 18 and 20px, weight 400, line-height 1.7, plus italic and 600.
 - UI primitives: caption, buttons, link, tags, plain section heading.
 
 Keep or delete after the body font is confirmed: TODO: ask Vedii.
 
-## Signature detail: letter ornaments
+## Spacing and layout
+- 4px base grid. Steps: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 160.
+- Container max width 1120px. Side padding 24px mobile, 48px desktop.
+- Section vertical padding: 128px desktop, 80px mobile (generous margins).
+- Editorial grid: 12 columns desktop. Text usually spans columns 1 to 7, figures 8 to 12. Single column on mobile.
+
+## Radii
+- `sm` 4px: tags
+- `md` 12px: cards, images
+- `full`: buttons, pills
+
+## Borders and shadows
+- 1px Chalk borders. At most one soft shadow: `0 1px 2px rgb(72 34 38 / 0.08)` (Espresso at 8%).
+- No glow, no coloured shadows, no gradients on text.
+
+## Component styles
+- **Button primary:** Wineblossom fill, Ivory Bloom text, Lora 18px weight 600, padding 14px 24px, radius full. Hover: Rose Ink fill. Focus: 2px Wineblossom outline, 3px offset.
+- **Button secondary:** transparent, 1px Wineblossom border, Wineblossom text. Hover: Honey Oatmilk fill.
+- **Button on dark:** Ivory Bloom fill, Wineblossom text. Focus outline Powder Rose.
+- **Link:** Wineblossom text, 1px underline, offset 4px. Hover: Amaranth.
+- **Tag:** Honey Oatmilk fill, Espresso text, radius sm, Lora 16px.
+- **WorkCard:** Ivory Bloom, 1px Chalk border, radius md, padding 32px. Title Cormorant 600, `text-h3`. Hover: top rule turns Petal Dust.
+- **Section divider:** Brook Green or Pomelo Olive alpona line, 1px, drawn on scroll.
+- **Story lotus:** Petal Dust and Thulian Pink petals, Powder Rose fill, Olive Grove stem.
+- **Dark section:** Rose Ink or Espresso background, Ivory Bloom text, Powder Rose accents.
+
+## Imagery
+- Portrait: natural light, Ivory or Honey background, no filters. Placeholder until supplied.
+- Screenshots: Chalk-bordered frame, radius md, Lora italic caption (16px).
+- Illustrations: SVG only. Single line colour plus at most one rose fill.
+
+## Open design questions
+- Body font: Lora confirmed, or switch to Source Serif 4 after comparing on `/type-specimen`?
+- Roles for the 12 reserved colours, or leave them unused.
+
+## Deferred: letter ornaments (revisit after launch)
+
+> **Status: deferred (2026-12-09).** Not in any phase, task or "done when" check. Headings are plain Cormorant Garamond 600. The code is kept in the repo, unused: `components/illustrations/ornaments.tsx`, `components/typography/OrnamentedHeading.tsx`, `content/ornaments.ts`. The spec below is kept as it was when shelved, so the feature can be picked up again. If it is revisited, the artwork stays our own, never copied from the reference image.
+>
+> Not affected: the lotus preloader, the alpona section dividers and the My Story vine with one lotus per chapter all stay in the plan.
+
 
 Small hand-drawn ornaments live inside a few headline letters, and a small flourish sits above the hero name. All artwork is our own lotus and alpona line art. Do not trace or copy the reference image, and do not imitate any existing font's ornament artwork.
 
@@ -255,39 +294,3 @@ Stroke-draw on `stroke-dashoffset` (details and timing in `Motion.md`):
 | Font not loaded (fallback font) | Ornaments hidden until Cormorant is ready (`document.fonts` check), since placements are tuned to its letter shapes. Phase 3. |
 | Print | Static, fully drawn, Petal Dust. |
 | Screen readers | Ornament SVGs and the letter-split copy are `aria-hidden`; a visually hidden plain-text copy carries the heading. Built in Phase 2. Spot check with VoiceOver/NVDA in Phase 6. |
-
-## Spacing and layout
-- 4px base grid. Steps: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 160.
-- Container max width 1120px. Side padding 24px mobile, 48px desktop.
-- Section vertical padding: 128px desktop, 80px mobile (generous margins).
-- Editorial grid: 12 columns desktop. Text usually spans columns 1 to 7, figures 8 to 12. Single column on mobile.
-
-## Radii
-- `sm` 4px: tags
-- `md` 12px: cards, images
-- `full`: buttons, pills
-
-## Borders and shadows
-- 1px Chalk borders. At most one soft shadow: `0 1px 2px rgb(72 34 38 / 0.08)` (Espresso at 8%).
-- No glow, no coloured shadows, no gradients on text.
-
-## Component styles
-- **Button primary:** Wineblossom fill, Ivory Bloom text, Lora 18px weight 600, padding 14px 24px, radius full. Hover: Rose Ink fill. Focus: 2px Wineblossom outline, 3px offset.
-- **Button secondary:** transparent, 1px Wineblossom border, Wineblossom text. Hover: Honey Oatmilk fill.
-- **Button on dark:** Ivory Bloom fill, Wineblossom text. Focus outline Powder Rose.
-- **Link:** Wineblossom text, 1px underline, offset 4px. Hover: Amaranth.
-- **Tag:** Honey Oatmilk fill, Espresso text, radius sm, Lora 16px.
-- **WorkCard:** Ivory Bloom, 1px Chalk border, radius md, padding 32px. Title Cormorant 600, `text-h3`. Hover: top rule turns Petal Dust.
-- **Section divider:** Brook Green or Pomelo Olive alpona line, 1px, drawn on scroll.
-- **Story lotus:** Petal Dust and Thulian Pink petals, Powder Rose fill, Olive Grove stem.
-- **Dark section:** Rose Ink or Espresso background, Ivory Bloom text, Powder Rose accents.
-
-## Imagery
-- Portrait: natural light, Ivory or Honey background, no filters. Placeholder until supplied.
-- Screenshots: Chalk-bordered frame, radius md, Lora italic caption (16px).
-- Illustrations: SVG only. Single line colour plus at most one rose fill.
-
-## Open design questions
-- Body font: Lora confirmed, or switch to Source Serif 4 after comparing on `/type-specimen`?
-- Which letters of the full name get ornaments (after the name is confirmed).
-- Roles for the 12 reserved colours, or leave them unused.

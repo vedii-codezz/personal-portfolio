@@ -7,7 +7,7 @@
 - Use the design tokens from `Design.md`. No raw hex values in components. Only the 27 palette colours exist (Tailwind defaults are removed); the 12 "reserved" colours need Vedii's OK before use.
 - Fonts: Cormorant Garamond (600 to 700) only for headings. Lora for everything else: body 18px, weight 400, line-height 1.7. No text below 16px.
 - Font loading: `next/font/local` for our own files, and Google-hosted OFL fonts via `next/font/google`, which self-hosts them at build time. No CDN `<link>`s or runtime font requests. Ship woff2 subsets, never raw TTF/OTF.
-- Letter ornaments are our own SVG line art, only on the hero name (2 to 3 letters + flourish) and H2 section titles (1 letter each). Never copy the reference image or another font's artwork.
+- Headings are plain Cormorant Garamond 600. Letter ornaments and the hero flourish are **deferred, revisit after launch**: don't use `OrnamentedHeading` or the ornament SVGs on the site. If revisited, they stay our own artwork, never copied from the reference image or another font.
 - Keep the diff small. Do not refactor unrelated code in a feature change.
 
 ## Dependencies
@@ -20,8 +20,8 @@
 - Every interactive element has a visible focus style and is reachable by keyboard.
 - Images have meaningful `alt`. Decorative SVG uses `aria-hidden="true"`.
 - One `h1` (name) and logical heading order below it.
-- Respect `prefers-reduced-motion`: no preloader, no scroll-linked strokes, no ornament draw, no looping motion. Content and ornaments still appear, static.
-- Ornament SVGs are `aria-hidden`. Ornamented headings must still read as whole words in VoiceOver and NVDA.
+- Respect `prefers-reduced-motion`: no preloader, no scroll-linked strokes, no looping motion. Content and line art still appear, static.
+- Decorative SVGs (lotus, alpona, vine) are `aria-hidden`.
 - Touch targets at least 44 by 44 px.
 - Page language set (`lang="en"`). Skip link to main content.
 

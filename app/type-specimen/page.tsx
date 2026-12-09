@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Source_Serif_4 } from "next/font/google";
-import { Bindu, Bloom, Bud, Flourish, Tendril } from "@/components/illustrations/ornaments";
-import { OrnamentedHeading } from "@/components/typography/OrnamentedHeading";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Link } from "@/components/ui/Link";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Tag } from "@/components/ui/Tag";
-import { headingOrnaments, placements } from "@/content/ornaments";
 
 // Alternative body font, loaded only on this page for comparison with Lora.
 const sourceSerif = Source_Serif_4({ subsets: ["latin"], display: "swap" });
@@ -18,7 +15,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const { hero, selectedWork, myStory } = headingOrnaments;
+// shortcut: sample name until the full name is confirmed (docs/Content.md, TODO: ask Vedii).
+const NAME = "Vedii";
 
 const sampleText =
   "Alpona is drawn by hand at the threshold, one unbroken line at a time. This paragraph shows how the body font reads at its real size on Ivory Bloom, with enough length to wrap across several lines.";
@@ -33,19 +31,12 @@ function Label({ children, dark = false }: { children: ReactNode; dark?: boolean
 
 function Headings({ dark = false }: { dark?: boolean }) {
   const text = dark ? "text-ivory-bloom" : "text-heading";
-  const ornament = dark ? "text-powder-rose" : "text-petal-dust";
   return (
-    <div className="space-y-12">
-      <OrnamentedHeading
-        as="p"
-        {...hero}
-        flourish
-        className={`text-hero ${text}`}
-        ornamentClassName={ornament}
-      />
+    <div className="space-y-10">
+      <p className={`font-heading text-hero font-semibold ${text}`}>{NAME}</p>
       <div className="space-y-4">
-        <OrnamentedHeading as="p" {...selectedWork} className={`text-h2 ${text}`} ornamentClassName={ornament} />
-        <OrnamentedHeading as="p" {...myStory} className={`text-h2 ${text}`} ornamentClassName={ornament} />
+        <p className={`font-heading text-h2 font-semibold ${text}`}>Selected Work</p>
+        <p className={`font-heading text-h2 font-semibold ${text}`}>My Story</p>
       </div>
     </div>
   );
@@ -63,15 +54,14 @@ export default function TypeSpecimen() {
         <header className="max-w-[65ch] space-y-4">
           <h1 className="font-heading text-h3 font-semibold text-heading">Type specimen</h1>
           <p>
-            Unlinked and not indexed. Headings are Cormorant Garamond 600 with our own lotus and
-            alpona ornaments; body is Lora. Resize the window below 640px to see the mobile
-            ornament set (flourish plus one letter).
+            Unlinked and not indexed. Headings are Cormorant Garamond 600; body is Lora, compared
+            here with Source Serif 4.
           </p>
         </header>
 
         <section aria-labelledby="headings" className="space-y-8">
           <h2 id="headings" className="font-heading text-h3 font-semibold text-heading">
-            Headings with ornaments
+            Headings: Cormorant Garamond 600
           </h2>
           <div>
             <Label>On Ivory Bloom</Label>
@@ -81,51 +71,11 @@ export default function TypeSpecimen() {
             <Label dark>On Wineblossom</Label>
             <Headings dark />
           </div>
-        </section>
-
-        <section aria-labelledby="closeups" className="space-y-8">
-          <h2 id="closeups" className="font-heading text-h3 font-semibold text-heading">
-            Placement close-ups
-          </h2>
-          <p className="max-w-[65ch]">
-            Each mapped letter at 12rem, to check that strokes sit inside the counter or stem
-            without touching the outline. Source: <code>content/ornaments.ts</code>.
+          <p className="max-w-[65ch] text-meta text-cacao-bark italic">
+            Letter ornaments and the hero flourish are deferred until after launch. Their code and
+            placement map are kept, unused, in <code>components/illustrations/ornaments.tsx</code>{" "}
+            and <code>content/ornaments.ts</code>.
           </p>
-          <div className="flex flex-wrap gap-x-16 gap-y-8">
-            {Object.keys(placements).map((char) => (
-              <OrnamentedHeading
-                key={char}
-                as="p"
-                text={char}
-                at={[0]}
-                className="text-[12rem] leading-none text-heading"
-              />
-            ))}
-          </div>
-        </section>
-
-        <section aria-labelledby="ornaments" className="space-y-8">
-          <h2 id="ornaments" className="font-heading text-h3 font-semibold text-heading">
-            Ornament set
-          </h2>
-          <ul className="flex flex-wrap items-end gap-12">
-            {[
-              { name: "bud", el: <Bud className="size-24 text-petal-dust" /> },
-              { name: "bloom", el: <Bloom className="size-24 text-petal-dust" /> },
-              { name: "bloom (filled)", el: <Bloom filled className="size-24 text-petal-dust" /> },
-              { name: "tendril", el: <Tendril className="size-24 text-powder-rose" /> },
-              { name: "bindu", el: <Bindu className="size-24 text-petal-dust" /> },
-            ].map(({ name, el }) => (
-              <li key={name} className="flex flex-col items-center gap-2">
-                {el}
-                <span className="text-meta">{name}</span>
-              </li>
-            ))}
-            <li className="flex w-80 flex-col items-center gap-2">
-              <Flourish className="text-petal-dust" />
-              <span className="text-meta">flourish</span>
-            </li>
-          </ul>
         </section>
 
         <section aria-labelledby="body-font" className="space-y-8">

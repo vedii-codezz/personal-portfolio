@@ -1,3 +1,5 @@
+// DEFERRED (2026-12-09): letter ornaments are shelved until after launch; this file is kept, unused.
+// See docs/Design.md, "Deferred: letter ornaments".
 // Letter-ornament placements for Cormorant Garamond (weight 600), the only heading font.
 // x / y: the ornament's centre, as % of the letter's box (advance width × 1em; OrnamentedHeading
 // forces line-height 1 on the letter so the map holds at every heading size).

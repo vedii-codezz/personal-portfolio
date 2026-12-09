@@ -2,6 +2,14 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Letter ornaments deferred
+- Decision (Vedii): **shelve the letter ornaments and the hero flourish, revisit after launch.** They are removed from all phase tasks and "done when" checks, and marked deferred in Design, Motion, Phases, Architecture and Rules.
+- Code kept, unused, with a "DEFERRED" header comment: `components/illustrations/ornaments.tsx`, `components/typography/OrnamentedHeading.tsx`, `content/ornaments.ts`. Nothing imports them. The full spec (sizes, measured placements, visibility rule, fallbacks) sits at the end of `Design.md` under "Deferred: letter ornaments".
+- Headings are plain Cormorant Garamond 600 (`SectionHeading`, a plain `h1` for the hero name).
+- `/type-specimen` now shows plain headings on Ivory Bloom and Wineblossom, a short deferred note, the Lora vs Source Serif 4 comparison and the UI primitives.
+- Hero timeline shortens without the ornament step: name at ~2.4s, portrait at ~2.9s, settled ~3.5s (was ~4.2s).
+- Unchanged: lotus preloader, alpona section dividers, My Story vine with one lotus per chapter, palette, Cormorant headings, Lora body.
+
 ## 2026-12-09: Ornament retune (more visible)
 - Placements are now measured. Each letter was rendered at 400px, its counter extracted from pixels, and the real ornament paths traced against the outline (numpy/scipy in a scratch venv, not a project dependency). Method and numbers are in `Design.md`, "Positions".
 - `V` bud: 0.17 → **0.34em** (2×) at 55%, 28.5%; clearance 0.059em.
@@ -59,6 +67,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "chore: defer letter ornaments".
 - 2026-12-09: Commit "Retune ornaments: larger, measured placements, gap-based visibility".
 - 2026-12-09: Commit "Switch to Cormorant headings and Lora body, tune ornaments".
 - 2026-12-09: Commit "feat: Phase 2 design tokens, fonts, ornaments, ui primitives".
@@ -75,7 +84,6 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 
 ## Open questions (for Vedii)
 - Body font: keep Lora, or switch to Source Serif 4 after comparing on `/type-specimen`?
-- Ornament placements and artwork: approve, or ask for changes?
 - Which letters of the full name carry ornaments (after the name is confirmed).
 - Roles for the 12 reserved colours, or leave unused.
 - Keep or delete `/type-specimen` once fonts and ornaments are approved.
@@ -90,5 +98,8 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Alpona motif: traditional pattern or custom drawing?
 - Preloader skip button: yes or no?
 
+## Deferred (revisit after launch)
+- Letter ornaments and hero flourish (spec and code kept; see `Design.md`).
+
 ## Decisions pending approval
-- Phase 2 sign-off: Vedii approves the ornament placements and the body font. Phase 3 waits for it.
+- Phase 2 sign-off: Vedii confirms the body font (Lora or Source Serif 4). Phase 3 waits for the go-ahead.

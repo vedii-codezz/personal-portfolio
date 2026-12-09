@@ -1,3 +1,5 @@
+// DEFERRED (2026-12-09): letter ornaments are shelved until after launch; this file is kept, unused.
+// See docs/Design.md, "Deferred: letter ornaments".
 import type { ComponentType, SVGProps } from "react";
 import { Bindu, Bloom, Bud, Flourish, Tendril } from "@/components/illustrations/ornaments";
 import { placements, type OrnamentName } from "@/content/ornaments";

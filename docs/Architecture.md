@@ -22,7 +22,7 @@ personal-portfolio/
 │   ├── fonts.ts             # Cormorant (next/font/local) and Lora (next/font/google)
 │   ├── page.tsx             # single page composing sections in order
 │   ├── type-specimen/
-│   │   └── page.tsx         # unlinked, noindex: ornament tuning and body-font comparison
+│   │   └── page.tsx         # unlinked, noindex: headings, body-font comparison, UI primitives
 │   ├── globals.css          # Tailwind v4 @theme: palette, fonts, base styles
 │   ├── sitemap.ts
 │   ├── robots.ts
@@ -31,14 +31,14 @@ personal-portfolio/
 │   ├── ui/                  # Button, Link, Tag, Container, SectionHeading
 │   ├── motion/              # Preloader, LotusDraw, AlponaStroke, Reveal
 │   ├── sections/            # Hero, SelectedWork, MyStory, Certificates, Contact
-│   ├── typography/          # OrnamentedHeading (letter spans + ornament overlay)
+│   ├── typography/          # OrnamentedHeading: DEFERRED, kept unused
 │   └── illustrations/       # lotus, alpona SVG components
-│       └── ornaments.tsx    # Bud, Bloom, Tendril, Bindu, Flourish
+│       └── ornaments.tsx    # Bud, Bloom, Tendril, Bindu, Flourish: DEFERRED, kept unused
 ├── content/                 # typed data objects mirroring Content.md
 │   ├── work.ts
 │   ├── story.ts
 │   ├── site.ts
-│   └── ornaments.ts         # Cormorant ornament placement map + which letters each heading uses
+│   └── ornaments.ts         # Cormorant ornament placement map: DEFERRED, kept unused
 ├── lib/                     # small helpers (reduced-motion hook, etc.)
 ├── fonts/
 │   └── cormorant-garamond/  # Latin-subset woff2 (used) + OFL.txt; source/ holds the original TTFs (not built)
@@ -65,7 +65,7 @@ Single route `/`. Order top to bottom:
 
 Navigation: a slim sticky header with anchor links to each section. No multi-page routing in v1.
 
-Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noindex`. Used to tune ornament placements and compare body fonts. It is a normal route and ships with the site.
+Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noindex`. Shows the headings and compares body fonts. It is a normal route and ships with the site.
 
 ## Component map
 | Component | Used in | Responsibility |
@@ -79,8 +79,6 @@ Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noi
 | `StoryChapter` | `MyStory` | Text plus its lotus |
 | `Certificates` | `page.tsx` | List with placeholder slots |
 | `Contact` | `page.tsx` | Email, GitHub, LinkedIn, resume |
-| `OrnamentedHeading` | `Hero`, section titles, `/type-specimen` | Renders heading text (plain copy for screen readers), wraps chosen letters, overlays ornaments from `content/ornaments.ts`. Static since Phase 2; stroke-draw in Phase 3 |
-| `Ornament` (bud, bloom, tendril, bindu, flourish) | `OrnamentedHeading` | Single-stroke SVG with stroke-draw and static fallback |
 | `AlponaStroke` | Section dividers, `MyStory` | Scroll-driven stroke draw, reduced-motion fallback |
 | `Reveal` | Any section | Simple fade and rise on enter |
 | `Button`, `Link`, `Tag`, `Container`, `SectionHeading` | All | Shared UI primitives |
@@ -97,3 +95,6 @@ Content lives in typed TypeScript objects under `content/`. No CMS. Copy source 
 
 ## Open architecture questions
 - Body font: Lora, or Source Serif 4 after the `/type-specimen` comparison. TODO: ask Vedii.
+
+## Deferred (revisit after launch)
+- Letter ornaments and the hero flourish: `components/illustrations/ornaments.tsx`, `components/typography/OrnamentedHeading.tsx`, `content/ornaments.ts`. Kept in the repo, imported nowhere. Hero and section titles use plain Cormorant 600 (`SectionHeading`, a plain `h1`).
