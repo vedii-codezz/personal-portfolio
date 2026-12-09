@@ -2,7 +2,7 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
-## 2026-12-09: Certificates added (committed locally, NOT pushed: waiting for Vedii's OK)
+## 2026-12-09: Certificates added (Vedii approved publishing; pushed in `633bb14`)
 - The root files are really named "Buildaton Certificate.png" and "Hackrit Certificate.png" (PNG, 2250×1591 and 2000×1414), not "BuildationCertificate"/"HackritCertificate".
 - Site copies: `public/certificates/buildathon-certificate.png` and `hackrit-certificate.png`.
   - Only IHDR, IDAT and IEND are kept, with the IDAT bytes copied verbatim: pixels identical (checked by decoding both).
@@ -261,6 +261,8 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "feat: certificates in My Story (metadata stripped)" (pushed after Vedii's OK).
+- 2026-12-09: Commit "feat: remove resume, drop JSON-LD, no location".
 - 2026-12-09: Commit "feat: Phase 6 polish, SEO and launch checks".
 - 2026-12-09: Commit "docs: Phase 5B re-check".
 - 2026-12-09: Commit "feat: Phase 5B dividers, stack, contact, footer".
@@ -294,7 +296,6 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Keep or delete `/type-specimen` once fonts and ornaments are approved.
 - Any Bengali text in headings? (Cormorant subset is Latin only.)
 - Project details: confirm the README drafts (Finora, Veyra, Aptly, Luma, Chroma Lab, Itera); fill Nikot-e-Metro (no README); areas for Veyra, Aptly, Luma; results; contribution for Veyra and Luma (solo or team?).
-- Approve publishing the two certificates (visible: name, logos with "West Bengal", signatures; no IDs, QR, email or phone).
 - Confirm the My Story facts (tagged "from Vedii, confirm").
 - Confirm the meta description draft.
 - Custom domain and GitHub repo name.
