@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cormorant, samarkan } from "./fonts";
+import { cormorant, lora } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${samarkan.variable} ${cormorant.variable}`}>
+    <html lang="en" className={`${cormorant.variable} ${lora.variable}`}>
       <body>{children}</body>
     </html>
   );

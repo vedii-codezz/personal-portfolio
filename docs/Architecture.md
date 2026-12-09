@@ -6,7 +6,7 @@
 | Framework | Next.js (App Router) | Static-first pages, server components by default |
 | Language | TypeScript | Strict mode |
 | Styling | Tailwind CSS v4 | Tokens in a CSS `@theme` block from `Design.md` (no `tailwind.config.ts`) |
-| Fonts | `next/font/local` | Samarkan, Burgundia, Cormorant Garamond from `public/fonts/`. Built into Next, no extra dependency |
+| Fonts | `next/font/local` + `next/font/google` | Cormorant Garamond (headings) from Latin-subset woff2 in `fonts/`; Lora (body) self-hosted by `next/font/google` at build time. Built into Next, no extra dependency |
 | Animation | Motion (framer-motion) | Preloader, hero, scroll-linked alpona strokes |
 | Hosting | Vercel | Preview deploys per branch, production from `main` |
 
@@ -19,10 +19,10 @@ personal-portfolio/
 ├── docs/                    # project docs (this folder)
 ├── app/
 │   ├── layout.tsx           # fonts, metadata, theme root
-│   ├── fonts.ts             # next/font/local definitions for the three faces
+│   ├── fonts.ts             # Cormorant (next/font/local) and Lora (next/font/google)
 │   ├── page.tsx             # single page composing sections in order
 │   ├── type-specimen/
-│   │   └── page.dev.tsx     # dev-only (next dev), unlinked, noindex: compare display fonts
+│   │   └── page.tsx         # unlinked, noindex: ornament tuning and body-font comparison
 │   ├── globals.css          # Tailwind v4 @theme: palette, fonts, base styles
 │   ├── sitemap.ts
 │   ├── robots.ts
@@ -38,10 +38,11 @@ personal-portfolio/
 │   ├── work.ts
 │   ├── story.ts
 │   ├── site.ts
-│   └── ornaments.ts         # per-font ornament placement map
+│   └── ornaments.ts         # Cormorant ornament placement map + which letters each heading uses
 ├── lib/                     # small helpers (reduced-motion hook, etc.)
+├── fonts/
+│   └── cormorant-garamond/  # Latin-subset woff2 (used) + OFL.txt; source/ holds the original TTFs (not built)
 ├── public/
-│   ├── fonts/               # one folder per family: samarkan/, burgundia/ (git-ignored), cormorant-garamond/
 │   ├── images/              # portrait, screenshots (optimized)
 │   ├── svg/alpona/          # source SVGs for strokes
 │   └── files/               # resume PDF
@@ -49,7 +50,7 @@ personal-portfolio/
 └── eslint.config.mjs
 ```
 
-Folders appear as their first file lands. Phase 1 created only `app/` and `public/fonts/`.
+Folders appear as their first file lands. `public/` does not exist yet: font files live in `fonts/` so they are not served raw; next/font copies only the woff2 it uses into the build.
 
 Scaffold facts (Phase 1): Next.js 16.5.1, React 19.3.1, Tailwind CSS 4.3.3, Motion 15. `create-next-app --empty` defaults left on: Cache Components and Partial Prefetching. No `postcss.config` file; Tailwind runs through the Turbopack loader in `next.config.ts`.
 
@@ -64,9 +65,7 @@ Single route `/`. Order top to bottom:
 
 Navigation: a slim sticky header with anchor links to each section. No multi-page routing in v1.
 
-Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noindex`. Used only to choose the display font. It exists only under `next dev` (`page.dev.tsx` + dev-only `pageExtensions` in `next.config.ts`). In production it is a 404.
-
-Build guard: `npm run build` runs `postbuild`, which fails if any `.otf` file (only Burgundia uses .otf) appears in `.next` outside `.next/dev`.
+Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noindex`. Used to tune ornament placements and compare body fonts. It is a normal route and ships with the site.
 
 ## Component map
 | Component | Used in | Responsibility |
@@ -80,7 +79,7 @@ Build guard: `npm run build` runs `postbuild`, which fails if any `.otf` file (o
 | `StoryChapter` | `MyStory` | Text plus its lotus |
 | `Certificates` | `page.tsx` | List with placeholder slots |
 | `Contact` | `page.tsx` | Email, GitHub, LinkedIn, resume |
-| `OrnamentedHeading` | `Hero`, section titles | Renders heading text, wraps chosen letters, overlays ornaments from `content/ornaments.ts` |
+| `OrnamentedHeading` | `Hero`, section titles, `/type-specimen` | Renders heading text (plain copy for screen readers), wraps chosen letters, overlays ornaments from `content/ornaments.ts`. Static since Phase 2; stroke-draw in Phase 3 |
 | `Ornament` (bud, bloom, tendril, bindu, flourish) | `OrnamentedHeading` | Single-stroke SVG with stroke-draw and static fallback |
 | `AlponaStroke` | Section dividers, `MyStory` | Scroll-driven stroke draw, reduced-motion fallback |
 | `Reveal` | Any section | Simple fade and rise on enter |
@@ -97,5 +96,4 @@ Content lives in typed TypeScript objects under `content/`. No CMS. Copy source 
 - Resume PDF lives in `public/files/` and is linked, not embedded.
 
 ## Open architecture questions
-- Main display font (Samarkan or Burgundia): Vedii decides from `/type-specimen`.
-- Font licences (Burgundia, Samarkan) and woff2 conversion: TODO: ask Vedii. See `Design.md` font table.
+- Body font: Lora, or Source Serif 4 after the `/type-specimen` comparison. TODO: ask Vedii.

@@ -137,65 +137,54 @@ The `@theme` block is the single source: Tailwind generates the CSS variables (`
 ## Typography
 
 ### Faces
-| Role | Font | Use |
-|---|---|---|
-| Display A | Samarkan | Hero name, section headings, accents |
-| Display B | Burgundia | Hero name, section headings, accents |
-| Body | Cormorant Garamond | Everything else: paragraphs, captions, buttons, nav, labels |
-
-- **Main heading font is not decided.** Vedii chooses between Samarkan and Burgundia using the `/type-specimen` page (built in Phase 2). Until then, components read the display font from one CSS variable (`--font-display`) so the switch is a one-line change.
-- Display fonts are never used for paragraphs, captions, buttons, nav or form text.
-- Body: Cormorant Garamond, **minimum 18px**, **weight 500 or heavier**, line-height ~1.6, Espresso or Rose Ink on light backgrounds.
-
-### Loading
-- All three load with `next/font/local` from `public/fonts/`. No font downloads from any CDN or Google Fonts.
-- Font files in `public/fonts/` (received 2026-12-09; metadata read with `fc-scan`):
-
-| Path | Family | Format | Weight | Licence |
-|---|---|---|---|---|
-| `samarkan/SAMAN___.ttf` | Samarkan | TrueType | 400 (Normal), single style | Shareware (Titivillus Foundry, 1993/1995), see `samarkan/README.TXT`. Free to redistribute unaltered with the readme. **Use asks for a $7.50 registration.** Converting to woff2 counts as altering. File extension lowercased from `.TTF` (next/font rejects uppercase); font bytes unchanged. |
-| `burgundia/Burgundia_PERSONAL_USE_ONLY.otf` | Burgundia PERSONAL USE | OpenType (CFF) | 400 (Regular), single style | **Personal use only, per the file name. No licence file was included.** Not committed to git. Loaded only on the dev-only `/type-specimen` page. |
-
-Glyph findings from the specimen (2026-12-09):
-- **Samarkan has no true capitals.** The A–Z slots show lowercase-style letterforms, so "Vedii" and "Selected Work" render all-lowercase.
-- **Burgundia's digits 0–9 are watermark glyphs** ("PERSONAL USE ONLY / MK.SG/BURGUNDIA"). This demo build can't set numbers. A licensed full version would be needed.
-| `cormorant-garamond/CormorantGaramond-VariableFont_wght.ttf` | Cormorant Garamond | TrueType variable | wght axis 300 to 700 | SIL OFL 1.1 (`OFL.txt`): web and commercial use allowed |
-| `cormorant-garamond/CormorantGaramond-Italic-VariableFont_wght.ttf` | Cormorant Garamond Italic | TrueType variable | wght axis 300 to 700 | SIL OFL 1.1 |
-| `cormorant-garamond/static/CormorantGaramond-{Light,Regular,Medium,SemiBold,Bold}.ttf` | Cormorant Garamond | TrueType static | 300, 400, 500, 600, 700 | SIL OFL 1.1 |
-| `cormorant-garamond/static/CormorantGaramond-{LightItalic,Italic,MediumItalic,SemiBoldItalic,BoldItalic}.ttf` | Cormorant Garamond Italic | TrueType static | 300, 400, 500, 600, 700 | SIL OFL 1.1 |
-
-- **Cormorant weights 500, 600 and 700 are all present** (static Medium, SemiBold and Bold, and the variable font covers 300 to 700). None missing.
-- Samarkan and Burgundia have one weight each, so headings use their single regular weight. Never synthesize bold for them (`font-synthesis: none`).
-- The folders are split by family because the Samarkan readme (`README.TXT`) and the Cormorant readme (`README.txt`) differ only by case. They would collide on macOS and Windows.
-- **No woff2 files yet.** The TTFs are large (Cormorant static ~400 to 670 KB each, variable ~1 MB). Phase 2 must use either the variable font alone or only the 500/600/700 statics, and decide on woff2 conversion (needs a converter tool, and Samarkan's licence forbids altering). TODO: ask Vedii.
-- Licence blockers before deploy: Burgundia (personal use only) and Samarkan (shareware registration). TODO: ask Vedii.
-- `display: "swap"`. Fallbacks: display `Georgia, serif`; body `"Times New Roman", serif`. Use `adjustFontFallback` to limit layout shift.
-- Exposed as CSS variables `--font-samarkan`, `--font-burgundia`, `--font-cormorant`, then mapped in `@theme` as `--font-display` and `--font-body`.
-- Check that Samarkan and Burgundia cover every character in Vedii's name and section titles (Latin only assumed; TODO: ask Vedii if any Bengali text appears in headings).
-
-### Scale (base 16px)
-| Role | Font | Size / line-height | Weight |
+| Role | Font | Source | Use |
 |---|---|---|---|
-| Hero name | Display | clamp(3rem, 8vw, 6rem) / 1.0 | font's regular |
-| H2 section title | Display | clamp(2.25rem, 4.5vw, 3.5rem) / 1.1 | regular |
-| H3 card title | Cormorant | 1.75rem / 1.2 | 600 |
-| Lead paragraph | Cormorant | 1.5rem / 1.5 | 500 |
-| Body | Cormorant | 1.25rem desktop, 1.125rem (18px) mobile / 1.6 | 500 |
-| Caption, label, meta | Cormorant | 1.125rem (18px) / 1.4 | 500, italic allowed |
-| Button, nav | Cormorant | 1.125rem (18px) / 1 | 600 |
+| Heading | Cormorant Garamond, weight 600 to 700 | `next/font/local`, Latin-subset woff2 in `fonts/cormorant-garamond/` | Hero name, section titles, card titles |
+| Body | Lora, weight 400 (600 for emphasis, italic for captions) | `next/font/google` (self-hosted at build time) | Paragraphs, captions, nav, buttons, labels, tags |
+
+- Cormorant has real capitals, so headings use normal mixed or title case ("Selected Work").
+- Headings: Cormorant 600 by default, 700 allowed for extra weight. Never Cormorant for body text.
+- Body: **Lora 18px, weight 400, line-height 1.7**, Espresso or Rose Ink on light backgrounds.
+- Minimum size for any text, including captions and labels: **16px**. Tailwind's `text-xs` and `text-sm` are removed.
+- Theme tokens: `--font-heading` (Cormorant) and `--font-body` (Lora), so `font-heading` / `font-body`.
+- `font-synthesis: none`: both families ship real weights and italics.
+
+### Font files
+| File | Format | Weights | Size | Licence |
+|---|---|---|---|---|
+| `fonts/cormorant-garamond/CormorantGaramond-Latin-wght.woff2` | woff2 variable, Latin subset | wght 300 to 700 | 66.8 KB | SIL OFL 1.1 |
+| `fonts/cormorant-garamond/CormorantGaramond-Italic-Latin-wght.woff2` | woff2 variable, Latin subset | wght 300 to 700 | 49.9 KB | SIL OFL 1.1 |
+| Lora (normal + italic) | woff2, downloaded by `next/font/google` at build | variable 400 to 700 | managed by Next | SIL OFL 1.1 |
+
+- Cormorant total: **116.6 KB**, under the 150 KB target. Made with `pyftsubset` (fonttools 4.69, brotli) from the variable TTFs, Google's "latin" unicode range, all layout features kept, full weight axis kept. Cormorant's OFL declares no Reserved Font Name, so a modified (subset) version is allowed.
+- Originals stay in `fonts/cormorant-garamond/source/` (variable and static TTFs, README) with `OFL.txt` alongside. They are outside `public/` and not imported, so they are not in the build.
+- Rebuild the subsets with:
+  `pyftsubset <source TTF> --unicodes="U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD" --layout-features='*' --flavor=woff2 --output-file=<out>.woff2`
+- `next/font/google` fetches Lora during `npm run build`, so the build machine needs network access. No font request goes to Google at runtime.
+
+### Scale (base 16px; tokens in `app/globals.css`)
+| Token | Font | Size / line-height | Weight |
+|---|---|---|---|
+| `text-hero` | Cormorant | clamp(3rem, 8vw, 6rem) / 1.0 | 600 |
+| `text-h2` | Cormorant | clamp(2.25rem, 4.5vw, 3.5rem) / 1.1 | 600 |
+| `text-h3` | Cormorant | 1.75rem / 1.2 | 600 |
+| `text-lead` | Lora | 1.375rem / 1.6 | 400 |
+| `text-body` | Lora | 1.125rem (18px) / 1.7 | 400 |
+| `text-meta` (caption, label, tag) | Lora | 1rem (16px) / 1.5 | 400, italic allowed |
+| Button, nav | Lora | 1.125rem (18px) / 1 | 600 |
 
 - Measure: body max ~65 characters.
-- No all-caps tracked labels by default. If a label needs emphasis, use italic or weight 600.
+- No all-caps tracked labels by default. For emphasis use italic or weight 600.
 
-### `/type-specimen` page (Phase 2)
-Built in Phase 2 as `app/type-specimen/page.dev.tsx`. **Dev only**: `next.config.ts` adds the `dev.tsx` page extension only under `next dev`, so the route (and Burgundia) is never part of `next build`. A `postbuild` script fails the build if any `.otf` file reaches production output. Unlinked, `robots: noindex, nofollow`. Shows, side by side:
-- Vedii's name (hero size) in Samarkan and in Burgundia, on Ivory Bloom and on Wineblossom.
-- A sample section title ("Selected Work", "My Story") in both.
-- One hero name with letter ornaments in each display font, so the ornament fit can be judged.
-- Cormorant Garamond body paragraph at 18px and 20px, weights 500 / 600 / 700, plus caption and button samples.
-- Full character set of each font (A–Z, a–z, 0–9, punctuation).
+### `/type-specimen` page
+`app/type-specimen/page.tsx`. Unlinked, `robots: noindex, nofollow`, to be excluded from the sitemap. It ships with the site (there is nothing unlicensed on it any more). Shows:
+- Hero name and section titles in Cormorant 600 with ornaments, on Ivory Bloom (Petal Dust ornaments) and on Wineblossom (Powder Rose ornaments). Resize below 640px for the mobile set.
+- Placement close-ups: each mapped letter at 12rem.
+- The five ornaments, enlarged.
+- Body comparison: Lora (chosen) and Source Serif 4 (alternative, loaded only on this page) at 17, 18 and 20px, weight 400, line-height 1.7, plus italic and 600.
+- UI primitives: caption, buttons, link, tags, plain section heading.
 
-No default chosen. Remove or keep unlinked after Vedii decides (TODO: ask Vedii).
+Keep or delete after the body font is confirmed: TODO: ask Vedii.
 
 ## Signature detail: letter ornaments
 
@@ -213,22 +202,33 @@ All are single-stroke SVG paths on a 24×24 viewBox (flourish: 120×24), stroke 
 | `flourish` | Title flourish | Horizontally mirrored alpona sweep: two petal-curve arms from a central small lotus. Radial and mirror symmetry. | Petal Dust |
 
 ### Sizes
-Sizes are in `em` so ornaments scale with the heading.
-| Ornament | Size | Stroke |
+Sizes are in `em` so ornaments scale with the heading. Component defaults (used outside headings):
+| Ornament | Default size | Stroke |
 |---|---|---|
-| `bud` | 0.22em tall | 1.25px (`vector-effect: non-scaling-stroke`) |
-| `bloom` | 0.20em wide | 1.25px |
-| `tendril` | 0.32em long | 1px |
+| `bud` | 0.22em | 1.25px (`vector-effect: non-scaling-stroke`) |
+| `bloom` | 0.20em | 1.25px |
+| `tendril` | 0.32em | 1px |
 | `bindu` | 0.10em | 1px |
-| `flourish` | 40% of the hero name width, max 320px, ~0.3em tall | 1.5px |
+| `flourish` | 40% of the hero name width, max 320px (200px below 640px) | 1.5px |
+
+Inside headings, `OrnamentedHeading` uses the per-letter size from the placement map and a **1px** stroke, so the line stays thin and never touches the letter outline.
 
 Minimum rendered size: **8px**. If an ornament would render smaller, it is hidden.
 
 ### Positions
-- Ornaments sit in letter counters (the enclosed space of letters like a, b, d, e, g, o, p, q, A, B, D, O, P, R) or ride along a stem or bowl curve.
-- Each ornamented letter is wrapped in a `<span>` with `position: relative`; the ornament is an absolutely positioned `aria-hidden` SVG inside it. Offsets are percentages of the letter box, stored per font in one placement map (`content/ornaments.ts`), because counters sit in different places in Samarkan and Burgundia.
-- **Hero name:** flourish centred above the name (gap 0.15em), plus ornaments on **2 to 3 letters** at most, one of each type (for example `bud` in one counter, `bloom` in another, `tendril` along a stem). Which letters: TODO, decided after the name and display font are confirmed.
-- **Section titles (H2):** **1 ornament per title**, on one letter. No flourish.
+- One placement map for Cormorant Garamond 600: `content/ornaments.ts`. Each mapped letter has an ornament, a centre (x, y as % of the letter's box), a size in em and an optional rotation.
+- `components/typography/OrnamentedHeading.tsx` wraps each chosen letter in a `position: relative` span and places the `aria-hidden` SVG inside it. Screen readers read a visually hidden copy of the plain text, and the letter-split copy is `aria-hidden`, so the word is never spelled out letter by letter.
+- Tuned placements (checked at 2× on `/type-specimen` at hero, h2 and 12rem sizes, 1440px and 390px wide):
+
+| Letter | Ornament | x, y | Size | Where |
+|---|---|---|---|---|
+| `V` | bud | 54%, 32% | 0.17em | Stands in the V notch, base towards the vertex; shifted right because the left stroke is the thick one |
+| `d` | bloom | 36%, 62% | 0.14em | Centred in the bowl |
+| `o` | bloom | 50%, 64% | 0.15em | Centred in the counter; 0.15em keeps it at 8px+ at desktop h2 size |
+
+- Not usable in Cormorant: the eye of `e` (too small, an ornament reads as punctuation) and the inside of stems (too thin). Use bowls and counters (d, o, b, p, q, D, O, P) and the V notch. Add letters to the map when the real name and titles are known.
+- **Hero name:** flourish centred above the name (gap 0.12em), plus ornaments on **2 to 3 letters**. Sample "Vedii": bud in `V`, bloom in `d`. Final letters: TODO, after Vedii confirms the full name.
+- **Section titles (H2):** **1 ornament per title**, on one letter ("Selected Work": the `o`; "My Story": the `o`). No flourish.
 - Nowhere else: not on H3, body, buttons, nav or footer.
 - Ornaments never overlap a neighbouring letter and never cross the letter's outline.
 - One accent per screen still applies: ornaments count as the screen's rose accent.
@@ -241,13 +241,13 @@ Stroke-draw on `stroke-dashoffset` (details and timing in `Motion.md`):
 ### Fallbacks
 | Condition | Behaviour |
 |---|---|
-| Mobile (<640px) | Hero: flourish (scaled, max 200px) + 1 letter ornament. Section titles: ornament kept only if ≥ 8px, otherwise hidden. |
+| Mobile (<640px) | Hero: flourish (max 200px) + the first letter ornament only. Section titles: ornaments hidden (`mobile: false`; they would be ~5px). Built in Phase 2. |
 | `prefers-reduced-motion` | Ornaments shown fully drawn and static. No stroke animation. |
 | No JavaScript | SVGs are server-rendered fully drawn. JS only adds the dash animation after hydration. |
 | Forced colours / high contrast | Ornaments hidden (`@media (forced-colors: active)`). |
-| Font not loaded (fallback font) | Ornaments hidden until the display font is ready (`document.fonts` check), since placements are font-specific. |
+| Font not loaded (fallback font) | Ornaments hidden until Cormorant is ready (`document.fonts` check), since placements are tuned to its letter shapes. Phase 3. |
 | Print | Static, fully drawn, Petal Dust. |
-| Screen readers | Ornament SVGs are `aria-hidden="true"`. Heading text stays real text. Verify that wrapping single letters in spans does not make VoiceOver or NVDA spell the word letter by letter; if it does, set `aria-label` on the heading and `aria-hidden` on the inner spans. |
+| Screen readers | Ornament SVGs and the letter-split copy are `aria-hidden`; a visually hidden plain-text copy carries the heading. Built in Phase 2. Spot check with VoiceOver/NVDA in Phase 6. |
 
 ## Spacing and layout
 - 4px base grid. Steps: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 160.
@@ -265,24 +265,22 @@ Stroke-draw on `stroke-dashoffset` (details and timing in `Motion.md`):
 - No glow, no coloured shadows, no gradients on text.
 
 ## Component styles
-- **Button primary:** Wineblossom fill, Ivory Bloom text, Cormorant 18px weight 600, padding 14px 24px, radius full. Hover: Rose Ink fill. Focus: 2px Wineblossom outline, 3px offset.
+- **Button primary:** Wineblossom fill, Ivory Bloom text, Lora 18px weight 600, padding 14px 24px, radius full. Hover: Rose Ink fill. Focus: 2px Wineblossom outline, 3px offset.
 - **Button secondary:** transparent, 1px Wineblossom border, Wineblossom text. Hover: Honey Oatmilk fill.
 - **Button on dark:** Ivory Bloom fill, Wineblossom text. Focus outline Powder Rose.
 - **Link:** Wineblossom text, 1px underline, offset 4px. Hover: Amaranth.
-- **Tag:** Honey Oatmilk fill, Espresso text, radius sm, 18px.
-- **WorkCard:** Ivory Bloom, 1px Chalk border, radius md, padding 32px. Title Cormorant 600. Hover: top rule turns Petal Dust.
+- **Tag:** Honey Oatmilk fill, Espresso text, radius sm, Lora 16px.
+- **WorkCard:** Ivory Bloom, 1px Chalk border, radius md, padding 32px. Title Cormorant 600, `text-h3`. Hover: top rule turns Petal Dust.
 - **Section divider:** Brook Green or Pomelo Olive alpona line, 1px, drawn on scroll.
 - **Story lotus:** Petal Dust and Thulian Pink petals, Powder Rose fill, Olive Grove stem.
 - **Dark section:** Rose Ink or Espresso background, Ivory Bloom text, Powder Rose accents.
 
 ## Imagery
 - Portrait: natural light, Ivory or Honey background, no filters. Placeholder until supplied.
-- Screenshots: Chalk-bordered frame, radius md, Cormorant italic caption.
+- Screenshots: Chalk-bordered frame, radius md, Lora italic caption (16px).
 - Illustrations: SVG only. Single line colour plus at most one rose fill.
 
 ## Open design questions
-- Main display font: Samarkan or Burgundia (decide from `/type-specimen`).
-- Licences: Burgundia (personal use only) and Samarkan (shareware registration). See the font table above.
-- Font file format and size: woff2 conversion and which Cormorant files to ship.
-- Which letters of the name get ornaments (after font choice).
+- Body font: Lora confirmed, or switch to Source Serif 4 after comparing on `/type-specimen`?
+- Which letters of the full name get ornaments (after the name is confirmed).
 - Roles for the 12 reserved colours, or leave them unused.

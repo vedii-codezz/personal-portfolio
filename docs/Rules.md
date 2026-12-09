@@ -5,7 +5,8 @@
 - Server components by default. Add `"use client"` only where state, effects or Motion need it.
 - Content in `content/`, not hardcoded in components.
 - Use the design tokens from `Design.md`. No raw hex values in components. Only the 27 palette colours exist (Tailwind defaults are removed); the 12 "reserved" colours need Vedii's OK before use.
-- Fonts: display fonts (Samarkan, Burgundia) only for hero name, section headings and accents. Cormorant Garamond for everything else, at 18px minimum and weight 500 or heavier. Fonts load only from `public/fonts/` via `next/font/local`; never fetch fonts from the web.
+- Fonts: Cormorant Garamond (600 to 700) only for headings. Lora for everything else: body 18px, weight 400, line-height 1.7. No text below 16px.
+- Font loading: `next/font/local` for our own files, and Google-hosted OFL fonts via `next/font/google`, which self-hosts them at build time. No CDN `<link>`s or runtime font requests. Ship woff2 subsets, never raw TTF/OTF.
 - Letter ornaments are our own SVG line art, only on the hero name (2 to 3 letters + flourish) and H2 section titles (1 letter each). Never copy the reference image or another font's artwork.
 - Keep the diff small. Do not refactor unrelated code in a feature change.
 

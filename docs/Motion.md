@@ -52,7 +52,7 @@ Implement with one shared hook in `lib/` and CSS media query fallback.
 - Animation frame budget: 60fps on mid-range Android. Only `transform` and `opacity` animated.
 - Each alpona or lotus SVG: under 20 KB. Preloader lotus under 10 KB.
 - No video or Lottie files in v1.
-- Fonts: preload only the display font and Cormorant 500. Target total woff2 under ~250 KB (verify once files arrive).
+- Fonts: Cormorant woff2 is 116.6 KB (both styles). Lora is managed by `next/font/google`. Target total font weight under ~250 KB; measure in Phase 6.
 - Ornaments: each under 2 KB, flourish under 4 KB.
 
 ## Open motion questions

@@ -32,7 +32,7 @@
   --color-silvermist: #AFAFAB;
   --color-wineblossom: #621841;
 
-  /* Type scale. Defaults removed so nothing can drop below 18px. */
+  /* Type scale. Tailwind's text-xs/text-sm are removed so nothing drops below 16px. */
   --text-*: initial;
   --text-hero: clamp(3rem, 8vw, 6rem);
   --text-hero--line-height: 1;
@@ -40,18 +40,12 @@
   --text-h2--line-height: 1.1;
   --text-h3: 1.75rem;
   --text-h3--line-height: 1.2;
-  --text-lead: 1.5rem;
-  --text-lead--line-height: 1.5;
-  --text-body: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
-  --text-body--line-height: 1.6;
-  --text-meta: 1.125rem;
-  --text-meta--line-height: 1.4;
-
-  /* Cormorant is never lighter than 500. */
-  --font-weight-*: initial;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
+  --text-lead: 1.375rem;
+  --text-lead--line-height: 1.6;
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.7;
+  --text-meta: 1rem;
+  --text-meta--line-height: 1.5;
 
   --radius-*: initial;
   --radius-sm: 4px;
@@ -74,23 +68,26 @@
   --color-ornament: var(--color-petal-dust);
   --color-focus: var(--color-wineblossom);
 
-  /* --font-samarkan and --font-cormorant are set by next/font in app/fonts.ts.
-     Display is provisionally Samarkan: Burgundia cannot ship until it is licensed. */
+  /* --font-cormorant and --font-lora are set by next/font in app/fonts.ts. */
   --font-*: initial;
-  --font-display: var(--font-samarkan), Georgia, serif;
-  --font-body: var(--font-cormorant), "Times New Roman", serif;
+  --font-heading: var(--font-cormorant), Georgia, serif;
+  --font-body: var(--font-lora), Georgia, serif;
 }
 
 @layer base {
   html {
     background-color: var(--color-bg);
     color: var(--color-text);
-    font-family: var(--font-body);
-    font-weight: 500;
-    font-size: var(--text-body);
-    line-height: 1.6;
-    /* display fonts have one weight; never fake bold or italic */
+    /* both families ship real italics and a weight axis; never fake them */
     font-synthesis: none;
+  }
+
+  /* on body, not html, so 1rem stays 16px */
+  body {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: var(--text-body);
+    line-height: 1.7;
   }
 
   ::selection {

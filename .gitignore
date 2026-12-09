@@ -39,6 +39,3 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-# fonts: Burgundia is "personal use only"; kept out of git until its licence is cleared (docs/Memory.md)
-/public/fonts/burgundia/
