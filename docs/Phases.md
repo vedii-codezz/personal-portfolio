@@ -26,7 +26,7 @@ Work one phase at a time. Each phase ends with a check. Do not start the next ph
   - Build the `ui/` primitives: Container, Button, Link, Tag, SectionHeading.
 - **Done when:** Only palette colours compile, fonts are self-hosted with no runtime font requests, Cormorant woff2 is under 150 KB, `/type-specimen` shows plain Cormorant 600 headings on light and dark plus the body comparison, primitives pass the keyboard check, and **Vedii confirms the body font**.
 
-## Phase 3: Preloader and hero (built 2026-12-09, awaiting Vedii's review)
+## Phase 3: Preloader and hero (built 2026-12-09; hero copy updated for the content merge; awaiting Vedii's review)
 - **Goal:** First impression: lotus preloader, then the hero with portrait.
 - **Tasks:**
   - Build `Preloader` with lotus draw (SVG stroke, one-time per session, sessionStorage flag).
@@ -37,25 +37,27 @@ Work one phase at a time. Each phase ends with a check. Do not start the next ph
 - **Done when:** Preloader plays once, hero appears after it, reduced-motion path works, and LCP is within the budget in `Motion.md`.
 
 ## Phase 4: Selected Work scroll chapters
-- **Goal:** The five projects as tall scroll chapters, plus the remaining simple chapters, on one continuous page.
+- **Goal:** The work sections of the one long scroll: Selected Work chapters, Minor Project Works and Fun (Pengu).
 - **Tasks:**
-  - Build `WorkChapter` for each project in `content/work.ts` (Pengu, Finora, Veyra, Nikot-e-Metro, Aptly): sticky title and project number; details (tagline, problem, built, contribution, stack, result), screenshot placeholder and GitHub / Live buttons revealed with Motion `useScroll` (transform and opacity only). Spec in `Motion.md`.
+  - Build `WorkChapter` for each project in `content/work.ts` (Finora, Veyra, Aptly, Nikot-e-Metro, Luma). Each has a sticky title and project number. The details (area, tagline, problem, built, contribution, stack, result), the visual and the GitHub / Live buttons are revealed with Motion `useScroll` (transform and opacity only). Spec in `Motion.md`.
+  - Visuals: abstract original illustrations or labelled placeholders, never fake screenshots.
   - Show draft fields with a dev-only "draft from README, confirm" tag and unknown fields with the "TODO: ask Vedii" tag.
+  - Build `MinorWorks` (Chroma Lab, Itera) as a quieter section, and `FunProject` (Pengu) as a short playful section with a link.
   - Add the thin Petal Dust scroll-progress line at the top.
-  - Build `Certificates` (placeholder slots) and `Contact` + footer as full-height chapters.
   - Add alpona section dividers with scroll-driven stroke draw.
-  - Section titles use `SectionHeading` (plain Cormorant 600). Header anchors now land on real sections.
+  - Section titles use `SectionHeading` (plain Cormorant 600).
   - Reduced motion and no JS: everything visible, no scroll-linked movement.
-- **Done when:** All five chapters render from `content/work.ts` with working GitHub and Live links; everything is readable by scrolling alone (no tabs, carousels, click-to-reveal or modals); Finora's contribution reads as demo video and pitch speech; reduced-motion and no-JS views show all content; CLS stays 0; first-load JS within budget; keyboard and mobile passes are clean.
+- **Done when:** All five chapters plus Minor and Fun render from `content/work.ts`, and every GitHub and Live link works. Everything is readable by scrolling alone (no tabs, carousels, click-to-reveal, flip cards or modals). Finora's contribution reads as the demo video and pitch speech, and Luma's unbuilt AI features are labelled as planned. Reduced-motion and no-JS views show all content. CLS stays 0, first-load JS stays within budget, and the keyboard and mobile passes are clean.
 
-## Phase 5: My Story
-- **Goal:** Three chapters on one long continuous vine that draws as you scroll, one lotus per chapter.
+## Phase 5: My Story, Tech Stack, Contact
+- **Goal:** The rest of the scroll: three story chapters on one long vine, then Tech Stack, Contact and footer.
 - **Tasks:**
-  - Build the vine SVG that draws as the user scrolls.
-  - Build `StoryChapter` for Education, Build with Gemma buildathon and Hackrit.
-  - Add the lotus for each chapter, lit on enter.
-  - Reduced-motion: static vine, all chapters visible.
-- **Done when:** Vine draws on scroll, all three chapters read correctly without motion, and performance budget holds.
+  - Build the vine SVG that draws as the user scrolls (Motion `useScroll` + `pathLength`).
+  - Build `StoryChapter` for Education, Build with Gemma buildathon and Hackrit, each with its lotus, lit on enter.
+  - Build `TechStack`: 19 items in 4 labelled groups, all visible at once.
+  - Build `Contact` (heading, mailto email, GitHub, LinkedIn, resume; no form) and a minimal `Footer` with back-to-top.
+  - Reduced motion: static vine, all chapters visible.
+- **Done when:** The vine draws on scroll, all three chapters read correctly without motion, the stack shows exactly 19 items, every header anchor lands on its section, and the performance budget holds.
 
 ## Phase 6: Polish and SEO
 - **Goal:** Ready for strangers to judge it.

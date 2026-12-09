@@ -1,7 +1,7 @@
 # PRD: Personal Portfolio
 
 ## What we are building
-A single-page personal portfolio for Bedantika Mondal (Vedii), a creative developer. It presents selected work, a short personal story and contact paths as **one long, continuous scroll**: every section is a full-height chapter, and everything can be read just by scrolling. The look is editorial and rooted in Bengali alpona (rice-paste floor art) and lotus motifs.
+A single-page personal portfolio for Bedantika Mondal (Vedii), a creative developer and CSE student specializing in AI/ML. Tagline: "Built to think. Made to feel." It presents selected work, a short personal story and contact paths as **one long, continuous scroll**: every section is a full-height chapter, and everything can be read just by scrolling. The look is editorial and rooted in Bengali alpona (rice-paste floor art) and lotus motifs.
 
 ## Who it is for
 1. **Recruiters**: need to scan in under 30 seconds, find the role fit, and reach a resume.
@@ -9,7 +9,7 @@ A single-page personal portfolio for Bedantika Mondal (Vedii), a creative develo
 3. **Hackathon judges**: need to understand what was built, the problem, and the result, fast.
 
 ## Goals
-1. Make the strongest work (5 projects) easy to find and understand, each with a GitHub and a live link.
+1. Make the strongest work (5 selected projects, plus 2 minor projects and 1 fun one) easy to find and understand, each with a GitHub and a live link.
 2. Tell a short, warm story of how Vedii got here (Education, Gemma buildathon, Hackrit).
 3. Feel distinctive without being loud. Editorial, calm, memorable.
 4. Load fast, work on mobile, and be readable by screen readers and search engines.
@@ -18,22 +18,31 @@ A single-page personal portfolio for Bedantika Mondal (Vedii), a creative develo
 - No blog, CMS or login in v1.
 - No terminal or cyberpunk styling.
 - No 3D carousels or heavy WebGL.
-- No tabs, carousels, click-to-reveal, accordions or modals. The only clicks are links and buttons.
+- No tabs, carousels, click-to-reveal, accordions, flip cards or modals. The only clicks are links and buttons.
+- No contact form.
+- No dark mode in v1. Colours stay semantic tokens so one can be added later.
+- No GSAP: Motion (framer-motion) is the only animation library.
+- No fake project screenshots: abstract original illustrations or labelled placeholders.
 - No dependencies beyond the stack in `Architecture.md` without asking.
 
 ## Sections (v1)
 One page, in this order, each a full-height scroll chapter, linked from the sticky header. A thin Petal Dust scroll-progress line runs along the top.
 1. **Preloader**: lotus draws, then clears (see `Motion.md`).
-2. **Hero**: "Bedantika Mondal", the line "Vedii · creative developer", one-line positioning, portrait, CTAs (View work, Resume, Contact).
-3. **Selected Work**: 5 projects, in order Pengu, Finora, Veyra, Nikot-e-Metro, Aptly. Each is its own tall section: title and number stay sticky while details, screenshot and GitHub/Live buttons reveal as you scroll.
-4. **My Story**: 3 chapters on one long vine that draws as you scroll, one lotus per chapter.
-5. **Certificates**: placeholder list, see `Content.md`.
-6. **Contact and footer**: email, GitHub, LinkedIn, resume link.
+2. **Hero**: "Bedantika Mondal", the line "Vedii · creative developer", the tagline, the role line, portrait, CTAs (View work, Resume, Contact).
+3. **Selected Work**: 5 projects, in order Finora, Veyra, Aptly, Nikot-e-Metro, Luma. Each is its own tall section: title and number stay sticky while details, a visual and GitHub/Live buttons reveal as you scroll.
+4. **Minor Project Works**: a quieter section with Chroma Lab and Itera.
+5. **Fun**: Pengu, a short playful section with a link.
+6. **My Story**: 3 chapters on one long vine that draws as you scroll, one lotus per chapter.
+7. **Tech Stack**: 19 items in 4 labelled groups, all visible at once.
+8. **Contact**: "Have something in mind? Let's make it real." Email, GitHub, LinkedIn, resume. No form.
+9. **Footer**: minimal, with back-to-top.
 
 ## Success criteria
 - A recruiter reaches the resume in 2 clicks from the hero.
 - Each project answers: problem, what I built (or what the team built), my contribution, stack, result, and has GitHub and Live links.
 - Team work is credited honestly: for Finora the contribution is the demo video and pitch speech, never the code.
+- Unfinished work is described honestly: Luma's AI tutoring, RAG and AI quizzes are planned, not built.
+- Copy is warm, specific and short, with no buzzwords.
 - With `prefers-reduced-motion` or without JavaScript, all content is visible with no scroll-linked movement.
 - Lighthouse on mobile: Performance, Accessibility, Best Practices and SEO all 90+ (target, verify in Phase 6).
 - Works with keyboard only and with `prefers-reduced-motion` on.

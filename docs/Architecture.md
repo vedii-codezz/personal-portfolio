@@ -31,14 +31,15 @@ personal-portfolio/
 │   ├── ui/                  # Button, Link, Tag, Container, SectionHeading, Todo (dev-only placeholder tag)
 │   ├── SiteHeader.tsx       # skip link + sticky anchor nav
 │   ├── motion/              # Preloader (+ intro-script.ts); later ScrollProgress, ScrollReveal, AlponaStroke
-│   ├── sections/            # Hero, SelectedWork + WorkChapter, MyStory, Certificates, Contact
+│   ├── sections/            # Hero, SelectedWork + WorkChapter, MinorWorks, FunProject, MyStory, TechStack, Contact, Footer
 │   ├── typography/          # OrnamentedHeading: DEFERRED, kept unused
 │   └── illustrations/       # lotus, alpona SVG components
 │       └── ornaments.tsx    # Bud, Bloom, Tendril, Bindu, Flourish: DEFERRED, kept unused
 ├── content/                 # typed data objects mirroring Content.md
-│   ├── work.ts              # the five projects: links, fields (null = TODO, draft = from README)
+│   ├── work.ts              # selected (5), minor (2) and fun (Pengu) projects (null = TODO, draft = from README)
 │   ├── story.ts
-│   ├── site.ts              # name, role/positioning placeholders, resume link, nav
+│   ├── stack.ts             # Tech Stack: 19 items in 4 groups
+│   ├── site.ts              # name, tagline, role, contact links, resume link, nav
 │   └── ornaments.ts         # Cormorant ornament placement map: DEFERRED, kept unused
 ├── lib/                     # small helpers (reduced-motion hook, etc.)
 ├── fonts/
@@ -60,11 +61,14 @@ Single route `/`. Order top to bottom:
 1. Preloader (full screen, once per session, Skip button from 1s, never shown under reduced motion or without JS)
 2. Hero
 3. Selected Work (five tall project chapters)
-4. My Story (one long vine, three lotus chapters)
-5. Certificates
-6. Contact and footer
+4. Minor Project Works (quieter: Chroma Lab, Itera)
+5. Fun (Pengu, short, with a link)
+6. My Story (one long vine, three lotus chapters)
+7. Tech Stack (19 items, 4 groups, all visible)
+8. Contact (no form)
+9. Footer (minimal, back-to-top)
 
-**One long, continuous scroll.** Every section is a full-height chapter (`min-h-svh`). No tabs, carousels, click-to-reveal or modals: the only interactions are links and buttons. Navigation: a slim sticky header with anchor links to each section, plus a thin scroll-progress line at the top. No multi-page routing in v1.
+**One long, continuous scroll.** The main sections are full-height chapters (`min-h-svh`); Minor, Fun and the footer may be shorter. No tabs, carousels, click-to-reveal, flip cards or modals: the only interactions are links and buttons. Navigation: a slim sticky header with anchor links to each section, plus a thin scroll-progress line at the top. No multi-page routing in v1.
 
 Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noindex`. Shows the headings and compares body fonts. It is a normal route and ships with the site.
 
@@ -75,17 +79,23 @@ Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noi
 | `Hero` | `page.tsx` | Name, positioning, portrait (fades in after preloader), CTAs |
 | `ScrollProgress` | `page.tsx` | Fixed 2px Petal Dust line, `scaleX` from Motion `useScroll()`. Hidden with reduced motion |
 | `SelectedWork` | `page.tsx` | Section heading + one `WorkChapter` per project in `content/work.ts` |
-| `WorkChapter` | `SelectedWork` | One tall project section: sticky number + title; details, screenshot placeholder and GitHub / Live buttons wrapped in `ScrollReveal` |
+| `WorkChapter` | `SelectedWork` | One tall project section: sticky number + title; details, visual (abstract illustration or labelled placeholder, no fake screenshots) and GitHub / Live buttons wrapped in `ScrollReveal` |
+| `MinorWorks` | `page.tsx` | Two compact entries from `content/work.ts` (summary, stack, GitHub, Live) |
+| `FunProject` | `page.tsx` | Pengu: a line, a small illustration and links. No rebuild of the pet |
 | `ScrollReveal` | `WorkChapter`, later others | Motion `useScroll` on its own element → opacity + translateY. Static (fully visible) before hydration, without JS and with reduced motion |
 | `MyStory` | `page.tsx` | Long vine SVG drawn with Motion `useScroll` + `pathLength`, three `StoryChapter` nodes |
 | `StoryChapter` | `MyStory` | Text plus its lotus |
-| `Certificates` | `page.tsx` | List with placeholder slots |
-| `Contact` | `page.tsx` | Email, GitHub, LinkedIn, resume |
+| `TechStack` | `page.tsx` | 4 labelled groups from `content/stack.ts`, all visible |
+| `Contact` | `page.tsx` | Heading, mailto email, GitHub, LinkedIn, resume. No form |
+| `Footer` | `page.tsx` | Name, year, back-to-top link |
 | `AlponaStroke` | Section dividers, `MyStory` | Scroll-driven stroke draw, reduced-motion fallback |
 | `Button`, `Link`, `Tag`, `Container`, `SectionHeading` | All | Shared UI primitives |
 
 ## Data
-Content lives in typed TypeScript objects under `content/`. No CMS. Copy source of truth is `docs/Content.md`; code mirrors it.
+Content lives in typed TypeScript objects under `content/`. No CMS.
+
+## Theming
+One light theme in v1 (no dark mode). Components use the semantic colour tokens (`bg`, `surface`, `text`, `heading`, `accent`, `border`, `focus`, ...) where a role exists, so a dark theme can be added later by remapping those tokens. Copy source of truth is `docs/Content.md`; code mirrors it.
 
 ## Deployment
 - Git repo on GitHub (TODO: ask Vedii for repo name and visibility).

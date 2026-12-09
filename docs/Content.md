@@ -2,63 +2,63 @@
 
 All copy and data for the site. Code mirrors this file in `content/`. Anything not known is marked `TODO: ask Vedii`. Nothing here is invented.
 
+## Voice
+Warm, specific, short. Plain words. Avoid buzzwords such as "passionate developer" or "seamless experiences".
+
 ## Site meta
 - **Hero heading:** Bedantika Mondal
 - **Line under the heading:** Vedii · creative developer
+- **Tagline:** Built to think. Made to feel.
+- **Role:** CSE student specializing in AI/ML
 - **Full name (metadata):** Bedantika Mondal. Page title: "Bedantika Mondal · creative developer".
-- **Friendly name (everywhere else: nav, footer, copy):** Vedii
-- **Positioning line (hero, one sentence):** TODO: ask Vedii. Placeholder: "One sentence on what you build and who it is for goes here."
+- **Friendly name (everywhere else):** Vedii
 - **Meta description (under 160 characters):** TODO: ask Vedii
 - **Location:** TODO: ask Vedii
-- **Email:** TODO: ask Vedii
-- **GitHub:** https://github.com/vedii-codezz (draft from the Aptly README, confirm)
-- **LinkedIn:** https://www.linkedin.com/in/bedantikamondal2007/ (draft from the Aptly README, confirm)
+- **Email:** bedantikamondal28@gmail.com
+- **GitHub:** https://github.com/vedii-codezz
+- **LinkedIn:** https://www.linkedin.com/in/bedantikamondal2007/
+
+## Section order (one long scroll)
+Hero → Selected Work → Minor Project Works → Fun (Pengu) → My Story → Tech Stack → Contact → Footer.
+No click-to-reveal, carousels, tabs, flip cards or modals: everything is readable by scrolling. The only clicks are links and buttons.
 
 ## Header
 - **Skip link:** Skip to content
-- **Nav (anchor links):** Work (#work), Story (#story), Certificates (#certificates), Contact (#contact)
+- **Nav (anchor links):** Work (#work), Story (#story), Stack (#stack), Contact (#contact)
 - **Scroll progress:** thin Petal Dust line at the very top (see `Motion.md`)
 
 ## Hero
 - **Heading:** Bedantika Mondal (Cormorant Garamond 600, `text-hero`)
 - **Line under it:** Vedii · creative developer
-- **Positioning line:** see Site meta. Placeholders carry a dashed "TODO: ask Vedii" tag in `npm run dev` only; production shows the placeholder text alone.
+- **Tagline (lead):** Built to think. Made to feel.
+- **Role line:** CSE student specializing in AI/ML.
 - **Portrait:** `public/images/profile.jpg` (675×1200, 111 KB, resized from Vedii's 2304×4096 original; no crop, no filters, EXIF removed). Alt text: "Portrait of Bedantika Mondal". Shown in a 4:5 Chalk-bordered frame, radius md, `object-cover` focused on the face (`object-[50%_18%]`). The original lives in `images/originals/profile.jpg`, git-ignored and outside the build.
 - **Buttons:** View work (primary, #work) · Resume (secondary, link TODO: ask Vedii, currently "#") · Contact (secondary, #contact)
 
 ## Selected Work
-Five projects, in this order. Each is its own tall scroll chapter (see `Motion.md`). Each uses the same five fields: **Problem, What I built, My contribution, Stack, Result**, plus a screenshot placeholder and two buttons: **GitHub** and **Live**.
+Five projects, in this order, each its own tall scroll chapter (see `Motion.md`). Fields: **Area, Problem, What I built (or What the team built), My contribution, Stack, Result**, plus a visual and two buttons: **GitHub** and **Live**.
+
+**Visuals:** no fake product screenshots. Each chapter uses an abstract original illustration or a clearly labelled placeholder ("[Visual: Finora]").
 
 Field status labels:
 - `TODO: ask Vedii`: unknown.
-- `draft from README, confirm`: drafted from the project's public README on 2026-12-09. Needs Vedii's check before launch.
+- `draft from README, confirm`: drafted from the project's public README (2026-12-09). Needs Vedii's check before launch.
 - No label: supplied by Vedii.
 
-### 01. Pengu
-- **Tagline:** A virtual pet that lives on a webpage.
-- **GitHub:** https://github.com/vedii-codezz/virtual-pet-pengu
-- **Live:** https://pengu-three-omega.vercel.app/
-- **Problem:** TODO: ask Vedii
-- **What I built:** TODO: ask Vedii
-- **My contribution:** TODO: ask Vedii
-- **Stack:** TODO: ask Vedii
-- **Result:** TODO: ask Vedii
-- **Screenshot:** [placeholder: Pengu screenshot]
-- Note: the repo has no README, so nothing was drafted.
-
-### 02. Finora
+### 01. Finora
+- **Area:** AI / multi-agent systems
 - **Tagline:** Team project, Build with Gemma buildathon, 2nd runner-up.
 - **GitHub:** https://github.com/Adhirajsingh2507/Error-404-Not-Found (a teammate's repository)
 - **Live:** https://vibeforge-cyan.vercel.app/
 - **Problem:** Finance apps show charts and leave the thinking to the user, and a single-prompt AI finance app can get the arithmetic wrong. (draft from README, confirm)
 - **What the team built:** An AI "personal CFO": a multi-agent system that answers money questions with deterministic calculations, a rule-based judge that checks every recommendation, and a visible trace of which agents ran. (draft from README, confirm)
-- **My contribution:** The demo video and the pitch speech. I did not work on the engineering, and the code is the team's.
+- **My contribution:** The demo video and the pitch speech. I did not work on the engineering; the code is the team's.
 - **Stack (team's):** FastAPI, Python, a multi-agent orchestrator, Groq-hosted LLM, three.js, Vercel serverless, GitHub Actions CI/CD. (draft from README, confirm)
 - **Result:** 2nd runner-up, Build with Gemma buildathon.
-- **Screenshot:** [placeholder: Finora screenshot]
-- Copy rule: never say "I built Finora". Use "our team built", and keep the contribution line explicit.
+- Copy rule: never say "I built Finora". Use "the team built", and keep the contribution line explicit.
 
-### 03. Veyra
+### 02. Veyra
+- **Area:** TODO: ask Vedii
 - **Tagline:** Budget analysis.
 - **GitHub:** https://github.com/vedii-codezz/budget-analysis-veyra
 - **Live:** https://budget-analysis-veyra.vercel.app/
@@ -67,21 +67,9 @@ Field status labels:
 - **My contribution:** TODO: ask Vedii (solo or team?)
 - **Stack:** Next.js (App Router, TypeScript), Tailwind CSS, Zustand, GSAP and ScrollTrigger, Framer Motion, Lenis. (draft from README, confirm)
 - **Result:** TODO: ask Vedii
-- **Screenshot:** [placeholder: Veyra screenshot]
 
-### 04. Nikot-e-Metro
-- **Tagline:** TODO: ask Vedii
-- **GitHub:** https://github.com/vedii-codezz/nikot-e-metro
-- **Live:** https://nikot-e-metro.vercel.app/
-- **Problem:** TODO: ask Vedii
-- **What I built:** TODO: ask Vedii
-- **My contribution:** TODO: ask Vedii
-- **Stack:** TODO: ask Vedii
-- **Result:** TODO: ask Vedii
-- **Screenshot:** [placeholder: Nikot-e-Metro screenshot]
-- Note: the repo has no README, so nothing was drafted.
-
-### 05. Aptly
+### 03. Aptly
+- **Area:** TODO: ask Vedii
 - **Tagline:** Explainable opportunity intelligence: not just whether you fit, but why. (draft from README, confirm)
 - **GitHub:** https://github.com/vedii-codezz/aptly
 - **Live:** https://aptly-chi.vercel.app/
@@ -90,16 +78,54 @@ Field status labels:
 - **My contribution:** Solo build; the README credits Bedantika Mondal. (draft from README, confirm)
 - **Stack:** Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Google Gemini API, Zod, Zustand, pdf-parse, Mammoth, Vercel. (draft from README, confirm)
 - **Result:** TODO: ask Vedii
-- **Screenshot:** [placeholder: Aptly screenshot]
 
-Luma is removed (replaced by Pengu).
+### 04. Nikot-e-Metro
+- **Area / tagline:** TODO: ask Vedii
+- **GitHub:** https://github.com/vedii-codezz/nikot-e-metro
+- **Live:** https://nikot-e-metro.vercel.app/
+- **Problem, What I built, My contribution, Stack, Result:** TODO: ask Vedii (the repo has no README, so nothing was drafted)
+
+### 05. Luma
+- **Area:** TODO: ask Vedii
+- **Tagline:** A study workspace, in progress. (draft from README, confirm)
+- **GitHub:** https://github.com/vedii-codezz/luma
+- **Live:** https://luma-rust-beta.vercel.app/
+- **Problem:** Students need one place to keep study material and find the gaps in what they know. (draft from repo description, confirm)
+- **What I built:** A study workspace with email sign-in (Supabase), subjects you can create and edit, and private PDF uploads. A public demo shows the planned tutor, quiz and progress screens with sample data. (draft from README, confirm)
+- **Status (must stay honest):** AI tutoring, RAG over notes, PDF extraction, AI quizzes and computed mastery are **not built yet**. They are planned for later phases. The README says so, and the tutor screen uses mock data. Never describe them as working.
+- **My contribution:** TODO: ask Vedii
+- **Stack:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion, Supabase. (draft from README, confirm)
+- **Result:** TODO: ask Vedii
+
+## Minor Project Works
+A quieter section after Selected Work: two compact entries (title, one-line summary, stack, GitHub and Live links). No sticky chapters.
+
+### Chroma Lab
+- **GitHub:** https://github.com/vedii-codezz/chromalab
+- **Live:** https://chroma-lab-lovat.vercel.app/
+- **Summary:** A colour lab: start from one colour, generate OKLCH tonal scales and harmonies, check contrast, and preview the palette in sample interfaces. (draft from README, confirm)
+- **Stack:** Next.js, TypeScript, Tailwind CSS, GSAP, Zustand, Culori. (draft from README, confirm)
+
+### Itera
+- **GitHub:** https://github.com/vedii-codezz/itera
+- **Live:** https://itera-algo-visualizer.vercel.app/
+- **Summary:** An algorithm visualizer: step through sorting, search and Kadane's algorithm with synced pseudocode and explanations, or race two sorts side by side. (draft from README, confirm)
+- **Stack:** React, Vite, JavaScript, Tailwind CSS, Motion, SVG. (draft from README, confirm)
+
+## Fun: Pengu
+A short, playful section with a link. Not a rebuild of the pet on this site.
+- **Line:** A virtual pet that lives on a webpage.
+- **More copy:** TODO: ask Vedii (optional one-liner)
+- **GitHub:** https://github.com/vedii-codezz/virtual-pet-pengu
+- **Live:** https://pengu-three-omega.vercel.app/
+- **Visual:** small original illustration or labelled placeholder; no screenshot.
 
 ## My Story
 One continuous vine, three chapters, one lotus per chapter. Chapters in this order only.
 
 ### Chapter 1: Education
 - **Heading:** TODO: ask Vedii
-- **Body:** TODO: ask Vedii
+- **Body:** TODO: ask Vedii (role: CSE student specializing in AI/ML)
 - **Lotus label:** TODO: ask Vedii
 
 ### Chapter 2: Build with Gemma buildathon
@@ -112,28 +138,34 @@ One continuous vine, three chapters, one lotus per chapter. Chapters in this ord
 - **Body:** TODO: ask Vedii
 - **Lotus label:** TODO: ask Vedii
 
-## Certificates
-- [placeholder: certificate 1, title, issuer, date, link]
-- [placeholder: certificate 2]
-- [placeholder: certificate 3]
-- TODO: ask Vedii (full list and whether to show issuer logos)
+## Tech Stack
+Exactly 19 items in 4 labelled groups, all visible at once (no flipping, no hover-to-reveal).
+- **Languages (6):** Python, JavaScript, HTML5, CSS3, C, Java
+- **Frontend and creative (3):** GSAP, Framer Motion, Spline
+- **AI/ML and backend (5):** Generative AI, Gemini API, Multi-Agent Systems, NumPy, FastAPI
+- **Tools, data and deployment (5):** Git, GitHub, VS Code, Vercel, Kaggle
+
+These are Vedii's skills. They don't change this site's own stack (no GSAP here).
 
 ## Resume
 - **Link:** [placeholder: resume PDF path, `public/files/resume.pdf`]
 - **Label:** Download resume (PDF)
 
 ## Contact
-- **Heading:** TODO: ask Vedii
-- **Line:** TODO: ask Vedii
-- **Email:** TODO: ask Vedii
+- **Heading:** Have something in mind? Let's make it real.
+- **Email:** bedantikamondal28@gmail.com (mailto link)
 - **Links:** GitHub, LinkedIn (see Site meta), resume
+- No contact form.
 
 ## Footer
-- **Line:** TODO: ask Vedii
-- **Year:** generated at build time
+- Minimal: name, year (generated at build time) and a "Back to top" link.
+- **Line:** TODO: ask Vedii (optional)
+
+## Removed
+- **Certificates:** not in the new section order, so dropped from v1. TODO: ask Vedii whether certificates should come back.
 
 ## Accessibility and SEO copy
 - **Skip link:** Skip to content
 - **Preloader label (screen reader):** Loading
 - **Preloader skip:** Skip
-- **Alt text rule:** every image gets alt text from this file. Screenshots: TODO: ask Vedii for alt text per screenshot.
+- **Alt text rule:** every image gets alt text from this file. Project visuals are decorative illustrations (`alt=""`) or labelled placeholders.

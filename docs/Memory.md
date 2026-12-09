@@ -2,6 +2,19 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Content merge (docs)
+- Kept: Cormorant Garamond headings, Lora body, current palette tokens. No dark mode yet, but colours stay semantic tokens. Motion is the only animation library (no GSAP). One long scroll with no click-to-reveal, carousels or flip cards.
+- New copy: tagline "Built to think. Made to feel."; role "CSE student specializing in AI/ML". Voice: warm, specific, short, no buzzwords.
+- **Section order:** Hero, Selected Work, Minor Project Works, Fun (Pengu), My Story, Tech Stack, Contact, Footer.
+- **Selected Work:** Finora, Veyra, Aptly, Nikot-e-Metro, Luma. **Luma is back** (this reverses the earlier "Luma replaced by Pengu"); Pengu moved to its own Fun section. Finora's area is "AI / multi-agent systems", and the honest-role rule stays.
+- **Luma checked against the repo:** the README says Gemini, RAG, extraction, AI quizzes and computed mastery are not implemented, and `TutorView` reads mock data. Copy describes these as planned only.
+- **Minor Project Works:** Chroma Lab and Itera, with summaries and stacks drafted from their READMEs (marked). Itera's README still says "No deployment has been created", but a live link exists, so the README may be out of date.
+- **Tech Stack:** 19 items in 4 groups (`docs/Content.md`). These are Vedii's skills, not this site's dependencies.
+- **Contact:** bedantikamondal28@gmail.com, GitHub, LinkedIn (now supplied, no longer drafts); heading "Have something in mind? Let's make it real."; no form; minimal footer with back-to-top.
+- No fake screenshots: abstract original illustrations or labelled placeholders.
+- **Certificates dropped** from v1 because they aren't in the new order. Nav is now Work, Story, Stack, Contact.
+- Phases: Phase 4 = Selected Work chapters + Minor + Fun + progress line + dividers; Phase 5 = My Story + Tech Stack + Contact + footer.
+
 ## 2026-12-09: Hero portrait added
 - Vedii's photo arrived as `ProfilePic.jpg` in the project root (JPEG, 2304×4096, 3,262,209 B, no GPS data). Moved the original to `images/originals/profile.jpg`, **git-ignored** (camera EXIF; stays out of the build and the public repo). Site copy: `public/images/profile.jpg`, 675×1200 (same 9:16, no crop), JPEG q82 progressive, 113,703 B, metadata removed.
 - Hero uses `next/image` with `width={675} height={1200}`, `sizes`, and `preload`. That's Next 16's name for the deprecated `priority` prop, and it emits a `<link rel="preload">`. The 4:5 frame crops on screen only (`object-cover`, `object-[50%_18%]`).
@@ -96,6 +109,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "docs: content merge".
 - 2026-12-09: Commit "feat: hero portrait".
 - 2026-12-09: Commit "feat: Phase 3 hero with full name".
 - 2026-12-09: Commit "docs: works and scroll layout".
@@ -117,17 +131,14 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 
 ## Open questions (for Vedii)
 - Body font: keep Lora, or switch to Source Serif 4 after comparing on `/type-specimen`?
-- Which letters of the full name carry ornaments (after the name is confirmed).
 - Roles for the 12 reserved colours, or leave unused.
 - Keep or delete `/type-specimen` once fonts and ornaments are approved.
 - Any Bengali text in headings? (Cormorant subset is Latin only.)
-- Positioning line for the hero (name and the line under it are decided).
-- Portrait photo.
-- Project details: confirm the README drafts (Finora, Veyra, Aptly); fill Pengu and Nikot-e-Metro (no README); results, Veyra contribution (solo or team?), Nikot-e-Metro tagline; screenshots.
-- Confirm GitHub and LinkedIn profile links (drafted from the Aptly README).
+- Project details: confirm the README drafts (Finora, Veyra, Aptly, Luma, Chroma Lab, Itera); fill Nikot-e-Metro (no README); areas for Veyra, Aptly, Luma; results; contribution for Veyra and Luma (solo or team?).
+- Certificates: dropped from the new section order. Bring them back?
 - Story copy for the three chapters.
-- Certificates list.
-- Resume PDF and links (GitHub, LinkedIn, email).
+- Resume PDF.
+- Meta description and location.
 - Custom domain and GitHub repo name.
 - Alpona motif: traditional pattern or custom drawing?
 
