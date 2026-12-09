@@ -2,6 +2,42 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Phase 8 rework: the 3D lotus becomes the loading page
+- **Asked by Vedii:** remove the lotus beside the hero name; the 3D lotus replaces the CSS preloader.
+  - Sequence: bloom, colour fill, rest, "Scroll To Load More", petal burst on input, then the hero intro.
+  - The look follows two reference images (pearl lotus with gold rims, layered pink lotus).
+- **Docs updated before code:** PRD, Design, Motion, Rules, Architecture, Phases, Content, CLAUDE.
+- **Decisions:**
+  - **Gold rim token:** Pomelo Olive (active). Pondstone is the closer gold but reserved, so it needs Vedii's OK.
+  - **Fill colours:** the brief named "deep Powder Rose base, lighter Petal Dust tip". Petal Dust is the deeper colour in our palette, so the lightness was followed: base Petal Dust, tip Powder Rose. To confirm.
+  - **Reduced motion** now shows the overlay as a still: coloured lotus, prompt, plain fade. Before, it skipped the preloader.
+  - **The hero stays at opacity 1 under the overlay** until the burst starts, so LCP isn't tied to the visitor's input. Its intro animations start with the burst, behind the still-opaque overlay.
+  - **Scroll lock** is CSS (`overflow: hidden` on html in `play`/`still`, plus `scrollbar-gutter: stable` so unlocking doesn't shift layout).
+- **Built:**
+  - Removed: `HeroLotus.tsx`, its `.hero-lotus` CSS and its docs. The h1 is back to a plain heading, with `tabIndex={-1}` as the focus target.
+  - New: `LoadingLotus.tsx` (server SVG, 5 layers, 25 petals). `Preloader.tsx` is reworked (client: input, Skip, `inert`, focus, lazy 3D); the SVG is passed in as children, so its markup costs no JS.
+  - `intro-script.ts` has the new states. `lotus-host.ts` and `lotus.worker.ts` are reworked; the worker messages are init, size, run, burst, dispose → ready, fail, done.
+- **Tuning found while testing:**
+  - Without an environment map, a metallic crown renders black, so the crown is non-metallic.
+  - The undersides of the near petals face away from the key light. Fixed with a frontal key light, an all-Ivory hemisphere light and a small "translucency" term (part of the petal colour added as glow).
+  - The burst was gentled so petals fade before the canvas edge (the canvas is 1.8× the lotus box).
+  - One ~96ms hitch at the SVG → 3D hand-off was fixed with `will-change: opacity`, and by hiding the SVG (`visibility`) once the canvas has faded in.
+- **Tested (Playwright, 390px, production build):**
+  - Wheel, touch swipe, ArrowDown, PageDown, Space, click on the prompt and Enter on the prompt each go play → burst → done. Focus lands on the h1, `inert` is cleared, scroll works.
+  - Skip at 0.8s works. A wheel at 2s is ignored.
+  - Reduced motion goes still → fade → done.
+  - Reload: no overlay.
+  - 17s idle: still up, with the strong pulse running.
+  - Puppeteer (real Chrome): no JS shows no overlay with the hero visible; no WebGL and SwiftShader both play the SVG sequence, with no errors.
+- **Numbers:** in `Motion.md` (Phase 8 budgets). The LCP element moved from the "Contact" link (the old preloader hid the hero) to the portrait, so the simulated LCP is 2.0s (budget 2.5s) and the observed LCP is about 0.13s.
+- **Screenshots:** a 3-frame strip (bloom, filled, mid-burst; 3D row and SVG row) at 1440px and 390px, shown to Vedii before committing.
+
+### Open questions (Phase 8 rework)
+- Gold rim: allow Pondstone instead of Pomelo Olive?
+- Fill colours: base Petal Dust, tip Powder Rose (the lightness was followed, not the names in the brief). OK?
+- The 3D petals read more open and spiky than the SVG ones; Vedii to judge the shape on a real phone.
+- The SVG lotus is 11.9 KB raw, over the old 10 KB target; the target is now 12 KB.
+
 ## 2026-12-09: Phase 8: 3D hero lotus
 - **Approval:** Vedii approved `three` as a new dependency for this feature only and put one lightweight 3D lotus in scope. The docs were updated first: CLAUDE, PRD, Rules ("3D lotus" section replaces "no heavy WebGL"), Architecture, Design, Motion, Phases.
 - **Dependencies:** `three` 0.187.0 (r187, latest on npm). Also `@types/three` as a dev dependency, because three ships no TypeScript types (needed for the build).
@@ -302,6 +338,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "feat: Phase 8 rework, 3D lotus loading page" (pushed after Vedii's OK on the screenshot strip).
 - 2026-12-09: Commit "feat: Phase 8 3D hero lotus (three.js in a worker)".
 - 2026-12-09: Commit "feat: certificates in My Story (metadata stripped)" (pushed after Vedii's OK).
 - 2026-12-09: Commit "feat: remove resume, drop JSON-LD, no location".

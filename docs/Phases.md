@@ -91,7 +91,7 @@ Split into two steps on 2026-12-09.
   - Final copy review against `Content.md`. Remove any remaining TODO that Vedii has answered.
 - **Done when:** Lighthouse 90+ in all four categories on mobile, no unresolved TODO that blocks a section, and Vedii signs off on copy.
 
-## Phase 8: 3D hero lotus (approved by Vedii 2026-12-09, with `three` as a new dependency for this feature only; built 2026-12-09, awaiting Vedii's review)
+## Phase 8: 3D hero lotus (approved by Vedii 2026-12-09, with `three` as a new dependency for this feature only; built 2026-12-09, then superseded by the rework below)
 - **Goal:** One lightweight procedural 3D lotus in the hero that opens after the preloader.
 - **Tasks:**
   - Docs first: record the approval and replace the "no heavy WebGL" rule (CLAUDE, PRD, Rules, Architecture, Design, Motion, Phases, Memory).
@@ -101,6 +101,17 @@ Split into two steps on 2026-12-09.
   - Lazy chunk at idle, DPR cap 2, visibility-gated loop, full disposal, SVG fallbacks (no JS, no WebGL, reduced motion, low-power, errors).
   - Keep the preloader SVG lotus unchanged.
 - **Done when:** first-load JS has not grown, the 3D chunk is within its budget, CLS 0, frame timings and Lighthouse reported before and after at 1440px and 390px, the portrait is still the last intro element, lint and build pass.
+
+## Phase 8 rework: 3D lotus as the loading page (asked by Vedii 2026-12-09)
+- **Change of direction:** the small lotus beside the hero name is removed (code, CSS, docs). The 3D lotus becomes the loading page and replaces the CSS preloader.
+- **Tasks:**
+  - Docs first (PRD, Design, Motion, Rules, Architecture, Phases, Content, Memory).
+  - Sequence: bud blooms (2.5s, outer first), fills with colour (3s, outer first), rests (breathe, turn); "Scroll To Load More" fades in; scroll, swipe, ArrowDown, PageDown, Space, click or Enter bursts the petals (1.2s); overlay fades; hero intro plays. Skip from the first frame. Page locked until the burst. Input before the prompt is ignored, except Skip. 10s idle: stronger pulse, never auto-advance.
+  - Reduced motion: still coloured lotus and prompt, plain fade. No JS: no overlay. Once per session.
+  - Lotus look: five layers, teardrop petals, pearl then pink gradient fill (shader uniform), veins, gold rims (EdgesGeometry), stamen crown, glossy standard material, three lights, soft shadow.
+  - Same sequence in SVG (paints first; fallback for no WebGL, no OffscreenCanvas, low-power, software GL).
+  - Lazy 3D chunk under 120 KB Brotli.
+- **Done when:** a 3-frame strip (bloom, filled, mid-burst) at 390px and 1440px is approved; every input path tested; Lighthouse mobile ×3 compared with 97–98; frame timings during bloom, fill and burst; CLS 0; no dead code from the hero lotus; lint and build pass.
 
 ## Phase 7: Deploy (launch checks run with Phase 6; the custom domain and final smoke test wait for Vedii)
 - **Goal:** Live on Vercel.

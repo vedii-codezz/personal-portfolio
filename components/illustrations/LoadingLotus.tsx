@@ -1,0 +1,87 @@
+import type { CSSProperties } from "react";
+
+// The loading page's SVG lotus: the same five layers as the 3D one (lotus.worker.ts), seen from the
+// front. It paints with the first frame; CSS (app/globals.css, "Loading page") opens it, fills it and
+// bursts it, per petal, from the CSS variables set here. Its default (no animation) is the open,
+// coloured lotus, which is also the reduced-motion still. Server component: no client JS.
+
+// Outside in. a: open angles in degrees from upright, l: length, w: half width.
+const LAYERS = [
+  { a: [-84, 84, -68, 68], l: 104, w: 30 },
+  { a: [-62, 62, -40, 40, -16, 16], l: 112, w: 27 },
+  { a: [-46, 46, -28, 28, -9, 9], l: 96, w: 23 },
+  { a: [-24, 24, -12, 12, 0], l: 82, w: 19 },
+  { a: [-7, 7, 0], l: 40, w: 13 },
+];
+
+// Pointed teardrop pointing up from its base at (0, 0): widest low, sharp tip.
+const petal = (l: number, w: number) =>
+  `M0 0C${w * 1.15} ${-l * 0.12} ${w * 0.95} ${-l * 0.62} 0 ${-l}C${-w * 0.95} ${-l * 0.62} ${-w * 1.15} ${-l * 0.12} 0 0Z`;
+
+const stop = (offset: number, token: string) => <stop offset={offset} style={{ stopColor: `var(--color-${token})` }} />;
+
+// Stamen crown: filaments fanning up from the centre, each with a small anther.
+const STAMENS = [-20, -14, -8, -3, 3, 8, 14, 20].map((x) => [x, -24 - (20 - Math.abs(x)) * 0.35]);
+
+export function LoadingLotus() {
+  let n = 0;
+  return (
+    <svg viewBox="-130 -170 260 260" className="lotus-svg absolute inset-0 size-full overflow-visible" aria-hidden="true" focusable="false">
+      <defs>
+        {LAYERS.map((layer, i) => (
+          <path key={i} id={`lotus-p${i}`} d={petal(layer.l, layer.w)} />
+        ))}
+        <linearGradient id="lotus-pearl" x1="0" y1="1" x2="0" y2="0">
+          {stop(0, "honey-oatmilk")}
+          {stop(1, "ivory-bloom")}
+        </linearGradient>
+        {/* base deep, tip light; the inner layers lighten toward Ivory Bloom */}
+        <linearGradient id="lotus-rose" x1="0" y1="1" x2="0" y2="0">
+          {stop(0, "petal-dust")}
+          {stop(1, "powder-rose")}
+        </linearGradient>
+        <linearGradient id="lotus-rose-inner" x1="0" y1="1" x2="0" y2="0">
+          {stop(0, "petal-dust")}
+          {stop(0.55, "powder-rose")}
+          {stop(1, "ivory-bloom")}
+        </linearGradient>
+        <radialGradient id="lotus-glow">
+          {stop(0, "honey-oatmilk")}
+          <stop offset={1} style={{ stopColor: "var(--color-honey-oatmilk)", stopOpacity: 0 }} />
+        </radialGradient>
+      </defs>
+      <g className="lotus-breathe">
+        {LAYERS.map((layer, i) => (
+          <g key={i} style={{ "--layer": i } as CSSProperties}>
+            {i === 2 && <circle className="lotus-glow" cx="0" cy="-22" r="46" fill="url(#lotus-glow)" />}
+            {i === 3 && (
+              <g className="lotus-crown stroke-pomelo-olive">
+                {STAMENS.map(([x, y]) => (
+                  <g key={x}>
+                    <path d={`M${x * 0.3} -6L${x} ${y}`} />
+                    <circle cx={x} cy={y} r="2.2" className="fill-pomelo-olive" />
+                  </g>
+                ))}
+              </g>
+            )}
+            {layer.a.map((a) => {
+              const k = n++;
+              // burst: each petal flies along its own axis by its own distance, with its own spin
+              const style = { "--a": `${a}deg`, "--d": `${-130 - ((k * 37) % 5) * 22}px`, "--s": `${(((k * 53) % 7) - 3) * 55}deg` };
+              return (
+                <g key={a} className="lotus-petal" style={style as CSSProperties}>
+                  <use href={`#lotus-p${i}`} fill="url(#lotus-pearl)" />
+                  <g className="lotus-tint">
+                    <use href={`#lotus-p${i}`} fill={i > 2 ? "url(#lotus-rose-inner)" : "url(#lotus-rose)"} />
+                    <path d={`M0 -3Q${a > 0 ? 2 : -2} ${-layer.l * 0.45} 0 ${-layer.l * 0.82}`} className="stroke-petal-dust" fill="none" strokeOpacity={0.45} />
+                  </g>
+                  <use href={`#lotus-p${i}`} fill="none" className="stroke-pomelo-olive" />
+                </g>
+              );
+            })}
+          </g>
+        ))}
+      </g>
+    </svg>
+  );
+}

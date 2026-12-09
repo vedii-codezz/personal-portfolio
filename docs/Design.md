@@ -216,12 +216,21 @@ Keep or delete after the body font is confirmed: TODO: ask Vedii.
 - Screenshots: Chalk-bordered frame, radius md, Lora italic caption (16px).
 - Illustrations: SVG only. Single line colour plus at most one rose fill.
 
-## 3D lotus (Phase 8)
-- Our own procedural lotus: three rings of curved, cupped petals (outer 8, middle 8, inner 6) around a small seed pod. No model files or assets.
-- Colours: outer petals Petal Dust, middle Powder Rose, inner Ivory Bloom, seed pod Olive Grove. Matte (Lambert) materials, soft hemisphere light plus one warm key light. Transparent canvas, so it sits on Ivory Bloom.
-- Placement: beside the name, in the free space at the right of the name column, vertically on the name's two lines. The slot is sized in `em` of the hero name (1.8em square), so it scales with the heading: about 170px at 1440px wide, about 86px (and quieter, 85% opacity) at 390px. It never overlaps the name text or the portrait.
-- Fallback: the preloader lotus path (Petal Dust stroke, Powder Rose fill at 30%), static, in the same slot.
-- One accent per screen still holds: the lotus is quiet pastel; the name stays the focus.
+## Loading page lotus (Phase 8, reworked 2026-12-09)
+Our own procedural lotus, after two reference images Vedii gave (a pearl-white lotus with gold rims, a pink lotus with layered petals). Not copied from either.
+
+- **Layout:** full-screen Ivory Bloom overlay, lotus centred in a square box of `min(78vw, 56svh, 34rem)`. A soft elliptical shadow (CSS radial gradient of Espresso at low alpha via `color-mix`) sits under it. "Scroll To Load More" near the bottom centre, Skip bottom right.
+- **Shape, five layers, outside in:** 4 wide flat base petals lying almost horizontal; 6 large cupped petals leaning out; 6 mid petals more upright; 5 tall inner petals nearly closed; a small closed bud in the centre. Each layer is offset by half a step so petals interleave. Every petal is a pointed teardrop (widest low, sharp tip), with a slight outward curl at the tip on the outer layers.
+- **Centre:** a small stamen crown around the bud, visible once open, and a warm glow (Honey Oatmilk light) that grows with the fill.
+- **Colour:**
+  - Bloom: pearl, near-white Ivory Bloom, glossy.
+  - Fill: a colour front rises from base to tip, outer layers first. Base deep Petal Dust, fading to light Powder Rose at the tip; the inner layers and the bud lighten toward Ivory Bloom at the tip. (Vedii's brief said "deep Powder Rose at the base, lighter Petal Dust at the tip"; in our palette Petal Dust is the deeper of the two, so the lightness was followed, not the names. To confirm.)
+  - Fine darker vein lines run up each petal.
+- **Rims and stamens:** Pomelo Olive. There is no gold token. Pondstone (#BFAA8F) is closer to gold but reserved; Pomelo Olive (#9F9679) is active and its role ("thin leaf and water lines") fits a hairline rim. TODO: ask Vedii whether to allow Pondstone instead.
+- **3D material:** `MeshStandardMaterial`, low roughness, opacity about 0.92. One hemisphere, one key and one soft rim light, plus the warm centre light. No environment map.
+- **SVG fallback:** the same five layers in a three-quarter side view, each petal a teardrop path with a linear gradient (ivory to rose, by layer) over a pearl base and a Pomelo Olive hairline stroke.
+- **Prompt:** "Scroll To Load More" in Cormorant Garamond italic, Amaranth (AA at body size on Ivory Bloom), 1.5rem, with a small chevron below. A real button.
+- **One accent per screen:** the overlay is its own screen; the lotus is the accent.
 
 ## Open design questions
 - Body font: Lora confirmed, or switch to Source Serif 4 after comparing on `/type-specimen`?
@@ -231,7 +240,7 @@ Keep or delete after the body font is confirmed: TODO: ask Vedii.
 
 > **Status: deferred (2026-12-09).** Not in any phase, task or "done when" check. Headings are plain Cormorant Garamond 600. The code is kept in the repo, unused: `components/illustrations/ornaments.tsx`, `components/typography/OrnamentedHeading.tsx`, `content/ornaments.ts`. The spec below is kept as it was when shelved, so the feature can be picked up again. If it is revisited, the artwork stays our own, never copied from the reference image.
 >
-> Not affected: the lotus preloader, the alpona section dividers and the My Story vine with one lotus per chapter all stay in the plan.
+> Not affected: the loading-page lotus, the alpona section dividers and the My Story vine with one lotus per chapter all stay in the plan.
 
 
 Small hand-drawn ornaments live inside a few headline letters, and a small flourish sits above the hero name. All artwork is our own lotus and alpona line art. Do not trace or copy the reference image, and do not imitate any existing font's ornament artwork.

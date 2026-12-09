@@ -187,6 +187,7 @@ These are Vedii's skills. They don't change this site's own stack (no GSAP here)
 
 ## Accessibility and SEO copy
 - **Skip link:** Skip to content
-- **Preloader label (screen reader):** Loading
-- **Preloader skip:** Skip
+- **Loading page prompt (visible, a button):** Scroll To Load More (from Vedii, 2026-12-09)
+- **Loading page skip:** Skip
+- (The old "Loading" screen-reader label is gone: the prompt and Skip are the overlay's only accessible content.)
 - **Alt text rule:** every image gets alt text from this file. Project visuals are decorative illustrations (`alt=""`) or labelled placeholders.

@@ -1,4 +1,5 @@
 import { AlponaDivider } from "@/components/illustrations/AlponaDivider";
+import { LoadingLotus } from "@/components/illustrations/LoadingLotus";
 import { INTRO_SCRIPT } from "@/components/motion/intro-script";
 import { Preloader } from "@/components/motion/Preloader";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
@@ -17,7 +18,9 @@ export default function Home() {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
-      <Preloader />
+      <Preloader>
+        <LoadingLotus />
+      </Preloader>
       <ScrollProgress />
       <SiteHeader />
       <main id="main">

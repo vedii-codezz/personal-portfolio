@@ -7,8 +7,8 @@
 | Language | TypeScript | Strict mode |
 | Styling | Tailwind CSS v4 | Tokens in a CSS `@theme` block from `Design.md` (no `tailwind.config.ts`) |
 | Fonts | `next/font/local` + `next/font/google` | Cormorant Garamond (headings) from Latin-subset woff2 in `fonts/`; Lora (body) self-hosted by `next/font/google` at build time. Built into Next, no extra dependency |
-| Animation | CSS, plus Motion (framer-motion) where JS timing is needed | Preloader and hero intro are pure CSS (Phase 3). Motion (`useScroll`, `useTransform`) drives the scroll-linked parts from Phase 4: project reveals, scroll progress, alpona strokes and the vine |
-| 3D | `three` 0.187 (r187) + `@types/three` (dev) (Phase 8, approved 2026-12-09) | Only for the hero lotus. Runs in a Web Worker (OffscreenCanvas), loaded lazily, never in first-load JS |
+| Animation | CSS, plus Motion (framer-motion) where JS timing is needed | Loading page (SVG layer) and hero intro are CSS keyed on `html[data-intro]`; the Preloader component only handles input, Skip and closing. Motion (`useScroll`, `useTransform`) drives the scroll-linked parts from Phase 4: project reveals, scroll progress, alpona strokes and the vine |
+| 3D | `three` 0.187 (r187) + `@types/three` (dev) (Phase 8, approved 2026-12-09) | Only for the loading-page lotus. Runs in a Web Worker (OffscreenCanvas), loaded lazily, never in first-load JS |
 | Hosting | Vercel | Preview deploys per branch, production from `main` |
 
 No other dependencies without asking Vedii first.
@@ -38,8 +38,8 @@ personal-portfolio/
 │   ├── motion/              # Preloader (+ intro-script.ts), ScrollProgress, ScrollReveal, ScrollVar, StoryTimeline
 │   ├── sections/            # Hero, SelectedWork + WorkChapter, MinorWorks, FunProject, MyStory, TechStack, Contact
 │   ├── typography/          # OrnamentedHeading: DEFERRED, kept unused
-│   ├── illustrations/       # lotus.ts, LotusBud, AlponaDivider, StackMotif, ProjectMark, PenguMark
-│   └── three/               # HeroLotus (client gate + SVG fallback), lotus-host.ts (lazy, main thread), lotus.worker.ts (Web Worker, the only file importing three)
+│   ├── illustrations/       # lotus.ts, LoadingLotus (5-layer SVG lotus of the loading page), LotusBud, AlponaDivider, StackMotif, ProjectMark, PenguMark
+│   └── three/               # lotus-host.ts (lazy, main thread), lotus.worker.ts (Web Worker, the only file importing three)
 │       └── ornaments.tsx    # Bud, Bloom, Tendril, Bindu, Flourish: DEFERRED, kept unused
 ├── content/                 # typed data objects mirroring Content.md
 │   ├── work.ts              # selected (5), minor (2) and fun (Pengu) projects (null = TODO, draft = from README)
@@ -64,7 +64,7 @@ Scaffold facts (Phase 1): Next.js 16.5.1, React 19.3.1, Tailwind CSS 4.3.3, Moti
 
 ## Page and section flow
 Single route `/`. Order top to bottom:
-1. Preloader (full screen, once per session, Skip button from 1s, never shown under reduced motion or without JS)
+1. Loading page (`Preloader`: full screen, once per session, Skip from the first frame, still under reduced motion, never without JS)
 2. Hero
 3. Selected Work (five tall project chapters)
 4. Minor Project Works (quieter: Chroma Lab, Itera)
@@ -81,11 +81,11 @@ Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noi
 ## Component map
 | Component | Used in | Responsibility |
 |---|---|---|
-| `Preloader` | `page.tsx` | Lotus overlay + Skip button; CSS runs the intro, the component only handles Skip and marks the intro done |
-| `Hero` | `page.tsx` | Name, positioning, portrait (fades in after preloader), CTAs |
-| `HeroLotus` | `Hero` | Client. Renders the SVG lotus in a reserved slot beside the name; skips 3D for reduced motion, under 4 cores and Save-Data; otherwise lazy-loads `lotus-host.ts` at idle. `aria-hidden` |
-| `lotus-host.ts` | `HeroLotus` (dynamic import) | Main thread: creates the canvas, transfers it to the worker, sends colours (from CSS variables), size, visibility (IntersectionObserver + tab), pointer tilt and the bloom signal (after the preloader). Swaps SVG and canvas; disposes on unmount or failure |
-| `lotus.worker.ts` | `lotus-host.ts` (`new Worker`) | The three.js scene on an OffscreenCanvas: procedural petals and seed pod, software-GL and frame-time checks, bloom, breathe, turn, tilt; disposes geometries, materials and renderer |
+| `Preloader` | `page.tsx` | Client. The loading overlay: `LoadingLotus` SVG (CSS runs bloom and fill), shadow, prompt and Skip buttons. Enables input when the prompt appears, starts the burst, unlocks scroll, closes, moves focus to the hero, makes the page `inert` meanwhile. Lazy-loads `lotus-host.ts` at idle |
+| `LoadingLotus` | `Preloader` | Server-safe SVG: five petal layers, gradient fills, Pomelo Olive rims, stamen crown; per-petal CSS variables for open angle and burst vector. `aria-hidden` |
+| `Hero` | `page.tsx` | Name, positioning, portrait (rendered under the loading overlay; plays its intro after the burst), CTAs |
+| `lotus-host.ts` | `Preloader` (dynamic import) | Main thread: creates the canvas, transfers it to the worker, sends colours (from CSS variables), the elapsed intro time, size, tab visibility and `burst`; on `ready` cross-fades canvas over SVG; disposes on `done`, close or failure |
+| `lotus.worker.ts` | `lotus-host.ts` (`new Worker`) | The three.js scene on an OffscreenCanvas: five petal layers (own mesh each, stored burst velocity and spin), gold rims, stamen crown; software-GL and frame-time checks; bloom, fill (shader uniform), rest, burst, then `done`; disposes geometries, materials and renderer |
 | `ScrollProgress` | `page.tsx` | Fixed 2px Petal Dust line, `scaleX` from Motion `useScroll()`. Hidden with reduced motion |
 | `SelectedWork` | `page.tsx` | Section heading + one `WorkChapter` per project in `content/work.ts` |
 | `WorkChapter` | `SelectedWork` | One tall project section: sticky number + title; details, visual (abstract illustration or labelled placeholder, no fake screenshots) and GitHub / Live buttons wrapped in `ScrollReveal` |

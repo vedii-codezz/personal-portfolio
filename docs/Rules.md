@@ -11,7 +11,7 @@
 - Keep the diff small. Do not refactor unrelated code in a feature change.
 
 ## Dependencies
-- No new dependencies without asking Vedii first. Approved: `motion`; `three` for the Phase 8 hero lotus only (2026-12-09).
+- No new dependencies without asking Vedii first. Approved: `motion`; `three` for the Phase 8 lotus only, now the loading page (2026-12-09).
 - Prefer platform features (native `<dialog>`, CSS, `next/font`, `next/image`) over libraries.
 
 ## Accessibility (required)
@@ -20,7 +20,7 @@
 - Every interactive element has a visible focus style and is reachable by keyboard.
 - Images have meaningful `alt`. Decorative SVG uses `aria-hidden="true"`.
 - One `h1` (name) and logical heading order below it.
-- Respect `prefers-reduced-motion`: no preloader, no scroll-linked strokes, no looping motion. Content and line art still appear, static.
+- Respect `prefers-reduced-motion`: the loading page shows the coloured lotus still, with the prompt, and closes with a plain fade; no scroll-linked strokes, no looping motion. Content and line art still appear, static.
 - Decorative SVGs (lotus, alpona, vine) are `aria-hidden`.
 - Touch targets at least 44 by 44 px.
 - Page language set (`lang="en"`). Skip link to main content.
@@ -30,16 +30,18 @@
 - Portrait and screenshots: WebP or AVIF, under 200 KB each where possible.
 - SVG alpona and lotus files optimized (SVGO-style) and under 20 KB each.
 - No layout shift: reserve space for images and fonts (`next/font` with `display: swap`).
-- Animate only `transform` and `opacity`.
+- Animate only `transform` and `opacity` (plus colour on the loading-page lotus).
 - Budgets are in `Motion.md`.
 
 ## 3D lotus (Phase 8, the only WebGL on the site)
-- One procedural lotus built in code (petal meshes, seed pod). No model files, textures, loaders or downloaded assets.
+- One procedural lotus built in code (five petal layers, gold rims, stamen crown), on the loading page only. No model files, textures, environment maps, loaders or downloaded assets.
 - `three` only; named imports from `"three"`. No OrbitControls, loaders or react-three-fiber unless required (and explained).
-- Loaded with a dynamic `import()` after the page is interactive (`requestIdleCallback`), in its own client chunk. three.js runs in a Web Worker on an OffscreenCanvas, so it never blocks the main thread. First-load JS must not grow (beyond the tiny gate component); the 3D chunk has its own budget in `Motion.md`.
-- devicePixelRatio capped at 2. Render only while the canvas is on screen (IntersectionObserver) and the tab is visible. One renderer and one loop; dispose geometries, materials, renderer and listeners on unmount.
+- Loaded with a dynamic `import()` after the page is interactive (`requestIdleCallback`), in its own client chunk. three.js runs in a Web Worker on an OffscreenCanvas, so it never blocks the main thread. First-load JS must not grow beyond the small gate in `Preloader` (+0.7 KB brotli over the pre-3D site); the 3D chunk has its own budget in `Motion.md`.
+- devicePixelRatio capped at 2. Render only while the tab is visible and the overlay is up. One renderer and one loop; dispose geometries, materials, renderer and listeners when the overlay closes.
+- The SVG fallback plays the same sequence (bloom, fill, prompt, burst) with CSS transform, opacity and colour only. It is what paints first; the 3D canvas cross-fades in over it when ready.
+- The loading overlay never hides the hero from the DOM: the hero is rendered (opacity 1) underneath, so SEO and LCP are unaffected.
 - Fallback to the existing SVG lotus: no JS, no WebGL, no OffscreenCanvas (Safari before 17), `prefers-reduced-motion` (still frame), low-power or slow devices (fewer than 4 cores, software WebGL, or a median frame over 24ms in a 30-frame check), Save-Data, and any WebGL error, worker error or context loss.
-- Never blocks the page or shifts layout: the slot's size is reserved in CSS. The canvas is decorative and `aria-hidden`.
+- Never shifts layout: the lotus box is sized in CSS. The canvas and SVG are decorative and `aria-hidden`; Skip and the prompt are real buttons.
 - Palette only: colours are read from the theme's CSS variables, no raw hex in components.
 
 ## SEO (required)
@@ -52,7 +54,7 @@
 
 ## Visual avoid list
 - No terminal, cyberpunk, neon or scanline effects.
-- No 3D carousels or tilt cards. The only WebGL is the one hero lotus, under "3D lotus" below.
+- No 3D carousels or tilt cards. The only WebGL is the loading-page lotus, under "3D lotus" below.
 - No color overuse. Follow the 60 / 30 / 10 split in `Design.md`.
 - No gradient text, glassmorphism or glowing shadows.
 - No emoji as decoration in headings or labels.
