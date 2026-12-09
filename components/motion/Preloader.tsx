@@ -2,6 +2,7 @@
 
 import { useScroll } from "motion/react";
 import { useEffect, useRef, type ReactNode } from "react";
+import { followPearlSvg } from "./pearl-follow-svg";
 
 type Host = { burst(): void; progress(p: number): void; run(on: boolean): void; dispose(): void };
 
@@ -37,13 +38,16 @@ export function Preloader({ children }: { children: ReactNode }) {
     // 3D lotus: load at once (the ring is showing); SVG if it fails or isn't ready in time.
     let host: Host | undefined;
     let cancelled = false;
+    let stopSvgPearl: (() => void) | undefined; // the SVG lotus's interactive pearl
     const toSvg = () => {
       if (html.dataset.lotus === "wait") html.dataset.lotus = "svg";
       if (html.dataset.lotus !== "3d") {
         host?.dispose();
         host = undefined;
+        if (start === "play") stopSvgPearl ??= followPearlSvg();
       }
     };
+    if (html.dataset.lotus === "svg") toSvg();
     const timeout = window.setTimeout(toSvg, READY_TIMEOUT_MS);
     if (html.dataset.lotus === "wait")
       import("@/components/three/lotus-host")
@@ -154,6 +158,7 @@ export function Preloader({ children }: { children: ReactNode }) {
       listeners.forEach(([type, fn, opt]) => window.removeEventListener(type, fn, opt));
       page.forEach((el) => (el.inert = false));
       host?.dispose();
+      stopSvgPearl?.();
     };
   }, [scrollY]);
 

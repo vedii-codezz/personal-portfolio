@@ -2,6 +2,28 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-10: Interactive pearl
+- **Asked:** the loading-page pearl follows the pointer (spring, clamped to 35% of the shorter side), petals trail it with per-petal lag, glow grows near the pointer, press-and-hold tightens the orbits, glides home on leave, idle or touch release, exactly centred in the orbit's last third; passive touch; coalesced messages; SVG fallback follow. Sequence, palette and hero handoff unchanged.
+- **Docs updated before code:** Motion (Interactive pearl, with numbers), Design (pearl), Architecture (`pearl-pointer.ts`, `pearl-follow-svg.ts`).
+- **Decisions:**
+  - One tracker (`components/motion/pearl-pointer.ts`) for both renderers: passive listeners only, mouse and pen via pointer events, touch via `touchstart`/`touchmove` (pointer events stop at `pointercancel` once a touch scrolls; touch events keep coming). Records state and calls `changed()`; no rAF of its own.
+  - The host sends `{ type: "pointer", x, y (canvas NDC), r (35% of the shorter side in NDC), active, hold }` from one rAF that's only requested when something changed. The worker owns everything else.
+  - Worker: the pointer is projected onto the plane through the pearl's rest point, facing the camera, clamped around the rest point's own screen position (not the viewport centre, which is a little lower). Spring: stiffness 60, damping 11 (about 0.7 critical). Each petal's ellipse centre is its own exponential follower of the pearl (rate 1.5 to 5/s); the scroll still drives the angle. Near-glow: sprite up to +35%, emissive and centre light brighter; hold: +12% sprite, brighter, orbits ×0.85, eased.
+  - Last third: interaction fades 0.6 to 0.67 (spring heads home); the drawn offset (pearl and petal centres) is blended to exactly zero from 0.67 to 0.8, so the pearl is centred whatever the spring is doing. Gold rim uniform follows the drawn pearl.
+  - Hold needs 180ms without moving more than 10px, so a tap or a scroll-drag never counts as a hold. Idle return doesn't fire while held.
+  - The tracker goes quiet once the stage is fully scrolled past (`--reveal` = 1), so pointer moves over the rest of the page send nothing (found in testing: in `done` it was still posting a message per frame to the paused worker).
+  - SVG fallback: the pearl circle is wrapped in `.lotus-pearl-follow` (its own pulse animation keeps its transform); same spring and timing on one main-thread rAF that runs only while active or settling. Started only when the lotus is SVG (at start, or on a 3D failure).
+- **Checks:**
+  - Mouse (1440, light, 3D), positions from the gold pixels' centroid: rest (711, 388); pointer at x 150 → pearl x 399 (the clamp predicts 405); right (1026, 372) vs predicted (1034, 367); hold keeps the position, glow up, orbits tighter; mouseleave: halfway home at 250ms, home at 1.2s; 2s idle: home; scroll with the wheel while moving: follows; stage 0.8 with the pointer far left: pearl exactly at rest (712, 390); scrolled back to 0.3: follows again. No console errors.
+  - Touch (390, dark, CDP touch events): the pearl follows a finger; a drag scrolls the page (stage 0.20 → 0.34) and the pearl tracks it; no `preventDefault` on touch during the reveal.
+  - Coalescing: 300 pointer events in 60 frames → 60 messages.
+  - SVG: with no `transferControlToOffscreen`, and with a throwing `Worker` (3D failing at runtime): `data-lotus=svg`, pearl offset −161.5/−22.2 user units left, 0 at stage 0.85, follows again at 0.2, home after leave.
+  - Reduced motion: `still`, SVG, no transform. Hard flick while moving: stops at the stage end (2251 of 2250), then `done`. Reload: restarts, 3D again.
+  - Frames while circling, holding and scrolling: 60fps, p50 16.7ms, p95 16.8ms; over 20ms: 3 of 297 (390px), 6 of 296 (1440px). Main thread rAF (the worker renders off-thread).
+  - Lazy 3D: worker 111.0 KB + host 1.4 KB = 112.4 KB brotli (was 111.3), under 120. First-load 163.8 KB brotli.
+  - Lighthouse mobile: 94, 92, 97 then 97, 97, 95 (a11y 100, best practices 100, CLS 0). Interleaved A/B against the previous commit built separately: before 91, 95, 95; after 97, 97, 94. Run-to-run noise is about ±3; no measurable cost.
+- **Open questions:** none.
+
 ## 2026-12-10: Gold replaces Olive, lotus colours, backdrops
 - **Asked:** remove Olive, add Gold #D39237; lotus-only colours (#4E1221, #5D2222, #621841, #AB6068) for the lotus and backdrops; dark-theme lotus must not sink; gold rim on orbiting petals; original backdrops (parchment grain, vine frames, corner lotuses, work washes) with a tiny parallax.
 - **Docs updated before code:** CLAUDE, Design (palette, tokens, contrast, lotus colour, new Backdrops section), Rules, Motion (parallax, colour names), Architecture (backdrop components), Phases.

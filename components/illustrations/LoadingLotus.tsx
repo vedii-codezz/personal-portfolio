@@ -87,8 +87,10 @@ export function LoadingLotus() {
           </g>
         ))}
       </g>
-      {/* the pearl: appears with the burst; the petals orbit it */}
-      <circle className="lotus-pearl" cx="0" cy="0" r="34" fill="url(#lotus-pearl-glow)" />
+      {/* the pearl: appears with the burst; the petals orbit it. The group follows the pointer (pearl-follow-svg.ts) */}
+      <g className="lotus-pearl-follow">
+        <circle className="lotus-pearl" cx="0" cy="0" r="34" fill="url(#lotus-pearl-glow)" />
+      </g>
     </svg>
   );
 }

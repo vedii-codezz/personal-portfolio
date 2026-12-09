@@ -1,5 +1,6 @@
 // Main-thread side of the 3D lotus, loaded by Preloader. It owns the canvas and the DOM signals
 // (size, tab visibility, pausing, burst) and forwards them to lotus.worker.ts.
+import { trackPearlPointer } from "@/components/motion/pearl-pointer";
 import type { FromWorker, ToWorker } from "./lotus.worker";
 
 const TOKENS = ["bud", "base", "body", "tip", "sheen", "pearl", "glow", "pod", "rim", "light"]; // --lotus-* in app/globals.css
@@ -33,6 +34,8 @@ export function mountLotus(stage: HTMLElement, on: { ready(): void; fail(): void
     disposed = true;
     ro.disconnect();
     mo.disconnect();
+    pointer.stop();
+    cancelAnimationFrame(frame);
     probe.remove();
     document.removeEventListener("visibilitychange", update);
     send({ type: "dispose" }); // the worker frees geometries, materials and renderer, then closes
@@ -64,6 +67,18 @@ export function mountLotus(stage: HTMLElement, on: { ready(): void; fail(): void
   // Theme change: repaint live.
   const mo = new MutationObserver(() => send({ type: "colours", colours: readColours(probe) }));
   mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  // Interactive pearl: pointer state goes to the worker at most once per animation frame (one rAF,
+  // only when something changed), as canvas NDC; the clamp radius is 35% of the viewport's shorter side.
+  let frame = 0;
+  const pointer = trackPearlPointer(() => (frame ||= requestAnimationFrame(flush)));
+  function flush() {
+    frame = 0;
+    const r = canvas.getBoundingClientRect();
+    if (!r.width) return;
+    const { x, y, active, hold } = pointer.s;
+    send({ type: "pointer", x: ((x - r.left) / r.width) * 2 - 1, y: 1 - ((y - r.top) / r.height) * 2, r: (0.35 * Math.min(innerWidth, innerHeight)) / (r.width / 2), active, hold });
+  }
 
   const ro = new ResizeObserver(() => size() && send({ type: "size", size: size(), zoom: zoom(), room: room() }));
   ro.observe(stage);

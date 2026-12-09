@@ -33,6 +33,7 @@ export type ToWorker =
   | { type: "size"; size: number; zoom: number; room: number }
   | { type: "progress"; p: number }
   | { type: "colours"; colours: Record<string, string> }
+  | { type: "pointer"; x: number; y: number; r: number; active: boolean; hold: boolean } // canvas NDC; r: clamp radius
   | { type: "run"; run: boolean }
   | { type: "burst" }
   | { type: "dispose" };
@@ -169,14 +170,16 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
 
   // Petals: opaque (depth write on: no sorting seams between overlapping petals). One material per layer
   // (its own fill progress), one mesh per petal with its own orbit.
-  type Petal = { mesh: Mesh; arm: number; layer: number; a: number; b: number; tilt: Euler; phase: number; speed: number; sx: number; sy: number; sz: number };
+  // centre: this petal's own lagging copy of the pearl position; follow: its lag rate (per second)
+  type Petal = { mesh: Mesh; arm: number; layer: number; a: number; b: number; tilt: Euler; phase: number; speed: number; sx: number; sy: number; sz: number; centre: Vector3; follow: number };
   const petals: Petal[] = [];
+  const pearlAt = CENTRE.clone(); // where the pearl is drawn (it follows the pointer)
   const rimShared = { uTipFrom: { value: 0.6 }, uRimAmt: { value: 0 } };
   const layerMats = LAYERS.map((layer, li) => {
     const geo = keep(petalGeometry(layer));
     const mat = keep(new MeshStandardMaterial({ roughness: 0.6, metalness: 0, side: DoubleSide }));
     // bud colour before the fill; then base → body → tip (theme --lotus-*); a gold rim near the pearl in orbit
-    const uniforms = { uFill: { value: 0 }, uTipFrom: rimShared.uTipFrom, uRimAmt: rimShared.uRimAmt, uCentre: { value: CENTRE }, uRim: { value: new Color() }, uBud: { value: new Color() }, uSheen: { value: new Color() }, uBase: { value: new Color() }, uBody: { value: new Color() }, uTip: { value: new Color() } };
+    const uniforms = { uFill: { value: 0 }, uTipFrom: rimShared.uTipFrom, uRimAmt: rimShared.uRimAmt, uCentre: { value: pearlAt }, uRim: { value: new Color() }, uBud: { value: new Color() }, uSheen: { value: new Color() }, uBase: { value: new Color() }, uBody: { value: new Color() }, uTip: { value: new Color() } };
     // Fill: a colour front rises from base (uv.y 0) to tip; base-to-tip pink with a soft midrib streak.
     // Softness on opaque petals: fresnel brightening toward the sheen colour at grazing angles; nearer = brighter.
     mat.onBeforeCompile = (shader) => {
@@ -220,7 +223,7 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
       const a = rnd(1.3, 2.3) - li * 0.08;
       const b = a * rnd(0.35, 0.7);
       const phase = Math.atan2(Math.cos(angle) / b, Math.sin(angle) / a) + rnd(-0.3, 0.3);
-      petals.push({ mesh, arm: angle, layer: li, a, b, tilt: new Euler(rnd(-0.45, 0.45), 0, rnd(-0.35, 0.35)), phase, speed: rnd(0.85, 1.15), sx: rnd(-1.2, 1.2), sy: rnd(-1, 1), sz: rnd(-1.2, 1.2) });
+      petals.push({ mesh, arm: angle, layer: li, a, b, tilt: new Euler(rnd(-0.45, 0.45), 0, rnd(-0.35, 0.35)), phase, speed: rnd(0.85, 1.15), sx: rnd(-1.2, 1.2), sy: rnd(-1, 1), sz: rnd(-1.2, 1.2), centre: CENTRE.clone(), follow: rnd(1.5, 5) });
     }
     return { uniforms };
   });
@@ -308,6 +311,25 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
   const rest = new Vector3();
   const orbit = new Vector3();
 
+  // Interactive pearl (docs/Motion.md): a damped spring toward the pointer projected onto the plane
+  // through the pearl's rest point, facing the camera; glow grows near the pointer; a hold tightens the orbits.
+  let ptr: Extract<ToWorker, { type: "pointer" }> = { type: "pointer", x: 0, y: 0, r: 0, active: false, hold: false };
+  const pearlPos = CENTRE.clone();
+  const pearlVel = new Vector3();
+  const target = new Vector3();
+  const aim = new Vector3();
+  const look = new Vector3();
+  const home = new Vector3();
+  const centreSpin = new Vector3();
+  let near = 0;
+  let held = 0;
+  let prev = -1;
+  const toPlane = (x: number, y: number, out: Vector3) => {
+    out.set(x, y, 0.5).unproject(camera).sub(camera.position).normalize();
+    camera.getWorldDirection(look);
+    return out.multiplyScalar(look.dot(aim.copy(CENTRE).sub(camera.position)) / look.dot(out)).add(camera.position);
+  };
+
   const frame = (time: number) => {
     try {
       draw(time);
@@ -343,24 +365,56 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
     // in with the burst (0.6s), out over the last third of the orbit
     const pearlIn = bt < 0 ? 0 : ease(bt / 0.6) * (1 - smooth(0.67, 0.95, progress));
     const pulse = 1 + 0.06 * Math.sin((t * Math.PI * 2) / 4); // very slow, 4s
+
+    // follow: live from the burst; fades out 0.6 to 0.67; offsets blend to exactly zero by 0.8
+    const dt = prev < 0 ? 0 : Math.min(0.05, (time - prev) / 1000);
+    prev = time;
+    const live = bt < 0 ? 0 : 1 - smooth(0.6, 0.67, progress);
+    const on = ptr.active && live > 0;
+    target.copy(CENTRE);
+    if (on) {
+      home.copy(CENTRE).project(camera); // the rest point in NDC
+      let dx = ptr.x - home.x;
+      let dy = ptr.y - home.y;
+      const k = Math.min(1, ptr.r / Math.max(1e-6, Math.hypot(dx, dy)));
+      [dx, dy] = [dx * k, dy * k];
+      toPlane(home.x + dx, home.y + dy, target);
+    }
+    // damped spring, about 0.7 critical: smooth, slightly springy
+    pearlVel.addScaledVector(target.sub(pearlPos), 60 * dt).multiplyScalar(Math.max(0, 1 - 11 * dt));
+    pearlPos.addScaledVector(pearlVel, dt);
+    const homeK = 1 - smooth(0.67, 0.8, progress);
+    pearlAt.copy(pearlPos).sub(CENTRE).multiplyScalar(homeK).add(CENTRE);
+    const nearTo = on ? live * (1 - smooth(0.15, 1.2, toPlane(ptr.x, ptr.y, aim).distanceTo(pearlAt))) : 0;
+    near += (nearTo - near) * (1 - Math.exp(-6 * dt));
+    held += ((on && ptr.hold ? live : 0) - held) * (1 - Math.exp(-7 * dt));
+
     pearlMat.opacity = orbMat.opacity = pearlIn;
     rimShared.uRimAmt.value = pearlIn;
     pearlSprite.visible = orb.visible = pearlIn > 0;
-    pearlSprite.scale.setScalar(0.85 * pulse);
+    pearlSprite.position.copy(pearlAt);
+    orb.position.copy(pearlAt);
+    glow.position.copy(pearlAt);
+    pearlSprite.scale.setScalar(0.85 * pulse * (1 + 0.35 * near + 0.12 * held));
     orb.scale.setScalar(0.97 + 0.03 * pulse);
-    glow.intensity = (fillSum / LAYERS.length) * 1.1 * (1 - burst) + 0.9 * pearlIn;
+    orbMat.emissiveIntensity = 0.55 * (1 + 0.6 * near + 0.5 * held);
+    glow.intensity = (fillSum / LAYERS.length) * 1.1 * (1 - burst) + (0.9 + 0.6 * near + 0.4 * held) * pearlIn;
 
-    const widen = orbitScale * (1 + 1.3 * smooth(0.5, 1, progress)); // second half: orbits widen, petals drift out
+    const widen = orbitScale * (1 + 1.3 * smooth(0.5, 1, progress)) * (1 - 0.15 * held); // second half: orbits widen; a hold tightens them
+    const spinA = t * 0.1; // slow turn
     const drift = Math.max(bt, 0) * 0.05; // idle: alive when scrolling stops
     for (const p of petals) {
       const { bud, bloom } = LAYERS[p.layer];
       const k = bt < 0 ? 0 : ease((bt - Math.min(p.layer, 3) * 0.05) / OUT_S);
       const tilt = bud + (bloom - bud) * bloomOf(t, p.layer) + breathe * (1 - p.layer * 0.2);
       rest.set(0, 0, 0.08 - p.layer * 0.015);
+      // this petal's own lagging pearl (the swirl), into spin space
+      p.centre.lerp(pearlPos, 1 - Math.exp(-p.follow * dt));
+      centreSpin.copy(p.centre).sub(CENTRE).multiplyScalar(homeK).add(CENTRE).applyAxisAngle(Y, -spinA);
       if (k > 0) {
         // the ellipse in spin space, around the pearl, then into this petal's arm space
         const theta = p.phase + p.speed * (progress * TURNS * Math.PI * 2 + drift);
-        orbit.set(p.a * widen * Math.cos(theta), 0, p.b * widen * Math.sin(theta)).applyEuler(p.tilt).add(CENTRE).applyAxisAngle(Y, -p.arm);
+        orbit.set(p.a * widen * Math.cos(theta), 0, p.b * widen * Math.sin(theta)).applyEuler(p.tilt).add(centreSpin).applyAxisAngle(Y, -p.arm);
         rest.lerp(orbit, k);
       }
       p.mesh.position.copy(rest);
@@ -368,7 +422,7 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
       p.mesh.rotation.set(tilt + p.sx * tumble, p.sy * tumble, p.sz * tumble);
       p.mesh.scale.setScalar(1 - 0.25 * k);
     }
-    spin.rotation.y = t * 0.1; // slow turn
+    spin.rotation.y = spinA;
     r.render(scene, camera);
   };
   r.setAnimationLoop(frame);
@@ -376,7 +430,7 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
   const handle = (msg: ToWorker) => {
     if (disposed) return;
     if (msg.type === "run") {
-      last = -1;
+      last = prev = -1;
       r.setAnimationLoop(msg.run ? frame : null); // one loop; stopped while hidden or faded out
     } else if (msg.type === "size") {
       r.setSize(msg.size, msg.size, false);
@@ -384,6 +438,7 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
       orbitScale = msg.room;
     } else if (msg.type === "progress") progress = msg.p;
     else if (msg.type === "colours") paint(msg.colours);
+    else if (msg.type === "pointer") ptr = msg;
     else if (msg.type === "burst" && readyAt >= 0 && burstAt < 0) burstAt = (performance.now() - readyAt) / 1000;
   };
 
