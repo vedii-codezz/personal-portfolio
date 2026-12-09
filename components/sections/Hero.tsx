@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { CornerLotus } from "@/components/illustrations/backdrops";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { site } from "@/content/site";
@@ -9,7 +10,12 @@ import { site } from "@/content/site";
 export function Hero() {
   return (
     <div className="intro-wrap">
-      <section aria-labelledby="hero-title" className="intro-stage flex min-h-[calc(100svh-3rem)] items-center py-20 md:py-28">
+      <section aria-labelledby="hero-title" className="intro-stage relative isolate flex min-h-[calc(100svh-3rem)] items-center py-20 md:py-28">
+        <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 -z-10 w-[min(40vw,15rem)]">
+          <div className="bd-drift">
+            <CornerLotus className="w-full" />
+          </div>
+        </div>
         <Container className="grid items-center gap-12 md:grid-cols-12 md:gap-16">
           <div className="md:col-span-7">
             {/* tabIndex -1: the loading page moves focus here when it closes */}

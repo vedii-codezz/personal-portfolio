@@ -1,3 +1,4 @@
+import { CornerLotus } from "@/components/illustrations/backdrops";
 import { ProjectMark } from "@/components/illustrations/ProjectMark";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Button } from "@/components/ui/Button";
@@ -69,7 +70,13 @@ export function WorkChapter({ project, index }: { project: Project; index: numbe
           </dl>
 
           <ScrollReveal rise={32}>
-            <figure className="grid aspect-[16/10] place-items-center rounded-md border border-line bg-surface">
+            <figure className="relative isolate grid aspect-[16/10] place-items-center overflow-hidden rounded-md border border-line bg-surface">
+              {/* a very faint lotus-and-leaf watercolour wash behind the visual */}
+              <div aria-hidden="true" className="bd-lazy pointer-events-none absolute inset-0 -z-10 opacity-[0.08]">
+                <div className="bd-drift size-full">
+                  <CornerLotus slice className="size-full" />
+                </div>
+              </div>
               <ProjectMark petals={PETALS[index % PETALS.length]} className="w-2/5 max-w-56" />
               <figcaption className="sr-only">Abstract illustration, not a screenshot</figcaption>
             </figure>

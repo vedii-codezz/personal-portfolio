@@ -82,7 +82,7 @@ Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noi
 | Component | Used in | Responsibility |
 |---|---|---|
 | `Preloader` | `page.tsx` | Client. The loading overlay: pink background layer, pulsing ring, the lotus stage (3D canvas, or the `LoadingLotus` SVG fallback), shadow, prompt and Skip. Starts the 3D load at once (3.5s timeout to SVG), enables input when the prompt appears, locks input through the burst, writes `--reveal` from scroll (and sends it to the worker as orbit progress), holds the reveal's end until scrolling stops, pauses the 3D when it's faded out, keeps the page `inert` until the reveal, moves focus to the hero |
-| `LoadingLotus` | `Preloader` | Server-safe SVG fallback: five petal layers, gradient fills, Pomelo Olive rims, stamen crown; per-petal CSS variables for open angle and burst vector. Shown only when `html[data-lotus="svg"]`. `aria-hidden` |
+| `LoadingLotus` | `Preloader` | Server-safe SVG fallback: five petal layers, gradient fills (lotus colours), gold stamen crown; per-petal CSS variables for open angle and burst vector. Shown only when `html[data-lotus="svg"]`. `aria-hidden` |
 | `Hero` | `page.tsx` | Name, positioning, portrait, CTAs. Wrapped in `.intro-wrap` (250svh extra scroll when JS runs) with a sticky `.intro-stage`, so the hero is pinned while `--reveal` fades it in. Rendered at opacity 1 under the overlay until the reveal starts (LCP, SEO) |
 | `lotus-host.ts` | `Preloader` (dynamic import) | Main thread: creates the canvas, transfers it to the worker, sends colours (from CSS variables), size, orbit progress, run/pause (tab visibility, reveal progress) with the timeline position, and `burst`; reports ready or fail |
 | `lotus.worker.ts` | `lotus-host.ts` (`new Worker`) | The three.js scene on an OffscreenCanvas: five layers of smooth, opaque, cupped ovate petals (own mesh each, own orbit ellipse and tumble), no outlines, stamen crown, pearl glow sprite; software-GL and frame-time checks; timeline from `ready`: bloom, fill (shader uniform), rest; burst, then a scroll-driven orbit with idle drift; disposes geometries, materials and renderer |
@@ -98,10 +98,14 @@ Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noi
 | `StoryTimeline` | `MyStory` | Client: sticky year / date / counter (left column, or mobile band), vine spine, sliding `LotusBud` marker, three chapters from `content/story.ts`. One `useScroll`; static full state without JS or with reduced motion |
 | `LotusBud` | `StoryTimeline` | Original five-petal lotus; petals open with `--p` (unset = open) |
 | `ScrollVar` | `AlponaDivider` | Client: Motion `useScroll` → CSS variable `--p` on its own element. Unset (= fully drawn) without JS or with reduced motion |
+| `BackdropDefs` | `layout.tsx` | One hidden, always-rendered SVG with the shared backdrop gradients, filters and vine patterns (2026-12-10) |
+| `PaperGrain` | `layout.tsx` | Fixed parchment grain behind content: two token-tinted layers masked by a tiny tiling feTurbulence |
+| `VineFrame` | `MyStory`, `Contact` | Vine border: full frame from `md`, corner pieces on mobile |
+| `CornerLotus` | `Hero`, `Contact`, `WorkChapter` (as the faint wash) | Painterly lotus on a stem with watercolour edges; CSS scroll-driven parallax |
 | `TechStack` | `page.tsx` | 4 labelled groups from `content/stack.ts`, all visible, each with a `StackMotif` |
 | `Contact` | `page.tsx` | Heading, large serif mailto email, GitHub, LinkedIn, a lotus line drawing. No form |
 | `SiteFooter` | `page.tsx` | Static alpona line with the preloader lotus, lotus mark, © year (cached, `"use cache"`) + full name, Email / GitHub / LinkedIn, back-to-top (`#top`) |
-| `AlponaDivider` | `page.tsx`, between sections | Original Pomelo Olive alpona arms with a Petal Dust centre lotus, in a `ScrollVar` |
+| `AlponaDivider` | `page.tsx`, between sections | Original `deco` alpona arms with a `deco` centre lotus, in a `ScrollVar` |
 | `Button`, `Link`, `Tag`, `Container`, `SectionHeading` | All | Shared UI primitives |
 
 ## Data

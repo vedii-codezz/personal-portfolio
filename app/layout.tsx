@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { BackdropDefs, PaperGrain } from "@/components/illustrations/backdrops";
 import { THEME_SCRIPT } from "@/components/theme/theme-script";
 import { PALETTE } from "@/lib/palette";
 import { site } from "@/content/site";
@@ -35,6 +36,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <BackdropDefs />
+        <PaperGrain />
         {children}
       </body>
     </html>

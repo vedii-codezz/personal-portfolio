@@ -2,6 +2,27 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-10: Gold replaces Olive, lotus colours, backdrops
+- **Asked:** remove Olive, add Gold #D39237; lotus-only colours (#4E1221, #5D2222, #621841, #AB6068) for the lotus and backdrops; dark-theme lotus must not sink; gold rim on orbiting petals; original backdrops (parchment grain, vine frames, corner lotuses, work washes) with a tiny parallax.
+- **Docs updated before code:** CLAUDE, Design (palette, tokens, contrast, lotus colour, new Backdrops section), Rules, Motion (parallax, colour names), Architecture (backdrop components), Phases.
+- **Decisions:**
+  - New `action` token for links and primary buttons: Maroon on light (7.46), Gold on dark (6.03; button text Maroon on Gold 6.03). Dark `accent` is Gold and the lint holds it to 4.5 there (it may be any text on dark); light `accent` stays Rust, large text and UI only.
+  - Light `deco` is Rust and `deco-2` Gold (Gold at 1.24 on Rose is too faint for strokes, fine for fills and blossoms). Dark `deco` Gold, `deco-2` Tan. So the vine frame is Rust and Gold on light, Gold and Tan on dark, as asked, with no extra tokens.
+  - Lotus-only colours are plain CSS variables in `:root` (not Tailwind colours, so no `text-lotus-*` utility exists); the lint fails if they appear outside globals.css or as text.
+  - **Dark lotus:** raw contrast against Maroon is Deep 1.30, Wine 1.31, Blush 3.50. A gold halo can't lift every part: at 22% it made the dark bodies blend (1.12), so it's Gold 35% at the centre fading out by the tips (the centre reads as a silhouette, the tips against plain Maroon). Plus body Wine 65% + Blush, tip colour from 40% of the length (60% on light), sheen Blush 70% + Rose, key and rim lights ×1.45 (`--lotus-lift`). **Rendered, measured on screenshots:** dark lotus vs Maroon: darkest 10% of petal pixels 1.90, median 2.70, brightest 3.67 (raw tokens would be 1.30). Light lotus vs Rose: darkest 5.32, median 3.62, brightest 2.42.
+  - Gold rim: a fresnel term weighted by distance to the pearl, on only while the pearl shows (orbit), added as emissive Gold: petals near the pearl light up gold on their grazing edges, no outline geometry.
+  - Grain: two token-coloured fixed layers masked by a tiny tiling feTurbulence data-URI SVG (alpha mask only, so the colour stays a token). Peak alpha `--paper-alpha` 0.1 (layers at 60% and 40% of it); the lint checks text over `bg` mixed with `paper-a` at that alpha (light fg 7.11, muted 5.35; dark fg 7.13, muted 5.51).
+  - Backdrop SVGs: shared defs in one zero-size, always-rendered SVG in the layout (never display:none, since content after the hero is display:none during the intro). Both lotus drawings are `<symbol>`s; each instance is `<svg><use>` (cut hydrated DOM after a first Lighthouse pass). Below-the-fold pieces use `content-visibility: auto`. Parallax is CSS scroll-driven (`animation-timeline: view()`, ±12px translate), off under reduced motion, still in browsers without it.
+  - Hero corner lotus capped at `min(40vw, 15rem)`: at 21rem the blossom overlapped "View work" at 1440. The Contact lotus has its own top-right geometry (stem hanging from the corner, blossom upright) rather than the hero drawing flipped.
+- **Checks:**
+  - Colour lint: every pair in the Design.md table, both themes, including over the grain; Olive and lotus-as-text rules.
+  - Text over backdrops, measured: each visible text element's colour against the worst background pixel behind it with all text hidden, scrolling the whole page at 390 and 1440 in both themes. 0 failures. (Excluded: elements mid scroll-reveal and elements covered by a sticky header; the first run's hero failures were the intro overlay, which returns at scroll 0, and the pill corners.)
+  - Lighthouse mobile ×3: light a11y 100/100/100, perf 93/97/96, CLS 0; dark a11y 100/100/100, perf 97/95/97, CLS 0. One light run at 93: its long task is React hydration (react-dom chunk), as before this change; medians 96 and 97.
+  - Frames: 60fps (p50 16.7ms, p95 16.7–16.8ms) in the intro and while wheel-scrolling the whole page, both themes, 390 and 1440; 4–9 of about 630 scroll frames over 20ms.
+  - Each backdrop SVG under 4 KB (defs 3.6 KB, lotus symbol about 2 KB, vine corner 1 KB).
+  - Screenshots in both themes at 390 and 1440 (loading lotus, hero, Finora chapter, My Story, Contact) and orbit frames showing the gold rim.
+- **Open questions:** light-theme Gold is barely visible on Rose (1.24) as the vine blossoms and alpona fills; fine as decoration, or would Vedii like Tan there instead? Lighthouse performance has one run at 93 against the 95 floor.
+
 ## 2026-12-09: Five-colour palette, light and dark themes
 - **Asked:** replace the 27-colour palette with Olive #6C714F, Rose #D2A7A7, Rust #6D382B, Tan #A18261, Maroon #3D1515 in light and dark themes; semantic tokens; contrast enforced; a theme toggle; everything on the new tokens, the 3D lotus updating live.
 - **Docs updated before code:** CLAUDE, Design (palette, tokens, contrast table, components, lotus colours), Rules, PRD, Architecture, Content, Phases.

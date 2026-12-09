@@ -137,6 +137,12 @@ Split into two steps on 2026-12-09.
 - Loading page, 3D lotus (live on theme change), SVG fallback, ornaments, work visuals, Pengu mark, stack chips, certificates, footer and favicon on the new tokens.
 - **Done when:** contrast table for every text pair in both themes; Lighthouse accessibility 100 in both themes (mobile ×3); screenshots of hero, a project chapter, My Story and the loading lotus in both themes at 390 and 1440px; old tokens and dead code removed; lint and build.
 
+## Gold palette, lotus colours, backdrops (asked by Vedii 2026-12-10)
+- Olive out, Gold in; `action` token (Maroon light, Gold dark) for links and buttons; contrast table re-run, lint enforced.
+- Lotus colours (Shade, Deep, Wine, Blush; Gold pearl and seed pod) in 3D, SVG and backdrops; dark-theme gold halo, brighter lights, more Blush on the tips; gold rim on orbiting petals near the pearl.
+- Backdrops: parchment grain, vine frames (My Story, Contact), corner lotuses (hero, Contact), faint work washes; tiny CSS parallax; both colourways.
+- **Done when:** Lighthouse mobile ×3 both themes (a11y 100, CLS 0, performance 95+); frame timing at 390 and 1440px; screenshots of loading lotus, hero, a chapter, My Story and Contact in both themes at 390 and 1440px; no Olive or dead code; lint and build.
+
 ## Phase 7: Deploy (launch checks run with Phase 6; the custom domain and final smoke test wait for Vedii)
 - **Goal:** Live on Vercel.
 - **Tasks:**

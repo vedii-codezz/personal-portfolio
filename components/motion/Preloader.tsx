@@ -162,6 +162,7 @@ export function Preloader({ children }: { children: ReactNode }) {
       <div className="loader-bg absolute inset-0 bg-bg" />
       <div aria-hidden="true" className="loader-lotus absolute inset-0 grid place-items-center">
         <div ref={stage} className="loader-stage relative size-[min(78vw,56svh,34rem)]">
+          <div className="loader-halo absolute -inset-[8%] rounded-full" />
           <div className="loader-shadow absolute inset-x-[12%] bottom-[22%] h-[12%] rounded-[50%]" />
           <div className="loader-ring absolute inset-0 m-auto size-5 rounded-full border border-accent" />
           {children}

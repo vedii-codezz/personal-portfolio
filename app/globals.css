@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
-/* Palette: the only five colours that exist, in both themes (docs/Design.md). Components use the
+/* Palette: the only five site colours, in both themes (docs/Design.md, 2026-12-10). Components use the
    semantic tokens below, never these directly (checked by scripts/check-colors.mjs). */
 @theme {
   --color-*: initial;
 
-  --color-olive: #6C714F;
   --color-rose: #D2A7A7;
   --color-rust: #6D382B;
   --color-tan: #A18261;
   --color-maroon: #3D1515;
+  --color-gold: #D39237;
 
   /* Type scale. Tailwind's text-xs/text-sm are removed so nothing drops below 16px. */
   --text-*: initial;
@@ -42,6 +42,7 @@
   --color-surface: var(--surface);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
+  --color-action: var(--action);
   --color-accent: var(--accent);
   --color-line: var(--line);
   --color-deco: var(--deco);
@@ -56,26 +57,39 @@
 /* Themes. Mixes are color-mix(in srgb) so contrast is exact (table in docs/Design.md, checked by lint).
    html[data-theme] comes from the inline theme script; without JS the media query decides. */
 :root {
+  /* lotus-only colours: the lotus and backdrop drawings, never text */
+  --lotus-shade: #4E1221;
+  --lotus-deep: #5D2222;
+  --lotus-wine: #621841;
+  --lotus-blush: #AB6068;
   color-scheme: light;
   --bg: var(--color-rose);
   --surface: color-mix(in srgb, var(--color-rose) 88%, var(--color-tan));
   --fg: var(--color-maroon);
   --muted: color-mix(in srgb, var(--color-maroon) 85%, var(--color-rose));
+  --action: var(--color-maroon);
   --accent: var(--color-rust);
   --line: color-mix(in srgb, var(--color-tan) 60%, var(--color-rose));
-  --deco: var(--color-olive);
-  --deco-2: var(--color-tan);
-  /* loading lotus (3D reads these live; SVG uses them directly) */
-  --lotus-bud: color-mix(in srgb, var(--color-tan) 75%, var(--color-rose));
-  --lotus-base: color-mix(in srgb, var(--color-maroon) 50%, var(--color-rust));
-  --lotus-tip: color-mix(in srgb, var(--color-rose) 55%, var(--color-tan));
-  --lotus-warm: var(--color-tan);
-  --lotus-sheen: var(--color-rose);
-  --lotus-pearl: var(--color-tan);
-  --lotus-glow: color-mix(in srgb, var(--color-tan) 50%, var(--color-rose));
-  --lotus-pod: var(--color-olive);
+  --deco: var(--color-rust);
+  --deco-2: var(--color-gold);
+  --paper-a: var(--color-tan);
+  --paper-b: color-mix(in srgb, var(--color-tan) 50%, var(--color-rose));
+  --paper-alpha: 0.1; /* grain peak alpha; the lint checks text over it */
+  /* lotus roles (3D reads these live; SVG and backdrops use them directly). Never text. */
+  --lotus-bud: var(--lotus-blush);
+  --lotus-base: color-mix(in srgb, var(--lotus-shade) 60%, var(--lotus-deep));
+  --lotus-body: var(--lotus-wine);
+  --lotus-tip: var(--lotus-blush);
+  --lotus-sheen: var(--lotus-blush);
+  --lotus-pearl: var(--color-gold);
+  --lotus-glow: color-mix(in srgb, var(--color-gold) 60%, var(--color-rose));
+  --lotus-pod: var(--color-gold);
+  --lotus-rim: var(--color-gold);
   --lotus-light: var(--color-rose);
-  --lotus-shadow: color-mix(in srgb, var(--color-maroon) 16%, transparent);
+  --lotus-shadow: color-mix(in srgb, var(--color-maroon) 18%, transparent);
+  --lotus-halo: transparent;
+  --lotus-lift: 1; /* light strength */
+  --lotus-tip-from: 0.6; /* where the tip colour takes over, along the petal */
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -83,20 +97,28 @@
   --surface: color-mix(in srgb, var(--color-maroon) 88%, var(--color-rust));
   --fg: var(--color-rose);
   --muted: color-mix(in srgb, var(--color-rose) 85%, var(--color-maroon));
-  --accent: var(--color-tan);
+  --action: var(--color-gold);
+  --accent: var(--color-gold);
   --line: color-mix(in srgb, var(--color-rust) 60%, var(--color-maroon));
-  --deco: var(--color-olive);
-  --deco-2: var(--color-rust);
-  --lotus-bud: color-mix(in srgb, var(--color-rose) 70%, var(--color-tan));
-  --lotus-base: var(--color-rust);
-  --lotus-tip: var(--color-rose);
-  --lotus-warm: var(--color-tan);
-  --lotus-sheen: var(--color-rose);
-  --lotus-pearl: var(--color-tan);
-  --lotus-glow: color-mix(in srgb, var(--color-tan) 60%, var(--color-rose));
-  --lotus-pod: var(--color-olive);
+  --deco: var(--color-gold);
+  --deco-2: var(--color-tan);
+  --paper-a: var(--color-rust);
+  --paper-b: color-mix(in srgb, var(--color-rust) 50%, var(--color-maroon));
+  /* the lotus colours sink into Maroon: more Blush, brighter lights, a gold halo behind */
+  --lotus-bud: color-mix(in srgb, var(--lotus-blush) 80%, var(--color-rose));
+  --lotus-base: var(--lotus-deep);
+  --lotus-body: color-mix(in srgb, var(--lotus-wine) 65%, var(--lotus-blush));
+  --lotus-tip: var(--lotus-blush);
+  --lotus-sheen: color-mix(in srgb, var(--lotus-blush) 70%, var(--color-rose));
+  --lotus-pearl: var(--color-gold);
+  --lotus-glow: color-mix(in srgb, var(--color-gold) 70%, var(--color-rose));
+  --lotus-pod: var(--color-gold);
+  --lotus-rim: var(--color-gold);
   --lotus-light: var(--color-rose);
-  --lotus-shadow: color-mix(in srgb, var(--color-rust) 40%, transparent);
+  --lotus-shadow: color-mix(in srgb, var(--lotus-shade) 70%, transparent);
+  --lotus-halo: color-mix(in srgb, var(--color-gold) 35%, transparent);
+  --lotus-lift: 1.45;
+  --lotus-tip-from: 0.4;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
@@ -105,20 +127,28 @@
     --surface: color-mix(in srgb, var(--color-maroon) 88%, var(--color-rust));
     --fg: var(--color-rose);
     --muted: color-mix(in srgb, var(--color-rose) 85%, var(--color-maroon));
-    --accent: var(--color-tan);
+    --action: var(--color-gold);
+    --accent: var(--color-gold);
     --line: color-mix(in srgb, var(--color-rust) 60%, var(--color-maroon));
-    --deco: var(--color-olive);
-    --deco-2: var(--color-rust);
-    --lotus-bud: color-mix(in srgb, var(--color-rose) 70%, var(--color-tan));
-    --lotus-base: var(--color-rust);
-    --lotus-tip: var(--color-rose);
-    --lotus-warm: var(--color-tan);
-    --lotus-sheen: var(--color-rose);
-    --lotus-pearl: var(--color-tan);
-    --lotus-glow: color-mix(in srgb, var(--color-tan) 60%, var(--color-rose));
-    --lotus-pod: var(--color-olive);
+    --deco: var(--color-gold);
+    --deco-2: var(--color-tan);
+    --paper-a: var(--color-rust);
+    --paper-b: color-mix(in srgb, var(--color-rust) 50%, var(--color-maroon));
+    /* the lotus colours sink into Maroon: more Blush, brighter lights, a gold halo behind */
+    --lotus-bud: color-mix(in srgb, var(--lotus-blush) 80%, var(--color-rose));
+    --lotus-base: var(--lotus-deep);
+    --lotus-body: color-mix(in srgb, var(--lotus-wine) 65%, var(--lotus-blush));
+    --lotus-tip: var(--lotus-blush);
+    --lotus-sheen: color-mix(in srgb, var(--lotus-blush) 70%, var(--color-rose));
+    --lotus-pearl: var(--color-gold);
+    --lotus-glow: color-mix(in srgb, var(--color-gold) 70%, var(--color-rose));
+    --lotus-pod: var(--color-gold);
+    --lotus-rim: var(--color-gold);
     --lotus-light: var(--color-rose);
-    --lotus-shadow: color-mix(in srgb, var(--color-rust) 40%, transparent);
+    --lotus-shadow: color-mix(in srgb, var(--lotus-shade) 70%, transparent);
+    --lotus-halo: color-mix(in srgb, var(--color-gold) 35%, transparent);
+    --lotus-lift: 1.45;
+    --lotus-tip-from: 0.4;
   }
 }
 
@@ -167,6 +197,72 @@ html:not([data-theme]) .theme-toggle {
 }
 html[data-theme="dark"] .theme-icon-sun {
   display: block;
+}
+
+/* ------------------------------------------------------------------
+   Backdrops (components/illustrations/backdrops.tsx; docs/Design.md)
+   ------------------------------------------------------------------ */
+/* Parchment grain: the colour is the token; the tiny tiling turbulence SVG is only an alpha mask.
+   Layer a at 60% and b at 40% of --paper-alpha, so together they never exceed it (the lint checks text over it). */
+.paper-grain {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 -1.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-size: 160px;
+}
+.paper-grain-a {
+  background-color: var(--paper-a);
+  opacity: calc(var(--paper-alpha) * 0.6);
+}
+.paper-grain-b {
+  background-color: var(--paper-b);
+  opacity: calc(var(--paper-alpha) * 0.4);
+  /* larger, softer fibres */
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .05' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 0 0 0 -1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-size: 320px;
+}
+
+/* Vine frame: corner pieces only on mobile; the full frame from lg */
+.vine-frame {
+  inset: 0.5rem;
+}
+.vine-corner {
+  width: 3.25rem;
+}
+.vine-edge {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .vine-frame {
+    inset: 1.5rem;
+  }
+  .vine-corner {
+    width: 5rem;
+  }
+  .vine-edge {
+    display: block;
+  }
+}
+
+/* Below the fold: skip rendering until near the viewport (absolutely positioned, so no layout shift) */
+.bd-lazy {
+  content-visibility: auto;
+}
+
+/* Tiny scroll-linked drift, transform only, ±12px; CSS scroll-driven, so no JS. Still under reduced motion. */
+@keyframes bd-drift {
+  from {
+    translate: 0 12px;
+  }
+  to {
+    translate: 0 -12px;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bd-drift {
+      animation: bd-drift linear both;
+      animation-timeline: view();
+    }
+  }
 }
 
 /* anchor jumps land below the sticky header */
@@ -222,6 +318,11 @@ html[data-intro="reveal"] :is(main > :not(.intro-wrap), body > footer) {
   background: radial-gradient(closest-side, var(--lotus-shadow), transparent);
   transition: opacity 600ms ease-out;
 }
+/* Dark theme: a soft gold halo behind the lotus so its dark colours don't sink into Maroon (transparent in light) */
+.loader-halo {
+  background: radial-gradient(closest-side, var(--lotus-halo), color-mix(in srgb, var(--lotus-halo) 40%, transparent) 55%, transparent);
+  transition: opacity 600ms ease-out;
+}
 
 /* First paint: a tiny pulsing ring while the 3D lotus loads; then the canvas fades in. */
 .loader-ring,
@@ -233,7 +334,8 @@ html[data-intro="reveal"] :is(main > :not(.intro-wrap), body > footer) {
     display: block;
     animation: ring-pulse 1.2s ease-in-out infinite alternate;
   }
-  & .loader-shadow {
+  & .loader-shadow,
+  & .loader-halo {
     opacity: 0;
   }
 }

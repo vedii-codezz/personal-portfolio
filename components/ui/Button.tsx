@@ -1,9 +1,9 @@
 import type { ComponentProps } from "react";
 
 const variants = {
-  // fg fill, not the accent: 18px semibold labels aren't "large text", and Rust/Tan fills fall under 4.5:1
-  primary: "bg-fg text-bg hover:ring-2 hover:ring-accent hover:ring-offset-2 hover:ring-offset-bg",
-  secondary: "border border-fg text-fg hover:bg-surface",
+  // action fill (Maroon light, Gold dark): 18px semibold labels aren't "large text", so Rust would fail 4.5:1
+  primary: "bg-action text-bg hover:ring-2 hover:ring-accent hover:ring-offset-2 hover:ring-offset-bg",
+  secondary: "border border-action text-action hover:bg-surface",
 };
 
 type Variant = keyof typeof variants;

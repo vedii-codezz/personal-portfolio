@@ -3,7 +3,7 @@ import { ScrollVar } from "@/components/motion/ScrollVar";
 
 /**
  * Original alpona divider: a small Petal Dust lotus at the centre (the preloader's one-stroke lotus, scaled)
- * and two mirrored Pomelo Olive arms ending in curls, with dots. The lotus draws first, then the arms grow outward.
+ * and two mirrored `deco` arms ending in curls, with dots. The lotus draws first, then the arms grow outward.
  */
 const ARM = "M124 16C116 9 108 9 100 16C92 23 84 23 76 16C68 9 60 9 52 16C46 21 38 22 34 17C30 12 34 8 38 10C42 12 40 16 37 16";
 const S = 0.22; // lotus scale: 120x96 artwork to about 26x21

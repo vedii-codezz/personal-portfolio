@@ -17,14 +17,14 @@ async function cormorantSemiBold() {
 }
 
 // ImageResponse can't read CSS variables: palette values from lib/palette.ts, light theme roles
-// (bg Rose, fg Maroon, large accent Rust at 44px, decoration Olive and Tan).
+// (bg Rose, fg Maroon, large accent Rust at 44px, decoration Rust and Gold).
 export default async function OpengraphImage() {
   const cormorant = (await cormorantSemiBold()).buffer as ArrayBuffer;
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", gap: 64, padding: "0 96px", background: PALETTE.rose }}>
         <svg width="300" height="240" viewBox="0 0 120 96">
-          <path d={LOTUS} fill={PALETTE.tan} fillOpacity="0.35" stroke={PALETTE.olive} strokeWidth="2" strokeLinejoin="round" />
+          <path d={LOTUS} fill={PALETTE.gold} fillOpacity="0.35" stroke={PALETTE.rust} strokeWidth="2" strokeLinejoin="round" />
         </svg>
         <div style={{ display: "flex", flexDirection: "column", fontFamily: "Cormorant" }}>
           <div style={{ fontSize: 92, lineHeight: 1.05, color: PALETTE.maroon }}>{site.fullName}</div>

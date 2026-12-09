@@ -2,20 +2,22 @@
 // (size, tab visibility, pausing, burst) and forwards them to lotus.worker.ts.
 import type { FromWorker, ToWorker } from "./lotus.worker";
 
-const TOKENS = ["bud", "base", "tip", "warm", "sheen", "pearl", "glow", "pod", "light"]; // --lotus-* in app/globals.css
+const TOKENS = ["bud", "base", "body", "tip", "sheen", "pearl", "glow", "pod", "rim", "light"]; // --lotus-* in app/globals.css
+const NUMBERS = ["lift", "tip-from"]; // plain numbers per theme
 
 // The tokens are color-mix() expressions, so read them resolved: a probe element's computed colour
 // ("rgb(...)" or "color(srgb r g b)"), handed to the worker as rgb() strings.
 function readColours(probe: HTMLElement) {
-  return Object.fromEntries(
-    TOKENS.map((t) => {
+  return Object.fromEntries([
+    ...TOKENS.map((t) => {
       probe.style.color = `var(--lotus-${t})`;
       const v = getComputedStyle(probe).color;
       const n = (v.match(/[\d.]+/g) ?? []).map(Number);
       const rgb = v.startsWith("color(") ? n.slice(0, 3).map((x) => Math.round(x * 255)) : n.slice(0, 3);
       return [t, `rgb(${rgb.join(",")})`];
     }),
-  );
+    ...NUMBERS.map((t) => [t, getComputedStyle(probe).getPropertyValue(`--lotus-${t}`).trim()]),
+  ]);
 }
 
 /** Mounts the lotus canvas into `stage`. `ready` fires when the bud is drawn and the device keeps up. */

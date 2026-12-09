@@ -9,7 +9,7 @@ This is Vedii's personal portfolio (Next.js App Router, TypeScript, Tailwind CSS
 - Update `docs/Memory.md` with decisions made, changes done and open questions.
 
 ## Colours
-- Five colours only (Olive, Rose, Rust, Tan, Maroon), light and dark themes, semantic tokens in components; see `docs/Design.md`. `npm run lint` checks contrast and stray colours.
+- Five colours only (Rose, Rust, Tan, Maroon, Gold; Olive removed 2026-12-10), plus four lotus-only colours for lotus and backdrop drawings (never text). Light and dark themes, semantic tokens in components; see `docs/Design.md`. `npm run lint` checks contrast and stray colours.
 
 ## Hard limits
 - Do not add dependencies without asking first. Approved so far: `motion`, and `three` (Phase 8, approved by Vedii 2026-12-09, for the one 3D lotus only, now the loading page).

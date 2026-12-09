@@ -5,55 +5,67 @@
 
 Feel: calm, warm, crafted. Generous margins. **One accent per screen**: at any scroll position, only one `accent` element should draw the eye.
 
-## Palette (replaced 2026-12-09: five colours, two themes)
+## Palette (updated 2026-12-10: Olive removed, Gold added; two themes)
 
-Use **only** these 5 colours, in both themes. No white, no black, no grey, no Tailwind defaults, no other hex. Soft tints exist only as `color-mix()` or opacity of these five. The old 27-colour palette is gone.
+Use **only** these 5 site colours, in both themes. No white, no black, no grey, no Tailwind defaults, no other hex. Soft tints exist only as `color-mix()` or opacity of these. Olive (#6C714F) is gone everywhere.
 
 | Name | Token | Hex |
 |---|---|---|
-| Olive | `olive` | #6C714F |
 | Rose | `rose` | #D2A7A7 |
 | Rust | `rust` | #6D382B |
 | Tan | `tan` | #A18261 |
 | Maroon | `maroon` | #3D1515 |
+| Gold | `gold` | #D39237 |
+
+**Gold:** on the dark theme it may be large text, links, buttons and accents (6.03:1 on Maroon). On the light theme it is decoration only (1.24:1 on Rose); light-theme text accents are Maroon or Rust.
+
+**Lotus-only colours** (never text; only the lotus and backdrop drawings; plain CSS variables, not Tailwind colours):
+
+| Name | Variable | Hex | Role |
+|---|---|---|---|
+| Shade | `--lotus-shade` | #4E1221 | Petal base, shadows |
+| Deep | `--lotus-deep` | #5D2222 | Petal base, shadows |
+| Wine | `--lotus-wine` | #621841 | Petal body |
+| Blush | `--lotus-blush` | #AB6068 | Tips, highlights |
 
 **Honest tradeoff:** the light theme is a rosy mid-tone, not near-white, because white isn't in the palette. No lighter colour is added.
 
 ### Mix (60 / 30 / 10)
-- 60% `bg` and `surface`, 30% `fg` and `muted`, 10% `accent` and decoration (`deco`, `deco-2`).
+- 60% `bg` and `surface`, 30% `fg` and `muted`, 10% `accent`, `action` and decoration (`deco`, `deco-2`).
 
 ### Semantic tokens (components use only these)
-Defined per theme in `app/globals.css` and exposed as Tailwind colours (`bg-bg`, `text-fg`, `border-line`, …). The five palette utilities exist but components may not use them (checked by `scripts/check-colors.mjs`).
+Defined per theme in `app/globals.css` and exposed as Tailwind colours (`bg-bg`, `text-fg`, `border-line`, …). The palette utilities exist but components may not use them (checked by `scripts/check-colors.mjs`).
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | `bg` | Rose | Maroon | Page background |
 | `surface` | Rose 88% + Tan | Maroon 88% + Rust | Cards, tags, frames |
-| `fg` | Maroon | Rose | Body text, headings, links, primary button fill |
+| `fg` | Maroon | Rose | Body text, headings |
 | `muted` | Maroon 85% + Rose | Rose 85% + Maroon | Secondary text, labels, captions |
-| `accent` | Rust | Tan | Large text (24px+, or 18.66px bold), UI: focus ring, progress, underlines, borders. Never small text |
+| `action` | Maroon | Gold | Link text, primary button fill (button text is `bg`) |
+| `accent` | Rust | Gold | Light: large text (24px+, or 18.66px bold) and UI only. Dark: may be any text (6.03). Focus ring, progress, underlines |
 | `line` | Tan 60% + Rose | Rust 60% + Maroon | Hairlines, borders |
-| `deco` | Olive | Olive | Line art, ornaments (decoration only) |
-| `deco-2` | Tan | Rust | Secondary ornament strokes and fills (decoration only) |
-| `lotus-*` | see Loading page lotus | | The loading lotus (3D and SVG) |
+| `deco` | Rust | Gold | Line art: alpona, vine, ornaments (decoration only) |
+| `deco-2` | Gold | Tan | Secondary ornament fills, vine blossoms (decoration only) |
+| `paper-a`, `paper-b` | Tan, Tan 50% + Rose | Rust, Rust 50% + Maroon | Parchment grain flecks |
+| `lotus-*` | see Loading page lotus | | The lotus (3D and SVG) and backdrops |
 
 ### Contrast (verified, WCAG 2.x; also enforced by `npm run lint`)
-Mixes are `color-mix(in srgb, …)`, so the numbers are exact.
+Mixes are `color-mix(in srgb, …)`, so the numbers are exact. "On grain" is the worst pixel: `bg` mixed with `paper-a` at the grain's peak alpha (10%).
 
 | Pair | Light | Dark | Allowed for |
 |---|---|---|---|
-| fg on bg | 7.46 | 7.46 | Body text (AAA) |
-| fg on surface | 7.05 | 7.07 | Body text |
-| muted on bg | 5.62 | 5.77 | Body text |
-| muted on surface | 5.30 | 5.46 | Body text |
-| bg on fg (primary button) | 7.46 | 7.46 | Body text |
-| accent on bg | 4.37 | 4.47 | Large text and UI only (3:1) |
-| accent on surface | 4.12 | 4.23 | Large text and UI only |
-| deco on bg | 2.39 | 3.12 | Decoration only |
-| deco-2 on bg | 1.67 | 1.71 | Decoration only |
+| fg on bg / surface / grain | 7.46 / 7.05 / 7.11 | 7.46 / 7.07 / 7.13 | Body text (AAA) |
+| muted on bg / surface / grain | 5.62 / 5.30 / 5.35 | 5.77 / 5.46 / 5.51 | Body text |
+| action on bg / surface / grain | 7.46 / 7.05 / 7.11 | 6.03 / 5.71 / 5.76 | Body text, links |
+| bg on action (primary button) | 7.46 | 6.03 | Body text |
+| accent on bg / surface / grain | 4.37 / 4.12 / 4.16 | 6.03 / 5.71 / 5.76 | Light: large text and UI (3:1). Dark: body text |
+| deco on bg | 4.37 | 6.03 | Decoration only |
+| deco-2 on bg | 1.24 | 4.47 | Decoration only |
 
-- Body text pairs must be 4.5:1 or better: `scripts/check-colors.mjs` (run by `npm run lint` and before `npm run build`) recomputes the body-text pairs from `globals.css` and fails under 4.5. It also fails on any hex outside the five, on palette utilities in components, and on raw hex outside `app/globals.css`, `lib/palette.ts` (values for generated images and theme-color, checked equal to globals.css) and `app/icon.svg`.
-- **Buttons:** labels are Lora 18px semibold, which is not "large" in WCAG terms, so the primary button is `fg` fill with `bg` text (7.46), not the accent; the accent is its hover ring.
+- Body text pairs must be 4.5:1 or better: `scripts/check-colors.mjs` (run by `npm run lint` and before `npm run build`) recomputes every pair above from `globals.css`, including the grain worst case, and fails under 4.5 (accent in light under 3). It also fails on any hex outside the five site colours and four lotus colours, on Olive, on palette utilities in components, on lotus colours used as text, and on raw hex outside `app/globals.css`, `lib/palette.ts` and `app/icon.svg`.
+- **Buttons:** labels are Lora 18px semibold, not "large" in WCAG terms, so the primary button is `action` fill with `bg` text (7.46 light, 6.03 dark); the accent is its hover ring.
+- **Backdrops never sit under text** at more than the grain's alpha: the corner lotuses and vine frames sit in the margins and corners, the work wash behind the visual only. Verified on screenshots by sampling each text box's background with the text hidden.
 
 ### Theme
 - Default follows `prefers-color-scheme`. A sun/moon toggle in the nav saves the choice in `localStorage` (`theme`). An inline script sets `html[data-theme]` before first paint (no flash) and keeps `<meta name="theme-color">` in step. Without JS, the CSS media query picks the theme.
@@ -148,17 +160,27 @@ Our own procedural lotus, after two reference images Vedii gave (a pearl-white l
 - **Shape, five layers, outside in:** 4 broad base petals lying nearly flat; 6 large cupped petals leaning out; 6 mid petals more upright; 5 tall inner petals nearly closed; a small closed bud in the centre. Each layer is offset by half a step so petals interleave. Match the pink reference lotus, not a star or a lily.
 - **Petal (reworked 2026-12-09, after Vedii's video review: the first version read as flat pointy stars):** a smooth, broad, cupped ovate petal from a parametric surface, 24 segments along the length and 12 across. Width profile is a superellipse, widest at about 40% of the length, with a rounded, softly pointed tip and a narrow base. A real cup across the width and a lengthwise curve: outer layers lie nearly flat with a slight tip curl out; inner layers curve in and stay upright. Smooth shading (computed vertex normals).
 - **Centre:** a small stamen crown around the bud, visible once open, and a warm glow (the `--lotus-pearl` light) that grows with the fill.
-- **Colour (five-colour palette, 2026-12-09; tokens `--lotus-*`, read live by the 3D worker on theme change):**
-  - **Light (on Rose):** bud before the fill Tan 75% + Rose; base Maroon 50% + Rust; tip Rose 55% + Tan, warming toward Tan at the very tip; so the petals stand out darker than the Rose background. Pearl Tan with a Tan-to-Rose glow; seed pod (stamen crown) Olive; lights tinted Rose; shadow Maroon at 16%.
-  - **Dark (on Maroon):** bud Rose 70% + Tan; base Rust; tip Rose; pearl Tan, glow Tan to Rose; seed pod Olive; lights tinted Rose; shadow Rust at 40%.
-  - A colour front rises from base to tip, outer layers first; one soft darker midrib streak; a fresnel brightening toward Rose at grazing angles. No dark edge shading.
+- **Colour (lotus colours, 2026-12-10; role tokens `--lotus-*`, read live by the 3D worker on theme change):** base and shadows Shade #4E1221 and Deep #5D2222, body Wine #621841, tips and highlights Blush #AB6068; pearl and seed pod (stamen crown) Gold #D39237. A smooth three-stop gradient base → body → tip, no outlines.
+  - **Light (on Rose):** the dark lotus colours read richly (Shade 6.86, Wine 5.69, Blush 2.13 against Rose). Bud before the fill Blush; base Shade 60% + Deep; body Wine; tip Blush from about 60% of the length. Lights tinted Rose at normal strength; shadow Maroon at 18%; no halo.
+  - **Dark (on Maroon):** these colours alone sink into Maroon (Deep 1.30, Wine 1.31; Blush 3.50). So: a soft gold radial halo behind the lotus (Gold about 35% at the centre fading to nothing by the petal tips, so the dark centre reads as a silhouette against it); body Wine 65% + Blush; Blush on the tips from about 40% of the length and a brighter Blush 70% + Rose sheen; key and rim lights 1.45× stronger. Measured rendered contrast is in Memory.md.
+  - **Gold rim in orbit:** as petals pass near the pearl they catch a gold light on their grazing edges (a fresnel term weighted by distance to the pearl, only while orbiting): a light effect, not an outline.
+  - A colour front rises from base to tip, outer layers first; one soft darker midrib streak; a fresnel brightening toward the sheen at grazing angles. No dark edge shading.
 - **No outlines (2026-12-09):** no rim, edge or outline lines on the petals, in 3D or SVG.
 - **3D material:** `MeshStandardMaterial`, opaque (opacity 1, depth write on, so no sorting seams between overlapping petals), satin roughness 0.6, no hard speculars, smooth vertex normals, 24×12 segments. Hemisphere, key and a gentle rim light, plus the warm centre light. Antialiasing on, devicePixelRatio capped at 2. No environment map.
-- **Pearl (detailed 2026-12-09; colours from the five-colour palette):** the visual anchor the petals orbit, at the centre, about the size of the centre bud. A smooth sphere (radius 0.11, 32×24 segments) in `--lotus-pearl` (Tan), lit from inside by a soft `--lotus-glow` emissive; around it a radial glow sprite from `--lotus-pearl` to `--lotus-glow` to transparent, drawn in code. No outline, no hard edge. Very slow 4s pulse. Every petal's ellipse is centred on it; petals pass in front of and behind it, nearer ones larger and brighter, farther ones smaller and softer.
+- **Pearl (detailed 2026-12-09; Gold since 2026-12-10):** the visual anchor the petals orbit, at the centre, about the size of the centre bud. A smooth sphere (radius 0.11, 32×24 segments) in `--lotus-pearl` (Gold), lit from inside by a soft `--lotus-glow` emissive; around it a radial glow sprite from `--lotus-pearl` to `--lotus-glow` to transparent, drawn in code. No outline, no hard edge. Very slow 4s pulse. Every petal's ellipse is centred on it; petals pass in front of and behind it, nearer ones larger and brighter, farther ones smaller and softer.
 - **Orbit:** each petal on its own ellipse (semi-major about 1.3 to 2.3 lotus radii, flattened 35 to 70%, own tilt and phase): a soft halo or galaxy around the pearl. The 3D canvas covers the whole viewport square during the orbit so petals are never cut at a box edge.
-- **SVG fallback (never shown to capable browsers; no strokes since 2026-12-09: smooth gradient fills only, the burst cloud turns around a pearl circle as its orbit):** the same five layers in a three-quarter side view, each petal a teardrop path with a linear gradient (`--lotus-base` to `--lotus-tip`) over a pearl base and a Pomelo Olive hairline stroke.
+- **SVG fallback (never shown to capable browsers; no strokes since 2026-12-09: smooth gradient fills only, the burst cloud turns around a pearl circle as its orbit):** the same five layers in a three-quarter side view, each petal a teardrop path with a linear gradient (`--lotus-base` to `--lotus-tip`) (no strokes); the halo is the same CSS element as in 3D.
 - **Prompt:** "Scroll To Load More" in Cormorant Garamond italic, `accent` at 1.5rem (24px: large text, 4.37 light / 4.47 dark); Skip in `fg`, with a small chevron below. A real button.
 - **One accent per screen:** the overlay is its own screen; the lotus is the accent.
+
+## Backdrops (added 2026-12-10)
+Original artwork in our own SVG, after the mood of hand-painted Indian lotus illustration (a warm parchment page, a lotus-and-vine frame, corner lotuses on stems, soft watercolour lotuses). Nothing copied or traced. All decorative: `aria-hidden`, `pointer-events: none`, behind content, never under text beyond the grain's alpha, each SVG under 20 KB, no image files, both theme colourways from tokens.
+
+- **Parchment grain:** fixed over the whole page background (behind content), two layers of flecks in `paper-a` and `paper-b`, shaped by a tiny tiling `feTurbulence` mask (inline data URI SVG, used only as an alpha mask; the colour comes from the token). Peak alpha 10%; checked in the contrast table.
+- **Vine frame:** a thin hand-drawn vine with small lotus blossoms and curling tendrils, `deco` vine and `deco-2` blossoms (light: Rust and Gold; dark: Gold and Tan). Full frame on desktop (`md` and up: four corner pieces joined by repeating vine edges), corner pieces only on mobile. On My Story and Contact.
+- **Corner lotuses:** one large painterly lotus on a curved stem entering from the bottom-left of the hero, and one (mirrored) entering from the top-right of Contact. Lotus colours with a gold seed pod, leaves in Rust and Tan (no green, no hands), and an `feTurbulence` + `feDisplacementMap` on the edges plus a soft blur wash for a watercolour look.
+- **Work wash:** a very faint large lotus-and-leaf watercolour wash behind each Selected Work chapter's visual, 8% opacity.
+- **Shared defs:** gradients, filters and patterns live once in an always-rendered hidden SVG in the layout (never `display: none`, so references keep working while sections are hidden during the intro).
 
 ## Open design questions
 - Body font: Lora confirmed, or switch to Source Serif 4 after comparing on `/type-specimen`?

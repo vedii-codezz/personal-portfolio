@@ -171,25 +171,27 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
   // (its own fill progress), one mesh per petal with its own orbit.
   type Petal = { mesh: Mesh; arm: number; layer: number; a: number; b: number; tilt: Euler; phase: number; speed: number; sx: number; sy: number; sz: number };
   const petals: Petal[] = [];
+  const rimShared = { uTipFrom: { value: 0.6 }, uRimAmt: { value: 0 } };
   const layerMats = LAYERS.map((layer, li) => {
     const geo = keep(petalGeometry(layer));
     const mat = keep(new MeshStandardMaterial({ roughness: 0.6, metalness: 0, side: DoubleSide }));
-    // bud colour before the fill; then deep base to light tip, warmer at the very tip (theme --lotus-*)
-    const uniforms = { uFill: { value: 0 }, uBud: { value: new Color() }, uSheen: { value: new Color() }, uBase: { value: new Color() }, uTip: { value: new Color() }, uWarm: { value: new Color() } };
+    // bud colour before the fill; then base → body → tip (theme --lotus-*); a gold rim near the pearl in orbit
+    const uniforms = { uFill: { value: 0 }, uTipFrom: rimShared.uTipFrom, uRimAmt: rimShared.uRimAmt, uCentre: { value: CENTRE }, uRim: { value: new Color() }, uBud: { value: new Color() }, uSheen: { value: new Color() }, uBase: { value: new Color() }, uBody: { value: new Color() }, uTip: { value: new Color() } };
     // Fill: a colour front rises from base (uv.y 0) to tip; base-to-tip pink with a soft midrib streak.
     // Softness on opaque petals: fresnel brightening toward the sheen colour at grazing angles; nearer = brighter.
     mat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms);
       shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", "#include <common>\nvarying vec2 vPetal;")
-        .replace("#include <uv_vertex>", "#include <uv_vertex>\nvPetal = uv;");
+        .replace("#include <common>", "#include <common>\nvarying vec2 vPetal;\nvarying vec3 vWorld;")
+        .replace("#include <uv_vertex>", "#include <uv_vertex>\nvPetal = uv;")
+        .replace("#include <project_vertex>", "#include <project_vertex>\nvWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;");
       shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nvarying vec2 vPetal;\nuniform float uFill;\nuniform vec3 uBud, uSheen, uBase, uTip, uWarm;")
+        .replace("#include <common>", "#include <common>\nvarying vec2 vPetal;\nuniform float uFill, uTipFrom, uRimAmt;\nuniform vec3 uCentre, uRim, uBud, uSheen, uBase, uBody, uTip;\nvarying vec3 vWorld;")
         .replace(
           "vec4 diffuseColor = vec4( diffuse, opacity );",
           `float unfilled = smoothstep(uFill * 1.15 - 0.15, uFill * 1.15, vPetal.y);
-          vec3 pink = mix(uBase, uTip, smoothstep(0.0, 1.0, vPetal.y));
-          pink = mix(pink, uWarm, 0.3 * smoothstep(0.7, 1.0, vPetal.y));
+          vec3 pink = mix(uBase, uBody, smoothstep(0.0, uTipFrom * 0.75, vPetal.y));
+          pink = mix(pink, uTip, smoothstep(uTipFrom * 0.8, 1.0, vPetal.y));
           float vein = 1.0 - smoothstep(0.0, 0.09, abs(vPetal.x - 0.5));
           pink = mix(pink, uBase * 0.85, 0.5 * vein * (1.0 - vPetal.y * 0.75));
           vec4 diffuseColor = vec4(mix(pink, uBud, unfilled), opacity);`,
@@ -199,10 +201,12 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
           `#include <normal_fragment_maps>
           float fresnel = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0);
           diffuseColor.rgb = mix(diffuseColor.rgb, uSheen, 0.18 * fresnel);
-          diffuseColor.rgb *= 0.86 + 0.22 * smoothstep(10.0, 5.0, vViewPosition.z);`,
+          diffuseColor.rgb *= 0.86 + 0.22 * smoothstep(10.0, 5.0, vViewPosition.z);
+          // gold light on the grazing edges of petals passing the pearl (a light, not an outline)
+          float rimK = uRimAmt * fresnel * (1.0 - smoothstep(0.3, 1.0, distance(vWorld, uCentre)));`,
         )
         // translucency: petals pass some light through, so no side goes dark
-        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.22;");
+        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.22 + uRim * rimK * 0.9;");
     };
     for (let i = 0; i < layer.n; i++) {
       const arm = new Group();
@@ -262,17 +266,22 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
   // All colours come from the theme (--lotus-* in app/globals.css); repainted live when the theme changes.
   const paint = (c: Record<string, string>) => {
     const col = (name: string) => new Color(c[name]);
+    const lift = parseFloat(c.lift) || 1; // dark theme: brighter key and rim so the dark petals don't sink
     hemi.color.copy(col("light"));
     hemi.groundColor.copy(col("light"));
     key.color.copy(col("light"));
+    key.intensity = 1.9 * lift;
     rim.color.copy(col("sheen"));
+    rim.intensity = 1.0 * lift;
     glow.color.copy(col("pearl"));
-    layerMats.forEach(({ uniforms }, li) => {
+    rimShared.uTipFrom.value = parseFloat(c["tip-from"]) || 0.6;
+    layerMats.forEach(({ uniforms }) => {
       uniforms.uBud.value.copy(col("bud"));
       uniforms.uSheen.value.copy(col("sheen"));
       uniforms.uBase.value.copy(col("base"));
-      uniforms.uTip.value.copy(col("tip")).lerp(col("sheen"), li > 2 ? 0.15 : 0);
-      uniforms.uWarm.value.copy(col("warm"));
+      uniforms.uBody.value.copy(col("body"));
+      uniforms.uTip.value.copy(col("tip"));
+      uniforms.uRim.value.copy(col("rim"));
     });
     crownMat.color.copy(col("pod"));
     orbMat.color.copy(col("pearl"));
@@ -335,6 +344,7 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
     const pearlIn = bt < 0 ? 0 : ease(bt / 0.6) * (1 - smooth(0.67, 0.95, progress));
     const pulse = 1 + 0.06 * Math.sin((t * Math.PI * 2) / 4); // very slow, 4s
     pearlMat.opacity = orbMat.opacity = pearlIn;
+    rimShared.uRimAmt.value = pearlIn;
     pearlSprite.visible = orb.visible = pearlIn > 0;
     pearlSprite.scale.setScalar(0.85 * pulse);
     orb.scale.setScalar(0.97 + 0.03 * pulse);

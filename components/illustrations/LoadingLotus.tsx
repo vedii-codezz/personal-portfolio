@@ -38,15 +38,16 @@ export function LoadingLotus() {
           {stop(0, "bud")}
           {stop(1, "bud", 0.85)}
         </linearGradient>
-        {/* base deep, tip light, warming at the very tip */}
+        {/* base (Shade/Deep) → body (Wine) → tip (Blush); the inner layers end in the sheen */}
         <linearGradient id="lotus-rose" x1="0" y1="1" x2="0" y2="0">
           {stop(0, "base")}
-          {stop(0.85, "tip")}
-          {stop(1, "warm")}
+          {stop(0.4, "body")}
+          {stop(1, "tip")}
         </linearGradient>
         <linearGradient id="lotus-rose-inner" x1="0" y1="1" x2="0" y2="0">
           {stop(0, "base")}
-          {stop(0.6, "tip")}
+          {stop(0.35, "body")}
+          {stop(0.8, "tip")}
           {stop(1, "sheen")}
         </linearGradient>
         <radialGradient id="lotus-pearl-glow">
