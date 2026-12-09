@@ -1,6 +1,6 @@
 // My Story chapters, forward in time. Source: docs/Content.md. All facts from Vedii (2026-12-09), to confirm.
 
-export type StoryLink = { label: string; href: string | null }; // href null = file not supplied yet (dev-only TODO)
+export type StoryLink = { label: string; href: string | null; newTab?: boolean }; // href null = file not supplied yet (dev-only TODO)
 
 export type Chapter = {
   slug: string;
@@ -34,7 +34,7 @@ export const chapters: Chapter[] = [
     links: [
       { label: "Kaggle winners page", href: "https://www.kaggle.com/competitions/gemma-ai-buildathon/hackathon-winners" },
       { label: "Team writeup", href: "https://www.kaggle.com/competitions/gemma-ai-buildathon/writeups/multi-agent-personal-cfo" },
-      { label: "Certificate (BedantikaMondal-Buildathon)", href: null },
+      { label: "View certificate", href: "/certificates/buildathon-certificate.png", newTab: true },
     ],
   },
   {
@@ -44,6 +44,6 @@ export const chapters: Chapter[] = [
     title: "Hackrit",
     subtitle: "GDG TIU",
     bullets: ["A 24-hour on-campus hackathon organised by GDG TIU", "Participated"],
-    links: [{ label: "Certificate (BedantikaMondal-Hackrit)", href: null }],
+    links: [{ label: "View certificate", href: "/certificates/hackrit-certificate.png", newTab: true }],
   },
 ];

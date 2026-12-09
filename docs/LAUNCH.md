@@ -4,10 +4,7 @@ What still needs Vedii before the site is ready to share. Last checked 2026-12-0
 
 ## Files to supply
 - [ ] **Resume** (later; Vedii is rebuilding it): no button or link on the site until then.
-- [ ] **Certificate: Build with Gemma buildathon** (`BedantikaMondal-Buildathon`): `public/files/certificates/BedantikaMondal-Buildathon.pdf`.
-- [ ] **Certificate: Hackrit** (`BedantikaMondal-Hackrit`): `public/files/certificates/BedantikaMondal-Hackrit.pdf`.
-
-Until then the certificate links show only in `npm run dev`, as TODO tags; production leaves them out.
+- [ ] **Certificates: approve publishing.** They're in `public/certificates/` (metadata stripped) and linked from My Story chapters 2 and 3. Committed locally but **not pushed** until Vedii decides. Visible on them: full name, university and GDG logos with "West Bengal" under the university logo, organiser and dean titles, and handwritten signatures (Krish Goenka on both, the dean's on Hackrit). No ID numbers, QR codes, email or phone.
 
 ## Copy to confirm or fill (details in `docs/Content.md`)
 - [ ] **Meta description** (draft): "I'm Vedii (Bedantika Mondal), a CSE student in AI/ML. I build creative frontends and AI tools, like Aptly and Veyra. Built to think. Made to feel."

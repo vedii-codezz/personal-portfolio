@@ -146,14 +146,14 @@ All chapter facts were supplied by Vedii (2026-12-09) and carry a dev-only "from
 - **Title:** Build with Gemma buildathon
 - **Subtitle:** GDG TIU · Team The Orchestrators
 - **Bullets:** "Multi-Agent Personal CFO" (Finora), 2nd runner-up · My role: the demo video and the pitch speech
-- **Links:** Kaggle winners page https://www.kaggle.com/competitions/gemma-ai-buildathon/hackathon-winners · Team writeup https://www.kaggle.com/competitions/gemma-ai-buildathon/writeups/multi-agent-personal-cfo · Certificate "BedantikaMondal-Buildathon": TODO: ask Vedii for the file (dev-only placeholder; planned path `public/files/certificates/BedantikaMondal-Buildathon.pdf`)
+- **Links:** Kaggle winners page https://www.kaggle.com/competitions/gemma-ai-buildathon/hackathon-winners · Team writeup https://www.kaggle.com/competitions/gemma-ai-buildathon/writeups/multi-agent-personal-cfo · "View certificate" → `/certificates/buildathon-certificate.png` (new tab, `rel="noopener"`)
 
 ### 03. Hackrit
 - **Year:** 2026 · **Date range:** Sept 10–11, 2026
 - **Title:** Hackrit
 - **Subtitle:** GDG TIU
 - **Bullets:** A 24-hour on-campus hackathon organised by GDG TIU · Participated
-- **Links:** Certificate "BedantikaMondal-Hackrit": TODO: ask Vedii for the file (dev-only placeholder; planned path `public/files/certificates/BedantikaMondal-Hackrit.pdf`)
+- **Links:** "View certificate" → `/certificates/hackrit-certificate.png` (new tab, `rel="noopener"`)
 
 ## Tech Stack
 - **Heading:** Tools I reach for.

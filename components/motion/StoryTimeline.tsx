@@ -174,8 +174,14 @@ export function StoryTimeline({ intro }: { intro: React.ReactNode }) {
                     {c.links.map((l) =>
                       l.href ? (
                         <li key={l.label}>
-                          <Link href={l.href} className="inline-flex min-h-11 items-center">
+                          <Link
+                            href={l.href}
+                            className="inline-flex min-h-11 items-center"
+                            {...(l.newTab && { target: "_blank", rel: "noopener" })}
+                          >
                             {l.label}
+                            {/* both chapters say "View certificate": name the chapter for screen readers */}
+                            {l.newTab && <span className="sr-only">: {c.title} (opens in a new tab)</span>}
                           </Link>
                         </li>
                       ) : isProd ? null : (

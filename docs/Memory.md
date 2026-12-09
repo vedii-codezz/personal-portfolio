@@ -2,6 +2,22 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Certificates added (committed locally, NOT pushed: waiting for Vedii's OK)
+- The root files are really named "Buildaton Certificate.png" and "Hackrit Certificate.png" (PNG, 2250×1591 and 2000×1414), not "BuildationCertificate"/"HackritCertificate".
+- Site copies: `public/certificates/buildathon-certificate.png` and `hackrit-certificate.png`.
+  - Only IHDR, IDAT and IEND are kept, with the IDAT bytes copied verbatim: pixels identical (checked by decoding both).
+- Hidden metadata removed:
+  - EXIF: resolution and orientation only; no GPS or camera data.
+  - XMP: `pdf:Author` (the exporters' names: "anushka singh" / "Swastika Mandal"), `dc:title` ("Build w Gemma Certificates - 175" / "Hackrit Certificates - bedantika"), `xmp:CreatorTool` (Canva doc/user/brand IDs, incl. "CANVA PRO Krish Goenka"), a Facebook ID, and an AI-content flag.
+  - The Buildathon file also had a signed Canva C2PA manifest (`caBX`).
+  - After stripping: no metadata chunks at all (checked by listing every chunk).
+- Visible content, for Vedii to decide on:
+  - Name, logos (Techno India University with "West Bengal", GDG On Campus, Build with Gemma, Hackrit, DevX 2.0), signer titles, and handwritten signatures.
+  - **No ID numbers, QR codes, email or phone.**
+  - "West Bengal" is a location in the logo artwork; left untouched (pixels not edited).
+- My Story chapters 2 and 3 each have "View certificate" links: new tab, `rel="noopener"`, and screen-reader text naming the chapter (both visible labels are identical).
+- The Buildathon PNG is 2.3 MB. It isn't loaded by the page, only on click.
+
 ## 2026-12-09: Pre-Phase 6 update: resume, location, metadata
 - **Resume:** removed. Vedii is rebuilding it and **a resume will be added later**.
   - Removed the hero Resume button and `site.resumeHref`.
@@ -278,7 +294,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Keep or delete `/type-specimen` once fonts and ornaments are approved.
 - Any Bengali text in headings? (Cormorant subset is Latin only.)
 - Project details: confirm the README drafts (Finora, Veyra, Aptly, Luma, Chroma Lab, Itera); fill Nikot-e-Metro (no README); areas for Veyra, Aptly, Luma; results; contribution for Veyra and Luma (solo or team?).
-- Certificate files: BedantikaMondal-Buildathon and BedantikaMondal-Hackrit (linked from My Story chapters 2 and 3).
+- Approve publishing the two certificates (visible: name, logos with "West Bengal", signatures; no IDs, QR, email or phone).
 - Confirm the My Story facts (tagged "from Vedii, confirm").
 - Confirm the meta description draft.
 - Custom domain and GitHub repo name.

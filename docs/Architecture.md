@@ -41,7 +41,7 @@ personal-portfolio/
 │       └── ornaments.tsx    # Bud, Bloom, Tendril, Bindu, Flourish: DEFERRED, kept unused
 ├── content/                 # typed data objects mirroring Content.md
 │   ├── work.ts              # selected (5), minor (2) and fun (Pengu) projects (null = TODO, draft = from README)
-│   ├── story.ts             # three chapters: facts from Vedii, links, certificate placeholders
+│   ├── story.ts             # three chapters: facts from Vedii, links, certificate links (newTab)
 │   ├── stack.ts             # Tech Stack: 19 items in 4 groups
 │   ├── site.ts              # name, tagline, role, description, url, contact links, nav
 │   └── ornaments.ts         # Cormorant ornament placement map: DEFERRED, kept unused
