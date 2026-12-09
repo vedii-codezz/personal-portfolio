@@ -2,6 +2,15 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Works and scroll layout (docs)
+- Hero heading is now **"Bedantika Mondal"** with the line **"Vedii · creative developer"** under it. Full name in metadata; "Vedii" is the friendly name elsewhere. The role-line TODO is closed (the line under the name replaces it).
+- Selected Work is now five projects in this order: **Pengu, Finora, Veyra, Nikot-e-Metro, Aptly**, each with GitHub and Live links (`docs/Content.md`, `content/work.ts`). **Luma removed**, replaced by Pengu.
+- **Finora:** team project, Build with Gemma buildathon, 2nd runner-up. The repo is a teammate's. Vedii's contribution was the **demo video and pitch speech, not engineering**. Copy must never claim the code; its field label is "What the team built".
+- Drafted fields from public READMEs (Finora, Veyra, Aptly), each marked "draft from README, confirm" (`draft: true` in code). Pengu and Nikot-e-Metro have no README, so their fields stay TODO. GitHub and LinkedIn profile links were drafted from the Aptly README.
+- **Layout: one long, continuous scroll.** Every section is a full-height chapter. No tabs, carousels, click-to-reveal or modals; the only clicks are links and buttons. A thin Petal Dust scroll-progress line runs at the top.
+- Selected Work chapters: sticky number + title, details and GitHub/Live buttons revealed with Motion `useScroll` (transform and opacity). My Story: one long vine drawn on scroll. Reduced motion and no-JS: all content visible, no scroll-linked movement. Spec in `Motion.md`.
+- Phases: Phase 4 = Selected Work scroll chapters (plus scroll progress, Certificates, Contact, dividers); Phase 5 = My Story.
+
 ## 2026-12-09: Phase 3 (Preloader and hero) built
 - Hero: "Vedii" in Cormorant 600 `text-hero`; role and positioning placeholders (`content/site.ts`), tagged "TODO: ask Vedii" in dev only via `components/ui/Todo.tsx`; portrait placeholder frame (Chalk border, radius md, 4:5, Honey Oatmilk); buttons View work (primary, #work), Resume (secondary, href "#" until the PDF arrives), Contact (secondary, #contact).
 - Page title "Bedantika Mondal · Vedii" (full name supplied by Vedii for metadata).
@@ -76,6 +85,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "docs: works and scroll layout".
 - 2026-12-09: Commit "feat: Phase 3 preloader and hero".
 - 2026-12-09: Commit "chore: defer letter ornaments".
 - 2026-12-09: Commit "Retune ornaments: larger, measured placements, gap-based visibility".
@@ -98,9 +108,10 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Roles for the 12 reserved colours, or leave unused.
 - Keep or delete `/type-specimen` once fonts and ornaments are approved.
 - Any Bengali text in headings? (Cormorant subset is Latin only.)
-- Name, short bio and positioning line for the hero.
+- Positioning line for the hero (name and the line under it are decided).
 - Portrait photo.
-- Case study details for Finora, Veyra, Aptly, Nikot-e-Metro, Luma (problem, built, contribution, stack, result, screenshots).
+- Project details: confirm the README drafts (Finora, Veyra, Aptly); fill Pengu and Nikot-e-Metro (no README); results, Veyra contribution (solo or team?), Nikot-e-Metro tagline; screenshots.
+- Confirm GitHub and LinkedIn profile links (drafted from the Aptly README).
 - Story copy for the three chapters.
 - Certificates list.
 - Resume PDF and links (GitHub, LinkedIn, email).

@@ -7,7 +7,7 @@
 | Language | TypeScript | Strict mode |
 | Styling | Tailwind CSS v4 | Tokens in a CSS `@theme` block from `Design.md` (no `tailwind.config.ts`) |
 | Fonts | `next/font/local` + `next/font/google` | Cormorant Garamond (headings) from Latin-subset woff2 in `fonts/`; Lora (body) self-hosted by `next/font/google` at build time. Built into Next, no extra dependency |
-| Animation | CSS, plus Motion (framer-motion) where JS timing is needed | Preloader and hero intro are pure CSS (Phase 3). Motion is installed, still unused; candidate for scroll-linked alpona strokes and the vine |
+| Animation | CSS, plus Motion (framer-motion) where JS timing is needed | Preloader and hero intro are pure CSS (Phase 3). Motion (`useScroll`, `useTransform`) drives the scroll-linked parts from Phase 4: project reveals, scroll progress, alpona strokes and the vine |
 | Hosting | Vercel | Preview deploys per branch, production from `main` |
 
 No other dependencies without asking Vedii first.
@@ -30,13 +30,13 @@ personal-portfolio/
 ├── components/
 │   ├── ui/                  # Button, Link, Tag, Container, SectionHeading, Todo (dev-only placeholder tag)
 │   ├── SiteHeader.tsx       # skip link + sticky anchor nav
-│   ├── motion/              # Preloader (+ intro-script.ts); later AlponaStroke, Reveal
-│   ├── sections/            # Hero, SelectedWork, MyStory, Certificates, Contact
+│   ├── motion/              # Preloader (+ intro-script.ts); later ScrollProgress, ScrollReveal, AlponaStroke
+│   ├── sections/            # Hero, SelectedWork + WorkChapter, MyStory, Certificates, Contact
 │   ├── typography/          # OrnamentedHeading: DEFERRED, kept unused
 │   └── illustrations/       # lotus, alpona SVG components
 │       └── ornaments.tsx    # Bud, Bloom, Tendril, Bindu, Flourish: DEFERRED, kept unused
 ├── content/                 # typed data objects mirroring Content.md
-│   ├── work.ts
+│   ├── work.ts              # the five projects: links, fields (null = TODO, draft = from README)
 │   ├── story.ts
 │   ├── site.ts              # name, role/positioning placeholders, resume link, nav
 │   └── ornaments.ts         # Cormorant ornament placement map: DEFERRED, kept unused
@@ -59,12 +59,12 @@ Scaffold facts (Phase 1): Next.js 16.5.1, React 19.3.1, Tailwind CSS 4.3.3, Moti
 Single route `/`. Order top to bottom:
 1. Preloader (full screen, once per session, Skip button from 1s, never shown under reduced motion or without JS)
 2. Hero
-3. Selected Work
-4. My Story (one vine, three lotus chapters)
+3. Selected Work (five tall project chapters)
+4. My Story (one long vine, three lotus chapters)
 5. Certificates
 6. Contact and footer
 
-Navigation: a slim sticky header with anchor links to each section. No multi-page routing in v1.
+**One long, continuous scroll.** Every section is a full-height chapter (`min-h-svh`). No tabs, carousels, click-to-reveal or modals: the only interactions are links and buttons. Navigation: a slim sticky header with anchor links to each section, plus a thin scroll-progress line at the top. No multi-page routing in v1.
 
 Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noindex`. Shows the headings and compares body fonts. It is a normal route and ships with the site.
 
@@ -73,15 +73,15 @@ Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noi
 |---|---|---|
 | `Preloader` | `page.tsx` | Lotus overlay + Skip button; CSS runs the intro, the component only handles Skip and marks the intro done |
 | `Hero` | `page.tsx` | Name, positioning, portrait (fades in after preloader), CTAs |
-| `SelectedWork` | `page.tsx` | Renders list of `WorkCard` from `content/work.ts` |
-| `WorkCard` | `SelectedWork` | Title, one-line summary, tags, link to case study anchor |
-| `CaseStudy` | `SelectedWork` | Problem, built, contribution, stack, result, screenshots |
-| `MyStory` | `page.tsx` | Vine SVG with three `StoryChapter` nodes |
+| `ScrollProgress` | `page.tsx` | Fixed 2px Petal Dust line, `scaleX` from Motion `useScroll()`. Hidden with reduced motion |
+| `SelectedWork` | `page.tsx` | Section heading + one `WorkChapter` per project in `content/work.ts` |
+| `WorkChapter` | `SelectedWork` | One tall project section: sticky number + title; details, screenshot placeholder and GitHub / Live buttons wrapped in `ScrollReveal` |
+| `ScrollReveal` | `WorkChapter`, later others | Motion `useScroll` on its own element → opacity + translateY. Static (fully visible) before hydration, without JS and with reduced motion |
+| `MyStory` | `page.tsx` | Long vine SVG drawn with Motion `useScroll` + `pathLength`, three `StoryChapter` nodes |
 | `StoryChapter` | `MyStory` | Text plus its lotus |
 | `Certificates` | `page.tsx` | List with placeholder slots |
 | `Contact` | `page.tsx` | Email, GitHub, LinkedIn, resume |
 | `AlponaStroke` | Section dividers, `MyStory` | Scroll-driven stroke draw, reduced-motion fallback |
-| `Reveal` | Any section | Simple fade and rise on enter |
 | `Button`, `Link`, `Tag`, `Container`, `SectionHeading` | All | Shared UI primitives |
 
 ## Data

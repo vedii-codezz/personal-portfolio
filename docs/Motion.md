@@ -20,6 +20,14 @@ Total to fully settled hero: about 3.5s (was ~4.2s while letter ornaments drew b
 Preloader runs once per session. Use `sessionStorage` to mark it played. A return visit in the same tab shows the hero immediately.
 
 ## Scroll behaviour
+The page is one continuous scroll. Scroll-linked effects use Motion `useScroll` / `useTransform` and animate only transform and opacity (plus `pathLength` for line drawings). They follow the scroll in both directions: nothing is gated behind a click.
+
+- **Scroll progress:** a fixed 2px Petal Dust line at the very top of the viewport, above the header. `scaleX` = page `scrollYProgress`, origin left. Hidden with reduced motion and without JS.
+- **Selected Work chapters:** each project is its own tall section (at least one viewport high).
+  - The project number ("01") and title stick: in a left column on desktop (`md` and up), and in a slim band under the header on mobile. They stay put while you scroll through that project.
+  - The details flow beside or under the title: tagline, Problem, What I built, My contribution, Stack, Result, the screenshot placeholder, then the GitHub and Live buttons. Each item reveals as it scrolls into view: `useScroll({ target: item, offset: ["start 90%", "start 60%"] })` → opacity 0 → 1 and translateY 24px → 0. The screenshot rises 32px.
+  - Details never sit inside a pinned, fixed-height panel, so long text can't be clipped on small screens.
+  - Keyboard: tabbing to a button scrolls it into view, which reveals it.
 - **Alpona dividers:** between sections, a brook-green stroke draws from 0% to 100% as the divider crosses the middle of the viewport. Scroll-linked, not time-based.
 - **My Story vine:** the vine stroke draws as the reader scrolls through the section. Each chapter's lotus fills (petal to rose) when its node enters the viewport. Each lotus animates once.
 - **Reveal:** text blocks fade in with 16px rise, once, when 20% visible. No re-trigger on scroll up.
@@ -44,15 +52,19 @@ When `prefers-reduced-motion: reduce`:
 - Skip preloader. Show hero immediately.
 - Stroke draws render fully drawn (static): alpona dividers, the vine and the lotuses.
 - No vine animation. All three chapters visible at once.
-- Reveal becomes a plain opacity change with no movement, or none.
+- Selected Work: every detail, screenshot and button visible; no reveal. Sticky title and number stay (that's layout, not movement).
+- No scroll-progress line.
 - No looping or autoplay motion anywhere.
 
-Implement with one shared hook in `lib/` and CSS media query fallback.
+Implement with one shared hook in `lib/` (reduced motion via Motion's `useReducedMotion`, plus a mounted flag) and a CSS media query fallback.
+
+## No JavaScript
+- Scroll-linked components render their final, fully visible state on the server. Motion styles are applied only after hydration, and only when motion is allowed. Content is never hidden waiting for JS.
 
 ## Performance budgets (targets, verify in Phase 6)
 - Preloader and hero LCP: under 2.5s on a mid-range phone on 4G (Lighthouse mobile).
 - Cumulative Layout Shift: under 0.05.
-- Total JS on first load (gzipped): under 150 KB, including Motion. Check after Phase 3.
+- Total JS on first load (gzipped): under 150 KB, including Motion. Check in Phase 4, when Motion is first used.
 - Animated elements: at most ~10 on screen at once. No animation of more than 2 large SVGs at the same time.
 - Animation frame budget: 60fps on mid-range Android. Only `transform` and `opacity` animated.
 - Each alpona or lotus SVG: under 20 KB. Preloader lotus under 10 KB.

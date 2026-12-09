@@ -36,19 +36,20 @@ Work one phase at a time. Each phase ends with a check. Do not start the next ph
   - Add the portrait placeholder until Vedii provides the image.
 - **Done when:** Preloader plays once, hero appears after it, reduced-motion path works, and LCP is within the budget in `Motion.md`.
 
-## Phase 4: Sections
-- **Goal:** Selected Work and the other content sections, built from `content/`.
+## Phase 4: Selected Work scroll chapters
+- **Goal:** The five projects as tall scroll chapters, plus the remaining simple chapters, on one continuous page.
 - **Tasks:**
-  - Build `SelectedWork`, `WorkCard` and `CaseStudy` for the 5 projects.
-  - Build `Certificates` with placeholder slots.
-  - Build `Contact` and footer.
-  - Add sticky nav with anchor links and the skip link.
+  - Build `WorkChapter` for each project in `content/work.ts` (Pengu, Finora, Veyra, Nikot-e-Metro, Aptly): sticky title and project number; details (tagline, problem, built, contribution, stack, result), screenshot placeholder and GitHub / Live buttons revealed with Motion `useScroll` (transform and opacity only). Spec in `Motion.md`.
+  - Show draft fields with a dev-only "draft from README, confirm" tag and unknown fields with the "TODO: ask Vedii" tag.
+  - Add the thin Petal Dust scroll-progress line at the top.
+  - Build `Certificates` (placeholder slots) and `Contact` + footer as full-height chapters.
   - Add alpona section dividers with scroll-driven stroke draw.
-  - Section titles use `SectionHeading` (plain Cormorant 600).
-- **Done when:** Every section renders from `content/`, each case study has all 5 fields or a visible TODO, and the keyboard and mobile passes are clean.
+  - Section titles use `SectionHeading` (plain Cormorant 600). Header anchors now land on real sections.
+  - Reduced motion and no JS: everything visible, no scroll-linked movement.
+- **Done when:** All five chapters render from `content/work.ts` with working GitHub and Live links; everything is readable by scrolling alone (no tabs, carousels, click-to-reveal or modals); Finora's contribution reads as demo video and pitch speech; reduced-motion and no-JS views show all content; CLS stays 0; first-load JS within budget; keyboard and mobile passes are clean.
 
 ## Phase 5: My Story
-- **Goal:** Three chapters on one continuous vine, one lotus per chapter.
+- **Goal:** Three chapters on one long continuous vine that draws as you scroll, one lotus per chapter.
 - **Tasks:**
   - Build the vine SVG that draws as the user scrolls.
   - Build `StoryChapter` for Education, Build with Gemma buildathon and Hackrit.
