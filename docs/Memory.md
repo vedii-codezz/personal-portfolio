@@ -2,6 +2,17 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Phase 5 step B re-checked (no code changes)
+- Vedii re-sent the step-B brief. Everything it asks for was already in `0a10be9`, so no site code changed; the checks were re-run instead.
+- Production build, Chrome:
+  - 1440px: 19 items in 4 groups, 4 columns, 6 dividers, year "© 2026", no horizontal overflow.
+  - Header Stack and Contact links both land 64px from the top.
+  - 390px: 1 column, no overflow, the email wraps before "@".
+- JS first load: 6 chunks. 150.2 KB transferred with gzip (local `next start`), about 127 KB with Brotli (what Vercel serves). Under the 150 KB budget on Vercel, but with no headroom if measured with gzip.
+- Only console error: `/favicon.ico` 404. Open question: favicon.
+- `.playwright-mcp/` (browser-check output) added to `.gitignore`.
+- Lint and build pass.
+
 ## 2026-12-09: Phase 5 step B refined (dividers, Tech Stack, Contact, footer)
 - This answers the step-B open question: Vedii specified step B, so the early build was refined to the new spec rather than rebuilt. My Story untouched.
 - **Dividers:** the centre diamond is replaced by the preloader's one-stroke lotus, scaled to about 26px, in Petal Dust with a faint Powder Rose fill. The arms (Pomelo Olive) now start beside the lotus.
@@ -188,6 +199,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "docs: Phase 5B re-check".
 - 2026-12-09: Commit "feat: Phase 5B dividers, stack, contact, footer".
 - 2026-12-09: Commit "feat: Phase 5A story scroll timeline".
 - 2026-12-09: Commit "feat: Phase 5 story, dividers, stack, contact".
@@ -222,6 +234,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Certificate files: BedantikaMondal-Buildathon and BedantikaMondal-Hackrit (linked from My Story chapters 2 and 3).
 - Confirm the My Story facts (tagged "from Vedii, confirm").
 - Resume PDF.
+- Favicon (currently 404s).
 - Meta description and location.
 - Custom domain and GitHub repo name.
 - Alpona motif: traditional pattern or custom drawing?
