@@ -3,136 +3,61 @@
 ## Concept
 **Lotus and alpona, editorial.** Alpona is the rice-paste floor art drawn at Bengali thresholds and festivals: pale single-stroke lines on an earthen floor, symmetrical, hand-made. The site borrows that line language (single strokes, petal curves, radial symmetry, lotus buds) and sets it on a calm editorial layout.
 
-Feel: calm, warm, crafted. Generous margins. **One accent per screen**: at any scroll position, only one rose-coloured element should draw the eye.
+Feel: calm, warm, crafted. Generous margins. **One accent per screen**: at any scroll position, only one `accent` element should draw the eye.
 
-## Palette
+## Palette (replaced 2026-12-09: five colours, two themes)
 
-Use **only** these 27 colours. No Tailwind default colours, no other hex values.
+Use **only** these 5 colours, in both themes. No white, no black, no grey, no Tailwind defaults, no other hex. Soft tints exist only as `color-mix()` or opacity of these five. The old 27-colour palette is gone.
 
-### Tokens (kebab-case, Tailwind v4 theme)
-| Name | Token | Hex | Role |
+| Name | Token | Hex |
+|---|---|---|
+| Olive | `olive` | #6C714F |
+| Rose | `rose` | #D2A7A7 |
+| Rust | `rust` | #6D382B |
+| Tan | `tan` | #A18261 |
+| Maroon | `maroon` | #3D1515 |
+
+**Honest tradeoff:** the light theme is a rosy mid-tone, not near-white, because white isn't in the palette. No lighter colour is added.
+
+### Mix (60 / 30 / 10)
+- 60% `bg` and `surface`, 30% `fg` and `muted`, 10% `accent` and decoration (`deco`, `deco-2`).
+
+### Semantic tokens (components use only these)
+Defined per theme in `app/globals.css` and exposed as Tailwind colours (`bg-bg`, `text-fg`, `border-line`, …). The five palette utilities exist but components may not use them (checked by `scripts/check-colors.mjs`).
+
+| Token | Light | Dark | Use |
 |---|---|---|---|
-| Ivory Bloom | `ivory-bloom` | #FFF0F5 | Background (primary) |
-| Honey Oatmilk | `honey-oatmilk` | #F5EDD9 | Background (alternate sections) |
-| Chalk | `chalk` | #E3D6BF | Background, borders, card edges |
-| Waterlight | `waterlight` | #E5D8C9 | Background (quiet panels) |
-| Espresso | `espresso` | #482226 | Body text on light, dark sections |
-| Rose Ink | `rose-ink` | #3A071F | Body text on light, darkest sections |
-| Wineblossom | `wineblossom` | #621841 | Headings, links, primary buttons, dark sections |
-| Cacao Bark | `cacao-bark` | #4A2C2A | Secondary text, dark sections |
-| Petal Dust | `petal-dust` | #B65A7C | Lotus, ornaments, fills, large text only |
-| Thulian Pink | `thulian-pink` | #B5728A | Lotus, fills, large text on Ivory/Honey only |
-| Amaranth | `amaranth` | #933B5B | Accent text (passes AA on all light bgs), hover |
-| Powder Rose | `powder-rose` | #E2A6BA | Lotus, ornaments, fills. Never text on light |
-| Olive Grove | `olive-grove` | #595528 | Leaf and water details only |
-| Pomelo Olive | `pomelo-olive` | #9F9679 | Leaf and water details only |
-| Brook Green | `brook-green` | #AABAAE | Leaf and water details only |
-| Blush Wine | `blush-wine` | #6F1F3B | Reserved. No role yet. TODO: ask Vedii before use |
-| Desert Rose | `desert-rose` | #E8CFC8 | Reserved. TODO: ask Vedii before use |
-| Mauve Ash | `mauve-ash` | #C99A92 | Reserved. TODO: ask Vedii before use |
-| Marsala | `marsala` | #7A4E4A | Reserved. TODO: ask Vedii before use |
-| Carafe | `carafe` | #1E1A1A | Reserved. TODO: ask Vedii before use |
-| Dusty Rose | `dusty-rose` | #BA7D7D | Reserved. TODO: ask Vedii before use |
-| Dark Coffee | `dark-coffee` | #2E2418 | Reserved. TODO: ask Vedii before use |
-| Wine Plum | `wine-plum` | #762937 | Reserved. TODO: ask Vedii before use |
-| Peach Fuzz | `peach-fuzz` | #FFD2BE | Reserved. TODO: ask Vedii before use |
-| Light Coral | `light-coral` | #E5938F | Reserved. TODO: ask Vedii before use |
-| Pondstone | `pondstone` | #BFAA8F | Reserved. TODO: ask Vedii before use |
-| Silvermist | `silvermist` | #AFAFAB | Reserved. TODO: ask Vedii before use |
+| `bg` | Rose | Maroon | Page background |
+| `surface` | Rose 88% + Tan | Maroon 88% + Rust | Cards, tags, frames |
+| `fg` | Maroon | Rose | Body text, headings, links, primary button fill |
+| `muted` | Maroon 85% + Rose | Rose 85% + Maroon | Secondary text, labels, captions |
+| `accent` | Rust | Tan | Large text (24px+, or 18.66px bold), UI: focus ring, progress, underlines, borders. Never small text |
+| `line` | Tan 60% + Rose | Rust 60% + Maroon | Hairlines, borders |
+| `deco` | Olive | Olive | Line art, ornaments (decoration only) |
+| `deco-2` | Tan | Rust | Secondary ornament strokes and fills (decoration only) |
+| `lotus-*` | see Loading page lotus | | The loading lotus (3D and SVG) |
 
-### Mix
-- ~60% light: Ivory Bloom, Honey Oatmilk, Chalk, Waterlight
-- ~30% wine and ink: Espresso, Rose Ink, Wineblossom, Cacao Bark
-- ~10% rose: Petal Dust, Thulian Pink, Amaranth, Powder Rose
-- Olive Grove, Pomelo Olive and Brook Green appear only as thin leaf, stem and water lines. They never fill an area and never carry text.
+### Contrast (verified, WCAG 2.x; also enforced by `npm run lint`)
+Mixes are `color-mix(in srgb, …)`, so the numbers are exact.
 
-### Contrast (computed, WCAG 2.x relative luminance)
-AA body text needs 4.5:1. Large text (24px+, or 18.66px+ bold) needs 3:1. "Decor only" means it must not carry text.
+| Pair | Light | Dark | Allowed for |
+|---|---|---|---|
+| fg on bg | 7.46 | 7.46 | Body text (AAA) |
+| fg on surface | 7.05 | 7.07 | Body text |
+| muted on bg | 5.62 | 5.77 | Body text |
+| muted on surface | 5.30 | 5.46 | Body text |
+| bg on fg (primary button) | 7.46 | 7.46 | Body text |
+| accent on bg | 4.37 | 4.47 | Large text and UI only (3:1) |
+| accent on surface | 4.12 | 4.23 | Large text and UI only |
+| deco on bg | 2.39 | 3.12 | Decoration only |
+| deco-2 on bg | 1.67 | 1.71 | Decoration only |
 
-#### Dark text on light backgrounds
-| Text \ Background | Ivory Bloom | Honey Oatmilk | Chalk | Waterlight |
-|---|---|---|---|---|
-| Espresso #482226 | 12.4 AAA | 11.7 AAA | 9.6 AAA | 9.8 AAA |
-| Rose Ink #3A071F | 15.5 AAA | 14.6 AAA | 11.9 AAA | 12.2 AAA |
-| Wineblossom #621841 | 11.0 AAA | 10.4 AAA | 8.5 AAA | 8.7 AAA |
-| Cacao Bark #4A2C2A | 11.3 AAA | 10.7 AAA | 8.7 AAA | 8.9 AAA |
+- Body text pairs must be 4.5:1 or better: `scripts/check-colors.mjs` (run by `npm run lint` and before `npm run build`) recomputes the body-text pairs from `globals.css` and fails under 4.5. It also fails on any hex outside the five, on palette utilities in components, and on raw hex outside `app/globals.css`, `lib/palette.ts` (values for generated images and theme-color, checked equal to globals.css) and `app/icon.svg`.
+- **Buttons:** labels are Lora 18px semibold, which is not "large" in WCAG terms, so the primary button is `fg` fill with `bg` text (7.46), not the accent; the accent is its hover ring.
 
-#### Accent text on light backgrounds
-| Text \ Background | Ivory Bloom | Honey Oatmilk | Chalk | Waterlight |
-|---|---|---|---|---|
-| Petal Dust #B65A7C | 4.0 Large only | 3.8 Large only | 3.1 Large only | 3.2 Large only |
-| Thulian Pink #B5728A | 3.3 Large only | 3.1 Large only | 2.6 Decor only | 2.6 Decor only |
-| Amaranth #933B5B | 6.3 AA | 6.0 AA | 4.9 AA | 5.0 AA |
-| Powder Rose #E2A6BA | 1.8 Decor only | 1.7 Decor only | 1.4 Decor only | 1.4 Decor only |
-
-#### Light and accent text on dark backgrounds
-| Text \ Background | Espresso | Rose Ink | Wineblossom | Cacao Bark |
-|---|---|---|---|---|
-| Ivory Bloom #FFF0F5 | 12.4 AAA | 15.5 AAA | 11.0 AAA | 11.3 AAA |
-| Honey Oatmilk #F5EDD9 | 11.7 AAA | 14.6 AAA | 10.4 AAA | 10.7 AAA |
-| Chalk #E3D6BF | 9.6 AAA | 11.9 AAA | 8.5 AAA | 8.7 AAA |
-| Waterlight #E5D8C9 | 9.8 AAA | 12.2 AAA | 8.7 AAA | 8.9 AAA |
-| Powder Rose #E2A6BA | 6.8 AA | 8.5 AAA | 6.0 AA | 6.2 AA |
-| Thulian Pink #B5728A | 3.7 Large only | 4.7 AA | 3.3 Large only | 3.4 Large only |
-| Petal Dust #B65A7C | 3.1 Large only | 3.9 Large only | 2.7 Decor only | 2.8 Decor only |
-
-Rules from the table:
-- Body text: Espresso or Rose Ink on light. Ivory Bloom or Honey Oatmilk on dark.
-- Accent text at body size: Amaranth on light, Powder Rose on dark.
-- Petal Dust: large text and fills only (4.0:1 on Ivory Bloom). Never on Wineblossom or Cacao Bark.
-- Powder Rose: never text on light backgrounds.
-- Lotus and alpona art are decorative (`aria-hidden`), so their contrast is not a WCAG requirement. Keep them legible anyway: on Chalk or Waterlight, use Petal Dust rather than Powder Rose.
-
-### CSS (Tailwind v4, `app/globals.css`)
-The `@theme` block is the single source: Tailwind generates the CSS variables (`--color-rose-ink`) and utilities (`bg-rose-ink`, `text-rose-ink`) from it. `--color-*: initial` removes Tailwind's default palette so only our colours exist.
-
-```css
-@import "tailwindcss";
-
-@theme {
-  --color-*: initial;
-
-  --color-rose-ink: #3A071F;
-  --color-blush-wine: #6F1F3B;
-  --color-petal-dust: #B65A7C;
-  --color-powder-rose: #E2A6BA;
-  --color-ivory-bloom: #FFF0F5;
-  --color-desert-rose: #E8CFC8;
-  --color-mauve-ash: #C99A92;
-  --color-marsala: #7A4E4A;
-  --color-cacao-bark: #4A2C2A;
-  --color-carafe: #1E1A1A;
-  --color-honey-oatmilk: #F5EDD9;
-  --color-dusty-rose: #BA7D7D;
-  --color-olive-grove: #595528;
-  --color-dark-coffee: #2E2418;
-  --color-wine-plum: #762937;
-  --color-peach-fuzz: #FFD2BE;
-  --color-light-coral: #E5938F;
-  --color-espresso: #482226;
-  --color-amaranth: #933B5B;
-  --color-thulian-pink: #B5728A;
-  --color-brook-green: #AABAAE;
-  --color-chalk: #E3D6BF;
-  --color-pomelo-olive: #9F9679;
-  --color-pondstone: #BFAA8F;
-  --color-waterlight: #E5D8C9;
-  --color-silvermist: #AFAFAB;
-  --color-wineblossom: #621841;
-}
-
-@theme inline {
-  /* semantic aliases, so components say what, not which colour */
-  --color-bg: var(--color-ivory-bloom);
-  --color-surface: var(--color-honey-oatmilk);
-  --color-border: var(--color-chalk);
-  --color-text: var(--color-espresso);
-  --color-heading: var(--color-wineblossom);
-  --color-accent: var(--color-amaranth);
-  --color-ornament: var(--color-petal-dust);
-  --color-focus: var(--color-wineblossom);
-}
-```
+### Theme
+- Default follows `prefers-color-scheme`. A sun/moon toggle in the nav saves the choice in `localStorage` (`theme`). An inline script sets `html[data-theme]` before first paint (no flash) and keeps `<meta name="theme-color">` in step. Without JS, the CSS media query picks the theme.
+- A theme change transitions background and text colour over 200ms; instant under reduced motion.
 
 ## Typography
 
@@ -144,7 +69,7 @@ The `@theme` block is the single source: Tailwind generates the CSS variables (`
 
 - Cormorant has real capitals, so headings use normal mixed or title case ("Selected Work").
 - Headings: Cormorant 600 by default, 700 allowed for extra weight. Never Cormorant for body text.
-- Body: **Lora 18px, weight 400, line-height 1.7**, Espresso or Rose Ink on light backgrounds.
+- Body: **Lora 18px, weight 400, line-height 1.7**, `fg` (Maroon in light, Rose in dark).
 - Minimum size for any text, including captions and labels: **16px**. Tailwind's `text-xs` and `text-sm` are removed.
 - Theme tokens: `--font-heading` (Cormorant) and `--font-body` (Lora), so `font-heading` / `font-body`.
 - `font-synthesis: none`: both families ship real weights and italics.
@@ -178,7 +103,7 @@ The `@theme` block is the single source: Tailwind generates the CSS variables (`
 
 ### `/type-specimen` page
 `app/type-specimen/page.dev.tsx`. Unlinked, `robots: noindex, nofollow`, excluded from the sitemap. Dev only: available in `npm run dev`, left out of the production build. Shows:
-- Hero name and section titles in plain Cormorant Garamond 600, on Ivory Bloom and on Wineblossom.
+- Hero name and section titles in plain Cormorant Garamond 600, in `fg`, in both themes.
 - A short note that letter ornaments are deferred.
 - Body comparison: Lora (chosen) and Source Serif 4 (alternative, loaded only on this page) at 17, 18 and 20px, weight 400, line-height 1.7, plus italic and 600.
 - UI primitives: caption, buttons, link, tags, plain section heading.
@@ -197,44 +122,42 @@ Keep or delete after the body font is confirmed: TODO: ask Vedii.
 - `full`: buttons, pills
 
 ## Borders and shadows
-- 1px Chalk borders. At most one soft shadow: `0 1px 2px rgb(72 34 38 / 0.08)` (Espresso at 8%).
+- 1px `line` borders. At most one soft shadow: `0 1px 2px` Maroon at 10% (`color-mix`).
 - No glow, no coloured shadows, no gradients on text.
 
 ## Component styles
-- **Button primary:** Wineblossom fill, Ivory Bloom text, Lora 18px weight 600, padding 14px 24px, radius full. Hover: Rose Ink fill. Focus: 2px Wineblossom outline, 3px offset.
-- **Button secondary:** transparent, 1px Wineblossom border, Wineblossom text. Hover: Honey Oatmilk fill.
-- **Button on dark:** Ivory Bloom fill, Wineblossom text. Focus outline Powder Rose.
-- **Link:** Wineblossom text, 1px underline, offset 4px. Hover: Amaranth.
-- **Tag:** Honey Oatmilk fill, Espresso text, radius sm, Lora 16px.
-- **WorkCard:** Ivory Bloom, 1px Chalk border, radius md, padding 32px. Title Cormorant 600, `text-h3`. Hover: top rule turns Petal Dust.
-- **Section divider:** Brook Green or Pomelo Olive alpona line, 1px, drawn on scroll.
-- **Story lotus:** Petal Dust and Thulian Pink petals, Powder Rose fill, Olive Grove stem.
-- **Dark section:** Rose Ink or Espresso background, Ivory Bloom text, Powder Rose accents.
+- **Button primary:** `fg` fill, `bg` text (7.46), Lora 18px weight 600, padding 14px 24px, radius full. Hover: 2px `accent` ring. Focus: 2px `accent` outline, 3px offset.
+- **Button secondary:** transparent, 1px `fg` border, `fg` text. Hover: `surface` fill.
+- **Link:** `fg` text, 1px underline, offset 4px. Hover: `accent` underline.
+- **Tag / stack chip:** `surface` fill, `fg` text, radius sm, Lora 16px.
+- **Small labels (eyebrows):** `muted`, never `accent` (too little contrast at 16px).
+- **Large numerals and the loading prompt:** `accent` (large text).
+- **Section divider:** `deco` alpona line, 1px, drawn on scroll; `deco-2` fills.
+- **Theme toggle:** sun/moon icon button in the nav, 44px target, `fg` icon, `accent` focus ring.
 
 ## Imagery
-- Portrait: natural light, Ivory or Honey background, no filters. Placeholder until supplied.
-- Screenshots: Chalk-bordered frame, radius md, Lora italic caption (16px).
-- Illustrations: SVG only. Single line colour plus at most one rose fill.
+- Portrait: natural light, no filters, on a `surface` frame.
+- Screenshots: `line`-bordered frame, radius md, Lora italic caption (16px).
+- Illustrations: SVG only. `deco` line colour plus at most one `deco-2` fill.
 
 ## Loading page lotus (Phase 8, reworked 2026-12-09)
 Our own procedural lotus, after two reference images Vedii gave (a pearl-white lotus with gold rims, a pink lotus with layered petals). Not copied from either.
 
-- **First paint:** the Ivory Bloom overlay with a tiny pulsing Petal Dust ring in the centre, until the 3D bud is ready (about 0.5 to 1s).
-- **Layout:** full-screen Ivory Bloom overlay, lotus centred in a square box of `min(78vw, 56svh, 34rem)`. A soft elliptical shadow (CSS radial gradient of Espresso at low alpha via `color-mix`) sits under it. "Scroll To Load More" near the bottom centre, Skip bottom right.
+- **First paint:** the `bg` overlay with a tiny pulsing `accent` ring in the centre, until the 3D bud is ready (about 0.5 to 1s).
+- **Layout:** full-screen `bg` overlay, lotus centred in a square box of `min(78vw, 56svh, 34rem)`. A soft elliptical shadow (`--lotus-shadow`, a `color-mix`) sits under it. "Scroll To Load More" near the bottom centre, Skip bottom right.
 - **Shape, five layers, outside in:** 4 broad base petals lying nearly flat; 6 large cupped petals leaning out; 6 mid petals more upright; 5 tall inner petals nearly closed; a small closed bud in the centre. Each layer is offset by half a step so petals interleave. Match the pink reference lotus, not a star or a lily.
 - **Petal (reworked 2026-12-09, after Vedii's video review: the first version read as flat pointy stars):** a smooth, broad, cupped ovate petal from a parametric surface, 24 segments along the length and 12 across. Width profile is a superellipse, widest at about 40% of the length, with a rounded, softly pointed tip and a narrow base. A real cup across the width and a lengthwise curve: outer layers lie nearly flat with a slight tip curl out; inner layers curve in and stay upright. Smooth shading (computed vertex normals).
-- **Centre:** a small stamen crown around the bud, visible once open, and a warm glow (Honey Oatmilk light) that grows with the fill.
-- **Colour:**
-  - Bloom: pearl, near-white Ivory Bloom, glossy.
-  - Fill: a colour front rises from base to tip, outer layers first. Base deep Petal Dust, fading to light Powder Rose at the tip; the inner layers and the bud lighten toward Ivory Bloom at the tip. (Vedii's brief said "deep Powder Rose at the base, lighter Petal Dust at the tip"; in our palette Petal Dust is the deeper of the two, so the lightness was followed, not the names. To confirm.)
-  - Polish (2026-12-09, orbit rework): the gradient spans the whole petal; tips lighter and warmer (toward Honey Oatmilk). Softness is faked on opaque petals: a soft fresnel brightening toward Ivory Bloom at grazing angles, and a gentle sheen from satin roughness. No dark edge shading.
-  - One soft darker midrib streak up the middle of each petal (no side veins).
-- **No outlines (2026-12-09):** no rim, edge or outline lines on the petals, in 3D or SVG. Stamens: Pomelo Olive (no gold token; Pondstone is reserved).
+- **Centre:** a small stamen crown around the bud, visible once open, and a warm glow (the `--lotus-pearl` light) that grows with the fill.
+- **Colour (five-colour palette, 2026-12-09; tokens `--lotus-*`, read live by the 3D worker on theme change):**
+  - **Light (on Rose):** bud before the fill Tan 75% + Rose; base Maroon 50% + Rust; tip Rose 55% + Tan, warming toward Tan at the very tip; so the petals stand out darker than the Rose background. Pearl Tan with a Tan-to-Rose glow; seed pod (stamen crown) Olive; lights tinted Rose; shadow Maroon at 16%.
+  - **Dark (on Maroon):** bud Rose 70% + Tan; base Rust; tip Rose; pearl Tan, glow Tan to Rose; seed pod Olive; lights tinted Rose; shadow Rust at 40%.
+  - A colour front rises from base to tip, outer layers first; one soft darker midrib streak; a fresnel brightening toward Rose at grazing angles. No dark edge shading.
+- **No outlines (2026-12-09):** no rim, edge or outline lines on the petals, in 3D or SVG.
 - **3D material:** `MeshStandardMaterial`, opaque (opacity 1, depth write on, so no sorting seams between overlapping petals), satin roughness 0.6, no hard speculars, smooth vertex normals, 24×12 segments. Hemisphere, key and a gentle rim light, plus the warm centre light. Antialiasing on, devicePixelRatio capped at 2. No environment map.
-- **Pearl (detailed 2026-12-09):** the visual anchor the petals orbit, at the centre, about the size of the centre bud. A smooth sphere (radius 0.11, 32×24 segments) in Honey Oatmilk (the warm tan token) mixed 30% toward Ivory Bloom, lit from inside by a soft Powder Rose emissive; around it a radial glow sprite (0.85 wide): a warm core (Honey Oatmilk with 35% Powder Rose), then Powder Rose mixed 20 to 50% toward Ivory Bloom fading to transparent. An Ivory Bloom core vanished against the Ivory Bloom background, so the glow is tinted. Colours from theme tokens only; the glow texture is drawn in code (no texture files). No outline, no hard edge. Very slow 4s pulse. Every petal's ellipse is centred on it; petals pass in front of and behind it, nearer ones larger and brighter, farther ones smaller and softer.
+- **Pearl (detailed 2026-12-09; colours from the five-colour palette):** the visual anchor the petals orbit, at the centre, about the size of the centre bud. A smooth sphere (radius 0.11, 32×24 segments) in `--lotus-pearl` (Tan), lit from inside by a soft `--lotus-glow` emissive; around it a radial glow sprite from `--lotus-pearl` to `--lotus-glow` to transparent, drawn in code. No outline, no hard edge. Very slow 4s pulse. Every petal's ellipse is centred on it; petals pass in front of and behind it, nearer ones larger and brighter, farther ones smaller and softer.
 - **Orbit:** each petal on its own ellipse (semi-major about 1.3 to 2.3 lotus radii, flattened 35 to 70%, own tilt and phase): a soft halo or galaxy around the pearl. The 3D canvas covers the whole viewport square during the orbit so petals are never cut at a box edge.
-- **SVG fallback (never shown to capable browsers; no strokes since 2026-12-09: smooth gradient fills only, the burst cloud turns around a pearl circle as its orbit):** the same five layers in a three-quarter side view, each petal a teardrop path with a linear gradient (ivory to rose, by layer) over a pearl base and a Pomelo Olive hairline stroke.
-- **Prompt:** "Scroll To Load More" in Cormorant Garamond italic, Amaranth (AA at body size on Ivory Bloom), 1.5rem, with a small chevron below. A real button.
+- **SVG fallback (never shown to capable browsers; no strokes since 2026-12-09: smooth gradient fills only, the burst cloud turns around a pearl circle as its orbit):** the same five layers in a three-quarter side view, each petal a teardrop path with a linear gradient (`--lotus-base` to `--lotus-tip`) over a pearl base and a Pomelo Olive hairline stroke.
+- **Prompt:** "Scroll To Load More" in Cormorant Garamond italic, `accent` at 1.5rem (24px: large text, 4.37 light / 4.47 dark); Skip in `fg`, with a small chevron below. A real button.
 - **One accent per screen:** the overlay is its own screen; the lotus is the accent.
 
 ## Open design questions
@@ -242,6 +165,8 @@ Our own procedural lotus, after two reference images Vedii gave (a pearl-white l
 - Roles for the 12 reserved colours, or leave them unused.
 
 ## Deferred: letter ornaments (revisit after launch)
+
+(Colour names below are from the old palette; with the five-colour palette, Petal Dust and Powder Rose read as `deco` and `deco-2`.)
 
 > **Status: deferred (2026-12-09).** Not in any phase, task or "done when" check. Headings are plain Cormorant Garamond 600. The code is kept in the repo, unused: `components/illustrations/ornaments.tsx`, `components/typography/OrnamentedHeading.tsx`, `content/ornaments.ts`. The spec below is kept as it was when shelved, so the feature can be picked up again. If it is revisited, the artwork stays our own, never copied from the reference image.
 >

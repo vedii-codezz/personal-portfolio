@@ -131,6 +131,12 @@ Split into two steps on 2026-12-09.
 - A smooth sphere plus a radial glow sprite at the orbit centre, in the worker scene (no dependency, no texture files); theme tokens only; fades in over 0.6s with the burst, 4s pulse, fades out over the last third of the orbit. SVG fallback: a circle with a radial-gradient glow, same timing, transform and opacity only. Reduced motion: still pearl, no pulse. Nothing else in the sequence changes.
 - **Done when:** a 3-frame strip (burst, orbit mid, orbit late with the pearl fading) is approved; Lighthouse mobile ×3; frame timings at 390 and 1440px; lazy chunk under 120 KB brotli.
 
+## Five-colour palette and themes (asked by Vedii 2026-12-09)
+- Replace the 27-colour palette with Olive, Rose, Rust, Tan, Maroon in light and dark themes; semantic tokens only in components; contrast check in lint and build.
+- Sun/moon theme toggle in the nav (system default, stored choice, no flash, theme-color meta, 200ms colour transition, instant under reduced motion).
+- Loading page, 3D lotus (live on theme change), SVG fallback, ornaments, work visuals, Pengu mark, stack chips, certificates, footer and favicon on the new tokens.
+- **Done when:** contrast table for every text pair in both themes; Lighthouse accessibility 100 in both themes (mobile ×3); screenshots of hero, a project chapter, My Story and the loading lotus in both themes at 390 and 1440px; old tokens and dead code removed; lint and build.
+
 ## Phase 7: Deploy (launch checks run with Phase 6; the custom domain and final smoke test wait for Vedii)
 - **Goal:** Live on Vercel.
 - **Tasks:**

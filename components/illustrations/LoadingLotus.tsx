@@ -19,7 +19,8 @@ const LAYERS = [
 const petal = (l: number, w: number) =>
   `M0 0C${w * 1.15} ${-l * 0.12} ${w * 0.95} ${-l * 0.62} 0 ${-l}C${-w * 0.95} ${-l * 0.62} ${-w * 1.15} ${-l * 0.12} 0 0Z`;
 
-const stop = (offset: number, token: string) => <stop offset={offset} style={{ stopColor: `var(--color-${token})` }} />;
+// colours from the theme's --lotus-* tokens (app/globals.css), so the fallback follows light and dark
+const stop = (offset: number, token: string, opacity = 1) => <stop offset={offset} style={{ stopColor: `var(--lotus-${token})`, stopOpacity: opacity }} />;
 
 // Stamen crown: small anthers fanning above the centre (dots only: no strokes).
 const STAMENS = [-20, -14, -8, -3, 3, 8, 14, 20].map((x) => [x, -24 - (20 - Math.abs(x)) * 0.35]);
@@ -32,29 +33,31 @@ export function LoadingLotus() {
         {LAYERS.map((layer, i) => (
           <path key={i} id={`lotus-p${i}`} d={petal(layer.l, layer.w)} />
         ))}
+        {/* before the fill: the bud colour */}
         <linearGradient id="lotus-pearl" x1="0" y1="1" x2="0" y2="0">
-          {stop(0, "honey-oatmilk")}
-          {stop(1, "ivory-bloom")}
+          {stop(0, "bud")}
+          {stop(1, "bud", 0.85)}
         </linearGradient>
-        {/* base deep, tip light; the inner layers lighten toward Ivory Bloom */}
+        {/* base deep, tip light, warming at the very tip */}
         <linearGradient id="lotus-rose" x1="0" y1="1" x2="0" y2="0">
-          {stop(0, "petal-dust")}
-          {stop(1, "powder-rose")}
+          {stop(0, "base")}
+          {stop(0.85, "tip")}
+          {stop(1, "warm")}
         </linearGradient>
         <linearGradient id="lotus-rose-inner" x1="0" y1="1" x2="0" y2="0">
-          {stop(0, "petal-dust")}
-          {stop(0.55, "powder-rose")}
-          {stop(1, "ivory-bloom")}
+          {stop(0, "base")}
+          {stop(0.6, "tip")}
+          {stop(1, "sheen")}
         </linearGradient>
         <radialGradient id="lotus-pearl-glow">
-          {stop(0, "ivory-bloom")}
-          {stop(0.2, "honey-oatmilk")}
-          <stop offset={0.5} style={{ stopColor: "var(--color-powder-rose)", stopOpacity: 0.6 }} />
-          <stop offset={1} style={{ stopColor: "var(--color-powder-rose)", stopOpacity: 0 }} />
+          {stop(0, "pearl")}
+          {stop(0.25, "glow", 0.85)}
+          {stop(0.55, "glow", 0.4)}
+          {stop(1, "glow", 0)}
         </radialGradient>
         <radialGradient id="lotus-glow">
-          {stop(0, "honey-oatmilk")}
-          <stop offset={1} style={{ stopColor: "var(--color-honey-oatmilk)", stopOpacity: 0 }} />
+          {stop(0, "pearl", 0.8)}
+          {stop(1, "pearl", 0)}
         </radialGradient>
       </defs>
       <g className="lotus-breathe">
@@ -62,7 +65,7 @@ export function LoadingLotus() {
           <g key={i} style={{ "--layer": i } as CSSProperties}>
             {i === 2 && <circle className="lotus-glow" cx="0" cy="-22" r="46" fill="url(#lotus-glow)" />}
             {i === 3 && (
-              <g className="lotus-crown fill-pomelo-olive">
+              <g className="lotus-crown fill-[var(--lotus-pod)]">
                 {STAMENS.map(([x, y]) => (
                   <circle key={x} cx={x} cy={y} r="2.2" />
                 ))}

@@ -159,18 +159,18 @@ export function Preloader({ children }: { children: ReactNode }) {
 
   return (
     <div ref={overlay} className="preloader fixed inset-0 z-50 touch-none overscroll-none">
-      <div className="loader-bg absolute inset-0 bg-ivory-bloom" />
+      <div className="loader-bg absolute inset-0 bg-bg" />
       <div aria-hidden="true" className="loader-lotus absolute inset-0 grid place-items-center">
         <div ref={stage} className="loader-stage relative size-[min(78vw,56svh,34rem)]">
           <div className="loader-shadow absolute inset-x-[12%] bottom-[22%] h-[12%] rounded-[50%]" />
-          <div className="loader-ring absolute inset-0 m-auto size-5 rounded-full border border-petal-dust" />
+          <div className="loader-ring absolute inset-0 m-auto size-5 rounded-full border border-accent" />
           {children}
         </div>
       </div>
       <button
         type="button"
         onClick={() => actions.current.go()}
-        className="loader-prompt absolute inset-x-0 bottom-[10svh] mx-auto flex min-h-11 w-fit flex-col items-center px-4 font-heading text-[1.5rem] text-amaranth italic"
+        className="loader-prompt absolute inset-x-0 bottom-[10svh] mx-auto flex min-h-11 w-fit flex-col items-center px-4 font-heading text-[1.5rem] text-accent italic"
       >
         Scroll To Load More
         <svg viewBox="0 0 16 10" className="loader-chevron mt-1 w-4" aria-hidden="true" focusable="false">
@@ -179,7 +179,7 @@ export function Preloader({ children }: { children: ReactNode }) {
       </button>
       <button
         type="button"
-        className="preloader-skip absolute right-6 bottom-6 min-h-11 px-3 text-meta text-cacao-bark underline underline-offset-4 md:right-12 md:bottom-10"
+        className="preloader-skip absolute right-6 bottom-6 min-h-11 px-3 text-meta text-fg underline underline-offset-4 md:right-12 md:bottom-10"
         onClick={() => actions.current.skip()}
       >
         Skip

@@ -2,7 +2,21 @@
 // (size, tab visibility, pausing, burst) and forwards them to lotus.worker.ts.
 import type { FromWorker, ToWorker } from "./lotus.worker";
 
-const TOKENS = ["ivory-bloom", "honey-oatmilk", "chalk", "petal-dust", "powder-rose", "pomelo-olive"];
+const TOKENS = ["bud", "base", "tip", "warm", "sheen", "pearl", "glow", "pod", "light"]; // --lotus-* in app/globals.css
+
+// The tokens are color-mix() expressions, so read them resolved: a probe element's computed colour
+// ("rgb(...)" or "color(srgb r g b)"), handed to the worker as rgb() strings.
+function readColours(probe: HTMLElement) {
+  return Object.fromEntries(
+    TOKENS.map((t) => {
+      probe.style.color = `var(--lotus-${t})`;
+      const v = getComputedStyle(probe).color;
+      const n = (v.match(/[\d.]+/g) ?? []).map(Number);
+      const rgb = v.startsWith("color(") ? n.slice(0, 3).map((x) => Math.round(x * 255)) : n.slice(0, 3);
+      return [t, `rgb(${rgb.join(",")})`];
+    }),
+  );
+}
 
 /** Mounts the lotus canvas into `stage`. `ready` fires when the bud is drawn and the device keeps up. */
 export function mountLotus(stage: HTMLElement, on: { ready(): void; fail(): void }) {
@@ -16,6 +30,8 @@ export function mountLotus(stage: HTMLElement, on: { ready(): void; fail(): void
     if (disposed) return;
     disposed = true;
     ro.disconnect();
+    mo.disconnect();
+    probe.remove();
     document.removeEventListener("visibilitychange", update);
     send({ type: "dispose" }); // the worker frees geometries, materials and renderer, then closes
     canvas.remove();
@@ -29,8 +45,10 @@ export function mountLotus(stage: HTMLElement, on: { ready(): void; fail(): void
   canvas.className = "pointer-events-none absolute top-1/2 left-1/2 size-[max(100vw,100svh)] -translate-1/2";
   stage.append(canvas);
   const offscreen = canvas.transferControlToOffscreen();
-  const style = getComputedStyle(document.documentElement);
-  const colours = Object.fromEntries(TOKENS.map((t) => [t, style.getPropertyValue(`--color-${t}`).trim()]));
+  const probe = document.createElement("span");
+  probe.hidden = true;
+  stage.append(probe);
+  const colours = readColours(probe);
   const size = () => canvas.clientWidth;
   // The scene frames the lotus at 1/1.8 of the canvas; zoom scales that to the box's real share.
   const zoom = () => (stage.clientWidth / Math.max(1, size())) * 1.8;
@@ -40,6 +58,10 @@ export function mountLotus(stage: HTMLElement, on: { ready(): void; fail(): void
 
   worker.onmessage = (e: MessageEvent<FromWorker>) => (e.data.type === "ready" ? on.ready() : fail());
   worker.onerror = fail;
+
+  // Theme change: repaint live.
+  const mo = new MutationObserver(() => send({ type: "colours", colours: readColours(probe) }));
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   const ro = new ResizeObserver(() => size() && send({ type: "size", size: size(), zoom: zoom(), room: room() }));
   ro.observe(stage);

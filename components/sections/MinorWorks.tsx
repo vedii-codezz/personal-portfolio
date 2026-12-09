@@ -11,16 +11,16 @@ export function MinorWorks() {
     <section id="minor" aria-labelledby="minor-title" className="py-24 md:py-32">
       <Container>
         <SectionHeading id="minor-title">Minor Project Works</SectionHeading>
-        <ul className="mt-12 border-t border-chalk">
+        <ul className="mt-12 border-t border-line">
           {minorProjects.map((p) => (
-            <li key={p.slug} className="border-b border-chalk">
+            <li key={p.slug} className="border-b border-line">
               <ScrollReveal className="grid gap-4 py-8 md:grid-cols-12 md:gap-8">
-                <h3 className="font-heading text-h3 font-semibold text-heading md:col-span-3">{p.title}</h3>
+                <h3 className="font-heading text-h3 font-semibold text-fg md:col-span-3">{p.title}</h3>
                 <div className="space-y-2 md:col-span-6">
                   <p className="max-w-[60ch]">
                     <FieldText field={p.summary} />
                   </p>
-                  <p className="text-meta text-cacao-bark">
+                  <p className="text-meta text-muted">
                     <FieldText field={p.stack} />
                   </p>
                 </div>

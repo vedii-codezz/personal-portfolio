@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint && node scripts/check-colors.mjs",
+    "prebuild": "node scripts/check-colors.mjs"
   },
   "dependencies": {
     "motion": "^15.0.2",

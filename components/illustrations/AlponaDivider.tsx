@@ -13,21 +13,21 @@ export function AlponaDivider() {
     <ScrollVar offset={["start 95%", "start 55%"]} className="flex justify-center py-4">
       <svg viewBox="0 0 280 32" className="w-64 md:w-80">
         <g transform={`translate(${140 - 60 * S} ${17 - 48 * S}) scale(${S})`}>
-          <path d={LOTUS} className="draw-dot fill-powder-rose" fillOpacity="0.35" />
+          <path d={LOTUS} className="draw-dot fill-deco-2" fillOpacity="0.35" />
           <path
             d={LOTUS}
             pathLength={1}
             fill="none"
             strokeWidth={1.1 / S}
             strokeLinejoin="round"
-            className="draw-path-early stroke-petal-dust"
+            className="draw-path-early stroke-deco"
           />
         </g>
-        <g fill="none" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="stroke-pomelo-olive">
+        <g fill="none" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="stroke-deco-2">
           <path pathLength={1} className="draw-path-late" d={ARM} />
           <path pathLength={1} className="draw-path-late" d={ARM} transform="matrix(-1 0 0 1 280 0)" />
         </g>
-        <g className="draw-dot fill-pomelo-olive">
+        <g className="draw-dot fill-deco-2">
           <circle cx="88" cy="25" r="1" />
           <circle cx="192" cy="25" r="1" />
           <circle cx="64" cy="7" r="1" />

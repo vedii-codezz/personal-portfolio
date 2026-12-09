@@ -189,5 +189,6 @@ These are Vedii's skills. They don't change this site's own stack (no GSAP here)
 - **Skip link:** Skip to content
 - **Loading page prompt (visible, a button):** Scroll To Load More (from Vedii, 2026-12-09)
 - **Loading page skip:** Skip (jumps to the end of the hero reveal)
+- **Theme toggle (aria-label, not visible):** "Dark theme" (pressed when dark). Labels written by Claude for accessibility; Vedii to confirm.
 - (The old "Loading" screen-reader label is gone: the prompt and Skip are the overlay's only accessible content.)
 - **Alt text rule:** every image gets alt text from this file. Project visuals are decorative illustrations (`alt=""`) or labelled placeholders.

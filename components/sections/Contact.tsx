@@ -6,7 +6,7 @@ import { site } from "@/content/site";
 const [user, domain] = site.email.split("@");
 
 const linkClass =
-  "font-heading font-semibold break-words text-wineblossom decoration-amaranth decoration-1 underline-offset-8 transition-colors duration-150 ease-out hover:underline focus-visible:underline";
+  "font-heading font-semibold break-words text-fg decoration-accent decoration-1 underline-offset-8 transition-colors duration-150 ease-out hover:underline focus-visible:underline";
 
 /** Large heading and serif text links. No form. */
 export function Contact() {
@@ -14,7 +14,7 @@ export function Contact() {
     <section id="contact" aria-labelledby="contact-title" className="flex min-h-[calc(100svh-4rem)] items-center py-24 md:py-40">
       <Container>
         <svg viewBox="0 0 120 96" aria-hidden="true" className="w-16 md:w-20">
-          <path d={LOTUS} fill="none" strokeWidth="1.6" strokeLinejoin="round" className="stroke-petal-dust" />
+          <path d={LOTUS} fill="none" strokeWidth="1.6" strokeLinejoin="round" className="stroke-deco" />
         </svg>
         <SectionHeading id="contact-title" className="mt-8 max-w-[22ch]">
           Have something in mind? Let’s make it real.

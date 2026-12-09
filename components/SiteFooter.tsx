@@ -9,7 +9,7 @@ const social = [
 ];
 
 const linkClass =
-  "inline-flex min-h-11 min-w-11 items-center justify-center text-meta text-espresso underline-offset-4 transition-colors duration-150 ease-out hover:text-amaranth hover:underline";
+  "inline-flex min-h-11 min-w-11 items-center justify-center text-meta text-fg underline-offset-4 transition-colors duration-150 ease-out hover:underline hover:decoration-accent";
 
 // Cached so the page can still be prerendered (Next 16 Cache Components); refreshed on rebuild/revalidate.
 async function Year() {
@@ -22,18 +22,18 @@ export function SiteFooter() {
     <footer className="pb-10">
       {/* thin alpona line echoing the preloader lotus */}
       <Container aria-hidden="true" className="flex items-center gap-3 pb-8">
-        <span className="h-px flex-1 bg-pomelo-olive" />
-        <span className="size-1 rounded-full bg-pomelo-olive" />
+        <span className="h-px flex-1 bg-deco-2" />
+        <span className="size-1 rounded-full bg-deco-2" />
         <svg viewBox="0 0 120 96" className="w-9">
-          <path d={LOTUS} fill="none" strokeWidth="2.5" strokeLinejoin="round" className="stroke-petal-dust" />
+          <path d={LOTUS} fill="none" strokeWidth="2.5" strokeLinejoin="round" className="stroke-deco" />
         </svg>
-        <span className="size-1 rounded-full bg-pomelo-olive" />
-        <span className="h-px flex-1 bg-pomelo-olive" />
+        <span className="size-1 rounded-full bg-deco-2" />
+        <span className="h-px flex-1 bg-deco-2" />
       </Container>
       <Container className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-3">
           <svg viewBox="0 0 120 96" aria-hidden="true" className="w-10">
-            <path d={LOTUS} className="fill-powder-rose stroke-petal-dust" fillOpacity="0.3" strokeWidth="2.5" strokeLinejoin="round" />
+            <path d={LOTUS} className="fill-deco-2 stroke-deco" fillOpacity="0.3" strokeWidth="2.5" strokeLinejoin="round" />
           </svg>
           <p className="text-meta">© <Year /> {site.fullName}</p>
         </div>

@@ -32,6 +32,7 @@ export type ToWorker =
   | { type: "init"; canvas: OffscreenCanvas; size: number; zoom: number; room: number; dpr: number; colours: Record<string, string> }
   | { type: "size"; size: number; zoom: number; room: number }
   | { type: "progress"; p: number }
+  | { type: "colours"; colours: Record<string, string> }
   | { type: "run"; run: boolean }
   | { type: "burst" }
   | { type: "dispose" };
@@ -141,7 +142,6 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
   r.setPixelRatio(Math.min(dpr, 2));
   r.setSize(size, size, false);
 
-  const colour = (name: string) => new Color(colours[name]); // theme CSS variables, converted to linear
   const keep = <T extends { dispose(): void }>(d: T) => (disposables.push(d), d);
 
   // The canvas is a viewport-sized square (room for the orbit); zoom keeps the lotus the size of its box.
@@ -154,44 +154,37 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
     camera.updateProjectionMatrix();
   };
   setZoom(zoom);
-  // Soft light: no hard speculars (satin roughness), a gentle rim from behind.
-  scene.add(new HemisphereLight(colour("ivory-bloom"), colour("ivory-bloom"), 0.95));
-  const key = new DirectionalLight(colour("ivory-bloom"), 1.6);
+  // Soft light: no hard speculars (satin roughness), a gentle rim from behind. Colours: paint() below.
+  const hemi = new HemisphereLight(0, 0, 1.15);
+  const key = new DirectionalLight(0, 1.9);
   key.position.set(1.2, 3.5, 5); // frontal enough to reach the undersides of the near petals
-  const rim = new DirectionalLight(colour("powder-rose"), 1.0);
+  const rim = new DirectionalLight(0, 1.0);
   rim.position.set(-2.5, 2, -4);
-  const glow = new PointLight(colour("honey-oatmilk"), 0, 1.8, 2); // warm centre: grows with the fill, then the pearl
+  const glow = new PointLight(0, 0, 1.8, 2); // warm centre: grows with the fill, then the pearl
   glow.position.copy(CENTRE);
-  scene.add(key, rim, glow);
+  scene.add(hemi, key, rim, glow);
 
   const spin = new Group();
   scene.add(spin);
 
   // Petals: opaque (depth write on: no sorting seams between overlapping petals). One material per layer
   // (its own fill progress), one mesh per petal with its own orbit.
-  const pearl = colour("ivory-bloom");
   type Petal = { mesh: Mesh; arm: number; layer: number; a: number; b: number; tilt: Euler; phase: number; speed: number; sx: number; sy: number; sz: number };
   const petals: Petal[] = [];
   const layerMats = LAYERS.map((layer, li) => {
     const geo = keep(petalGeometry(layer));
     const mat = keep(new MeshStandardMaterial({ roughness: 0.6, metalness: 0, side: DoubleSide }));
-    const uniforms = {
-      uFill: { value: 0 },
-      uPearl: { value: pearl },
-      // deep base (Petal Dust #B65A7C), light tip (Powder Rose #E2A6BA), warmer at the very tip
-      uBase: { value: colour("petal-dust") },
-      uTip: { value: colour("powder-rose").lerp(pearl, li > 2 ? 0.15 : 0.2) },
-      uWarm: { value: colour("honey-oatmilk") },
-    };
+    // bud colour before the fill; then deep base to light tip, warmer at the very tip (theme --lotus-*)
+    const uniforms = { uFill: { value: 0 }, uBud: { value: new Color() }, uSheen: { value: new Color() }, uBase: { value: new Color() }, uTip: { value: new Color() }, uWarm: { value: new Color() } };
     // Fill: a colour front rises from base (uv.y 0) to tip; base-to-tip pink with a soft midrib streak.
-    // Softness on opaque petals: fresnel brightening toward pearl at grazing angles, and nearer = brighter.
+    // Softness on opaque petals: fresnel brightening toward the sheen colour at grazing angles; nearer = brighter.
     mat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms);
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", "#include <common>\nvarying vec2 vPetal;")
         .replace("#include <uv_vertex>", "#include <uv_vertex>\nvPetal = uv;");
       shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nvarying vec2 vPetal;\nuniform float uFill;\nuniform vec3 uPearl, uBase, uTip, uWarm;")
+        .replace("#include <common>", "#include <common>\nvarying vec2 vPetal;\nuniform float uFill;\nuniform vec3 uBud, uSheen, uBase, uTip, uWarm;")
         .replace(
           "vec4 diffuseColor = vec4( diffuse, opacity );",
           `float unfilled = smoothstep(uFill * 1.15 - 0.15, uFill * 1.15, vPetal.y);
@@ -199,13 +192,13 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
           pink = mix(pink, uWarm, 0.3 * smoothstep(0.7, 1.0, vPetal.y));
           float vein = 1.0 - smoothstep(0.0, 0.09, abs(vPetal.x - 0.5));
           pink = mix(pink, uBase * 0.85, 0.5 * vein * (1.0 - vPetal.y * 0.75));
-          vec4 diffuseColor = vec4(mix(pink, uPearl, unfilled), opacity);`,
+          vec4 diffuseColor = vec4(mix(pink, uBud, unfilled), opacity);`,
         )
         .replace(
           "#include <normal_fragment_maps>",
           `#include <normal_fragment_maps>
           float fresnel = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0);
-          diffuseColor.rgb = mix(diffuseColor.rgb, uPearl, 0.18 * fresnel);
+          diffuseColor.rgb = mix(diffuseColor.rgb, uSheen, 0.18 * fresnel);
           diffuseColor.rgb *= 0.86 + 0.22 * smoothstep(10.0, 5.0, vViewPosition.z);`,
         )
         // translucency: petals pass some light through, so no side goes dark
@@ -230,7 +223,7 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
 
   // Stamen crown: a ring of thin filaments with small anthers around the bud; grows as it opens.
   // Not metallic: without an environment map, metal renders near black.
-  const crownMat = keep(new MeshStandardMaterial({ color: colour("pomelo-olive"), roughness: 0.45, transparent: true }));
+  const crownMat = keep(new MeshStandardMaterial({ roughness: 0.45, transparent: true })); // the seed pod
   const crown = new Group();
   spin.add(crown);
   const filament = keep(new CylinderGeometry(0.006, 0.01, 0.17, 5).translate(0, 0.085, 0));
@@ -248,9 +241,7 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
     crown.add(ring);
   }
 
-  // The pearl, the anchor the petals orbit: a smooth sphere (warm tan, lit from inside by the accent)
-  // inside a soft radial glow sprite. Theme tokens only, mixed toward Ivory Bloom; drawn in code.
-  const ivory = colour("ivory-bloom");
+  // The pearl, the anchor the petals orbit: a smooth sphere inside a soft radial glow sprite, drawn in code.
   const css = (c: Color, a: number) => {
     const o = { r: 0, g: 0, b: 0 };
     c.getRGB(o, SRGBColorSpace);
@@ -258,25 +249,45 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
   };
   const tex = new OffscreenCanvas(128, 128);
   const g2 = tex.getContext("2d")!;
-  const grad = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
-  // on the pale background a glow reads as a warm rosy halo, so its core is tinted, not Ivory Bloom
-  grad.addColorStop(0, css(colour("honey-oatmilk").lerp(colour("powder-rose"), 0.35), 1));
-  grad.addColorStop(0.25, css(colour("powder-rose").lerp(ivory, 0.2), 0.8));
-  grad.addColorStop(0.6, css(colour("powder-rose").lerp(ivory, 0.4), 0.3));
-  grad.addColorStop(1, css(colour("powder-rose").lerp(ivory, 0.5), 0));
-  g2.fillStyle = grad;
-  g2.fillRect(0, 0, 128, 128);
   const pearlTex = keep(new CanvasTexture(tex));
   pearlTex.colorSpace = SRGBColorSpace;
   const pearlMat = keep(new SpriteMaterial({ map: pearlTex, transparent: true, depthWrite: false, opacity: 0 }));
   const pearlSprite = new Sprite(pearlMat);
   pearlSprite.position.copy(CENTRE);
-  const orbMat = keep(
-    new MeshStandardMaterial({ color: colour("honey-oatmilk").lerp(ivory, 0.3), emissive: colour("powder-rose").lerp(ivory, 0.4), emissiveIntensity: 0.55, roughness: 0.35, transparent: true, opacity: 0 }),
-  );
+  const orbMat = keep(new MeshStandardMaterial({ emissiveIntensity: 0.55, roughness: 0.35, transparent: true, opacity: 0 }));
   const orb = new Mesh(keep(new SphereGeometry(0.11, 32, 24)), orbMat);
   orb.position.copy(CENTRE);
   scene.add(pearlSprite, orb);
+
+  // All colours come from the theme (--lotus-* in app/globals.css); repainted live when the theme changes.
+  const paint = (c: Record<string, string>) => {
+    const col = (name: string) => new Color(c[name]);
+    hemi.color.copy(col("light"));
+    hemi.groundColor.copy(col("light"));
+    key.color.copy(col("light"));
+    rim.color.copy(col("sheen"));
+    glow.color.copy(col("pearl"));
+    layerMats.forEach(({ uniforms }, li) => {
+      uniforms.uBud.value.copy(col("bud"));
+      uniforms.uSheen.value.copy(col("sheen"));
+      uniforms.uBase.value.copy(col("base"));
+      uniforms.uTip.value.copy(col("tip")).lerp(col("sheen"), li > 2 ? 0.15 : 0);
+      uniforms.uWarm.value.copy(col("warm"));
+    });
+    crownMat.color.copy(col("pod"));
+    orbMat.color.copy(col("pearl"));
+    orbMat.emissive.copy(col("glow"));
+    g2.clearRect(0, 0, 128, 128);
+    const grad = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grad.addColorStop(0, css(col("pearl"), 1));
+    grad.addColorStop(0.25, css(col("glow"), 0.8));
+    grad.addColorStop(0.6, css(col("glow"), 0.3));
+    grad.addColorStop(1, css(col("glow"), 0));
+    g2.fillStyle = grad;
+    g2.fillRect(0, 0, 128, 128);
+    pearlTex.needsUpdate = true;
+  };
+  paint(colours);
 
   // Clock: real time since "ready" (rendering may pause; the timeline doesn't). Before that, the bud.
   let readyAt = -1;
@@ -362,6 +373,7 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
       setZoom(msg.zoom);
       orbitScale = msg.room;
     } else if (msg.type === "progress") progress = msg.p;
+    else if (msg.type === "colours") paint(msg.colours);
     else if (msg.type === "burst" && readyAt >= 0 && burstAt < 0) burstAt = (performance.now() - readyAt) / 1000;
   };
 

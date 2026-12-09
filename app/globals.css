@@ -1,36 +1,15 @@
 @import "tailwindcss";
 
-/* Palette: the only colours that exist. Source and roles: docs/Design.md */
+/* Palette: the only five colours that exist, in both themes (docs/Design.md). Components use the
+   semantic tokens below, never these directly (checked by scripts/check-colors.mjs). */
 @theme {
   --color-*: initial;
 
-  --color-rose-ink: #3A071F;
-  --color-blush-wine: #6F1F3B;
-  --color-petal-dust: #B65A7C;
-  --color-powder-rose: #E2A6BA;
-  --color-ivory-bloom: #FFF0F5;
-  --color-desert-rose: #E8CFC8;
-  --color-mauve-ash: #C99A92;
-  --color-marsala: #7A4E4A;
-  --color-cacao-bark: #4A2C2A;
-  --color-carafe: #1E1A1A;
-  --color-honey-oatmilk: #F5EDD9;
-  --color-dusty-rose: #BA7D7D;
-  --color-olive-grove: #595528;
-  --color-dark-coffee: #2E2418;
-  --color-wine-plum: #762937;
-  --color-peach-fuzz: #FFD2BE;
-  --color-light-coral: #E5938F;
-  --color-espresso: #482226;
-  --color-amaranth: #933B5B;
-  --color-thulian-pink: #B5728A;
-  --color-brook-green: #AABAAE;
-  --color-chalk: #E3D6BF;
-  --color-pomelo-olive: #9F9679;
-  --color-pondstone: #BFAA8F;
-  --color-waterlight: #E5D8C9;
-  --color-silvermist: #AFAFAB;
-  --color-wineblossom: #621841;
+  --color-olive: #6C714F;
+  --color-rose: #D2A7A7;
+  --color-rust: #6D382B;
+  --color-tan: #A18261;
+  --color-maroon: #3D1515;
 
   /* Type scale. Tailwind's text-xs/text-sm are removed so nothing drops below 16px. */
   --text-*: initial;
@@ -52,21 +31,21 @@
   --radius-md: 12px;
 
   --shadow-*: initial;
-  --shadow-soft: 0 1px 2px rgb(72 34 38 / 0.08);
+  --shadow-soft: 0 1px 2px color-mix(in srgb, var(--color-maroon) 10%, transparent);
 
   --container-page: 70rem;
 }
 
 @theme inline {
-  /* semantic aliases, so components say what, not which colour */
-  --color-bg: var(--color-ivory-bloom);
-  --color-surface: var(--color-honey-oatmilk);
-  --color-border: var(--color-chalk);
-  --color-text: var(--color-espresso);
-  --color-heading: var(--color-wineblossom);
-  --color-accent: var(--color-amaranth);
-  --color-ornament: var(--color-petal-dust);
-  --color-focus: var(--color-wineblossom);
+  /* semantic tokens, set per theme below; components say what, not which colour */
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-line: var(--line);
+  --color-deco: var(--deco);
+  --color-deco-2: var(--deco-2);
 
   /* --font-cormorant and --font-lora are set by next/font in app/fonts.ts. */
   --font-*: initial;
@@ -74,10 +53,89 @@
   --font-body: var(--font-lora), Georgia, serif;
 }
 
+/* Themes. Mixes are color-mix(in srgb) so contrast is exact (table in docs/Design.md, checked by lint).
+   html[data-theme] comes from the inline theme script; without JS the media query decides. */
+:root {
+  color-scheme: light;
+  --bg: var(--color-rose);
+  --surface: color-mix(in srgb, var(--color-rose) 88%, var(--color-tan));
+  --fg: var(--color-maroon);
+  --muted: color-mix(in srgb, var(--color-maroon) 85%, var(--color-rose));
+  --accent: var(--color-rust);
+  --line: color-mix(in srgb, var(--color-tan) 60%, var(--color-rose));
+  --deco: var(--color-olive);
+  --deco-2: var(--color-tan);
+  /* loading lotus (3D reads these live; SVG uses them directly) */
+  --lotus-bud: color-mix(in srgb, var(--color-tan) 75%, var(--color-rose));
+  --lotus-base: color-mix(in srgb, var(--color-maroon) 50%, var(--color-rust));
+  --lotus-tip: color-mix(in srgb, var(--color-rose) 55%, var(--color-tan));
+  --lotus-warm: var(--color-tan);
+  --lotus-sheen: var(--color-rose);
+  --lotus-pearl: var(--color-tan);
+  --lotus-glow: color-mix(in srgb, var(--color-tan) 50%, var(--color-rose));
+  --lotus-pod: var(--color-olive);
+  --lotus-light: var(--color-rose);
+  --lotus-shadow: color-mix(in srgb, var(--color-maroon) 16%, transparent);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: var(--color-maroon);
+  --surface: color-mix(in srgb, var(--color-maroon) 88%, var(--color-rust));
+  --fg: var(--color-rose);
+  --muted: color-mix(in srgb, var(--color-rose) 85%, var(--color-maroon));
+  --accent: var(--color-tan);
+  --line: color-mix(in srgb, var(--color-rust) 60%, var(--color-maroon));
+  --deco: var(--color-olive);
+  --deco-2: var(--color-rust);
+  --lotus-bud: color-mix(in srgb, var(--color-rose) 70%, var(--color-tan));
+  --lotus-base: var(--color-rust);
+  --lotus-tip: var(--color-rose);
+  --lotus-warm: var(--color-tan);
+  --lotus-sheen: var(--color-rose);
+  --lotus-pearl: var(--color-tan);
+  --lotus-glow: color-mix(in srgb, var(--color-tan) 60%, var(--color-rose));
+  --lotus-pod: var(--color-olive);
+  --lotus-light: var(--color-rose);
+  --lotus-shadow: color-mix(in srgb, var(--color-rust) 40%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: var(--color-maroon);
+    --surface: color-mix(in srgb, var(--color-maroon) 88%, var(--color-rust));
+    --fg: var(--color-rose);
+    --muted: color-mix(in srgb, var(--color-rose) 85%, var(--color-maroon));
+    --accent: var(--color-tan);
+    --line: color-mix(in srgb, var(--color-rust) 60%, var(--color-maroon));
+    --deco: var(--color-olive);
+    --deco-2: var(--color-rust);
+    --lotus-bud: color-mix(in srgb, var(--color-rose) 70%, var(--color-tan));
+    --lotus-base: var(--color-rust);
+    --lotus-tip: var(--color-rose);
+    --lotus-warm: var(--color-tan);
+    --lotus-sheen: var(--color-rose);
+    --lotus-pearl: var(--color-tan);
+    --lotus-glow: color-mix(in srgb, var(--color-tan) 60%, var(--color-rose));
+    --lotus-pod: var(--color-olive);
+    --lotus-light: var(--color-rose);
+    --lotus-shadow: color-mix(in srgb, var(--color-rust) 40%, transparent);
+  }
+}
+
+/* Theme change: background and text colour ease over 200ms (set briefly by ThemeToggle; not under reduced motion) */
+html[data-theme-switching],
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition:
+    background-color 200ms ease-out,
+    color 200ms ease-out !important;
+}
+
 @layer base {
   html {
     background-color: var(--color-bg);
-    color: var(--color-text);
+    color: var(--color-fg);
     /* both families ship real italics and a weight axis; never fake them */
     font-synthesis: none;
   }
@@ -91,14 +149,24 @@
   }
 
   ::selection {
-    background-color: var(--color-powder-rose);
-    color: var(--color-rose-ink);
+    background-color: var(--color-fg);
+    color: var(--color-bg);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-focus);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
+}
+
+/* Theme toggle: the icon for the other theme; hidden without JS (no data-theme, nothing to toggle) */
+.theme-icon-sun,
+html[data-theme="dark"] .theme-icon-moon,
+html:not([data-theme]) .theme-toggle {
+  display: none;
+}
+html[data-theme="dark"] .theme-icon-sun {
+  display: block;
 }
 
 /* anchor jumps land below the sticky header */
@@ -151,7 +219,7 @@ html[data-intro="reveal"] :is(main > :not(.intro-wrap), body > footer) {
 }
 
 .loader-shadow {
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-espresso) 16%, transparent), transparent);
+  background: radial-gradient(closest-side, var(--lotus-shadow), transparent);
   transition: opacity 600ms ease-out;
 }
 

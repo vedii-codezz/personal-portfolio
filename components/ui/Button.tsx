@@ -1,9 +1,9 @@
 import type { ComponentProps } from "react";
 
 const variants = {
-  primary: "bg-wineblossom text-ivory-bloom hover:bg-rose-ink",
-  secondary: "border border-wineblossom text-wineblossom hover:bg-honey-oatmilk",
-  onDark: "bg-ivory-bloom text-wineblossom hover:bg-honey-oatmilk focus-visible:outline-powder-rose",
+  // fg fill, not the accent: 18px semibold labels aren't "large text", and Rust/Tan fills fall under 4.5:1
+  primary: "bg-fg text-bg hover:ring-2 hover:ring-accent hover:ring-offset-2 hover:ring-offset-bg",
+  secondary: "border border-fg text-fg hover:bg-surface",
 };
 
 type Variant = keyof typeof variants;

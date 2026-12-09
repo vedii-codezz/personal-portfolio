@@ -11,7 +11,7 @@ export function MyStory() {
         <StoryTimeline
           intro={
             <>
-              <p className="text-meta text-amaranth">{storyIntro.label}</p>
+              <p className="text-meta text-muted">{storyIntro.label}</p>
               <SectionHeading id="story-title" className="mt-2">
                 {storyIntro.heading}
               </SectionHeading>

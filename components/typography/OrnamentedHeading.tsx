@@ -23,7 +23,7 @@ type Props = {
   /** Letter-ornament stroke in px (non-scaling). The flourish uses this + 0.5. */
   strokeWidth?: number;
   className?: string;
-  /** Ornament colour, e.g. text-petal-dust (light) or text-powder-rose (dark). */
+  /** Ornament colour, e.g. text-deco (light) or text-deco-2 (dark). */
   ornamentClassName?: string;
 };
 
@@ -40,7 +40,7 @@ export function OrnamentedHeading({
   flourish = false,
   strokeWidth = 1.25,
   className = "",
-  ornamentClassName = "text-petal-dust",
+  ornamentClassName = "text-deco",
 }: Props) {
   return (
     <Tag className={`font-heading font-semibold ${className}`}>

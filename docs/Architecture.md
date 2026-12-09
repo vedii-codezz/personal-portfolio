@@ -24,7 +24,7 @@ personal-portfolio/
 │   ├── page.tsx             # single page composing sections in order
 │   ├── type-specimen/
 │   │   └── page.dev.tsx     # dev only (see pageExtensions): unlinked, noindex, headings, body-font comparison, UI primitives
-│   ├── globals.css          # Tailwind v4 @theme: palette, fonts, base styles
+│   ├── globals.css          # Tailwind v4 @theme: five colours, semantic tokens per theme, fonts, base styles
 │   ├── sitemap.ts
 │   ├── robots.ts
 │   ├── icon.svg             # lotus favicon (Wineblossom on Ivory Bloom)
@@ -108,7 +108,7 @@ Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noi
 Content lives in typed TypeScript objects under `content/`. No CMS.
 
 ## Theming
-One light theme in v1 (no dark mode). Components use the semantic colour tokens (`bg`, `surface`, `text`, `heading`, `accent`, `border`, `focus`, ...) where a role exists, so a dark theme can be added later by remapping those tokens. Copy source of truth is `docs/Content.md`; code mirrors it.
+Light and dark themes (2026-12-09) from the five-colour palette. `app/globals.css` defines the five in `@theme` and the semantic tokens (`bg`, `surface`, `fg`, `muted`, `accent`, `line`, `deco`, `deco-2`, `lotus-*`) per theme on `html[data-theme]` (plus a `prefers-color-scheme` fallback without JS). `components/theme/theme-script.ts` runs inline before first paint (stored choice or system, sets `data-theme` and `<meta name="theme-color">`); `ThemeToggle` (client, in the nav) switches and stores it. `lib/palette.ts` holds the five hex values for generated images and theme-color (checked equal to globals.css). `scripts/check-colors.mjs` runs with lint and before build. The 3D lotus host watches `data-theme` and sends new colours to the worker live. Copy source of truth is `docs/Content.md`; code mirrors it.
 
 ## Deployment
 - Git repo on GitHub (TODO: ask Vedii for repo name and visibility).

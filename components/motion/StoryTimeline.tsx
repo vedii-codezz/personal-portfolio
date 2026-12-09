@@ -76,7 +76,7 @@ export function StoryTimeline({ intro }: { intro: React.ReactNode }) {
         {years.map((y) => (
           <span
             key={y}
-            className={`font-heading leading-none font-semibold text-wineblossom lining-nums transition-opacity duration-300 [grid-area:1/1] ${
+            className={`font-heading leading-none font-semibold text-fg lining-nums transition-opacity duration-300 [grid-area:1/1] ${
               big ? "text-[clamp(8rem,12vw,13rem)]" : "text-h2"
             } ${chapters[shown].year === y ? "opacity-100" : "opacity-0"}`}
           >
@@ -89,20 +89,20 @@ export function StoryTimeline({ intro }: { intro: React.ReactNode }) {
           {chapters.map((c, i) => (
             <span
               key={c.slug}
-              className={`text-meta text-cacao-bark italic transition-opacity duration-300 [grid-area:1/1] ${i === shown ? "opacity-100" : "opacity-0"}`}
+              className={`text-meta text-muted italic transition-opacity duration-300 [grid-area:1/1] ${i === shown ? "opacity-100" : "opacity-0"}`}
             >
               {c.dateRange}
             </span>
           ))}
         </span>
         <div className="flex items-center gap-3">
-          <span className="text-meta text-espresso lining-nums tabular-nums">{counter}</span>
-          <span className="h-0.5 w-16 bg-chalk">
+          <span className="text-meta text-fg lining-nums tabular-nums">{counter}</span>
+          <span className="h-0.5 w-16 bg-line">
             <span
               ref={(el) => {
                 barRefs.current[slot] = el;
               }}
-              className="block h-full origin-left bg-petal-dust"
+              className="block h-full origin-left bg-accent"
             />
           </span>
         </div>
@@ -120,7 +120,7 @@ export function StoryTimeline({ intro }: { intro: React.ReactNode }) {
       </div>
 
       <div className="md:col-span-7">
-        <div className="sticky top-[3.0625rem] z-10 -mx-6 mb-8 border-b border-chalk bg-ivory-bloom px-6 py-3 md:hidden">
+        <div className="sticky top-[3.0625rem] z-10 -mx-6 mb-8 border-b border-line bg-bg px-6 py-3 md:hidden">
           {yearBlock(false, 1)}
         </div>
 
@@ -128,7 +128,7 @@ export function StoryTimeline({ intro }: { intro: React.ReactNode }) {
           {/* vine spine */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-8">
             <svg viewBox="0 0 32 1000" preserveAspectRatio="none" className="h-full w-8">
-              <path ref={stemRef} pathLength={1} d={STEM} fill="none" strokeWidth="1.25" strokeLinecap="round" className="stroke-olive-grove" />
+              <path ref={stemRef} pathLength={1} d={STEM} fill="none" strokeWidth="1.25" strokeLinecap="round" className="stroke-deco" />
             </svg>
           </div>
           {allowed && (
@@ -150,19 +150,19 @@ export function StoryTimeline({ intro }: { intro: React.ReactNode }) {
                 {/* chapter node: static lotus without motion, a small bud dot when the marker is active */}
                 <span aria-hidden="true" className="absolute top-1 left-0 flex h-7 w-8 items-center justify-center">
                   {allowed ? (
-                    <span className="size-2 rounded-full border border-olive-grove bg-ivory-bloom" />
+                    <span className="size-2 rounded-full border border-deco bg-bg" />
                   ) : (
                     <LotusBud className="w-7" />
                   )}
                 </span>
-                <p className={`font-heading text-body tracking-wide lining-nums [font-variant-caps:all-small-caps] ${dim ? "text-marsala" : "text-amaranth"}`}>
+                <p className={`font-heading text-body tracking-wide lining-nums [font-variant-caps:all-small-caps] ${dim ? "text-muted" : "text-muted"}`}>
                   <Todo label={CONFIRM}>{c.dateRange}</Todo>
                 </p>
-                <h3 className={`font-heading text-h3 font-semibold ${dim ? "text-marsala" : "text-heading"}`}>{c.title}</h3>
-                <p className={`mt-1 italic ${dim ? "text-marsala" : "text-cacao-bark"}`}>
+                <h3 className={`font-heading text-h3 font-semibold ${dim ? "text-muted" : "text-fg"}`}>{c.title}</h3>
+                <p className={`mt-1 italic ${dim ? "text-muted" : "text-muted"}`}>
                   <Todo label={CONFIRM}>{c.subtitle}</Todo>
                 </p>
-                <ul className={`mt-3 list-disc space-y-1 pl-5 marker:text-petal-dust ${dim ? "text-marsala" : "text-espresso"}`}>
+                <ul className={`mt-3 list-disc space-y-1 pl-5 marker:text-deco ${dim ? "text-muted" : "text-fg"}`}>
                   {c.bullets.map((b) => (
                     <li key={b}>
                       <Todo label={CONFIRM}>{b}</Todo>

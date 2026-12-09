@@ -2,6 +2,23 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Five-colour palette, light and dark themes
+- **Asked:** replace the 27-colour palette with Olive #6C714F, Rose #D2A7A7, Rust #6D382B, Tan #A18261, Maroon #3D1515 in light and dark themes; semantic tokens; contrast enforced; a theme toggle; everything on the new tokens, the 3D lotus updating live.
+- **Docs updated before code:** CLAUDE, Design (palette, tokens, contrast table, components, lotus colours), Rules, PRD, Architecture, Content, Phases.
+- **Checked contrast before deciding:** Maroon/Rose 7.46 (the brief said 7.5); Rust/Rose 4.37; Tan/Maroon 4.47 (the brief said 4.5: it is just under, still fine for large text and UI at 3:1). Olive: 2.39 on Rose, 3.12 on Maroon.
+- **Decisions:**
+  - Button labels are 18px semibold, which WCAG does not count as large text, so a Rust or Tan button fill would fail (4.37/4.47). Primary buttons are `fg` fill with `bg` text (7.46); the accent is the hover ring and focus outline.
+  - Small eyebrow labels that were Amaranth (16px) become `muted`: the accent may not be small text.
+  - `muted` = fg 85% mixed with bg (5.30 to 5.77 on bg and surface). `surface` = bg 88% + Tan (light) or Rust (dark). `line` = Tan or Rust 60% into bg.
+  - Semantic tokens added beyond the brief's six: `deco` and `deco-2` (the two decoration colours per theme) and `lotus-*`.
+  - Hex outside globals.css: `lib/palette.ts` (generated images and theme-color can't read CSS variables) and `app/icon.svg` (a favicon can't either); the check script verifies both use only the five. The old raster `favicon.ico` is removed.
+  - Contrast and colour check: `scripts/check-colors.mjs` (no dependency), run by `npm run lint` and as `prebuild`.
+  - Theme toggle aria-label "Dark theme" with `aria-pressed`, written by Claude (Content.md, to confirm).
+  - Removed: the `onDark` button variant (dev specimen only; themes replace dark sections), the old semantic aliases (text, heading, border, focus, ornament), `app/favicon.ico`.
+  - 3D lotus colours (tuned on screenshots): light, bud Tan 75% + Rose, base Maroon 50% + Rust, tip Rose 55% + Tan, warm Tan, pearl Tan, pod Olive, lights Rose (petals read warm and darker than the Rose page); dark, bud Rose 70% + Tan, base Rust, tip Rose, pearl Tan, pod Olive. Lights raised slightly (hemisphere 1.15, key 1.9) so the darker light-theme petals keep their gradient. The host reads `--lotus-*` resolved through a probe element and a MutationObserver on `data-theme` sends `colours` to the worker, which repaints uniforms, lights, crown, pearl and its glow texture without a reload.
+- **Checks:** colour check passes (table above, both themes) and fails on a weakened `muted` or a stray hex (tried). Lint, typecheck, build clean. Lighthouse mobile ×3: light a11y 100/100/100 (perf 97/97/98), dark a11y 100/100/100 (perf 98/98/97; dark forced with a Blink flag and confirmed on the final screenshot). Screenshots of loading lotus, hero, Finora chapter and My Story in both themes at 390 and 1440. Live repaint and keyboard toggle (aria-pressed, stored, Rust focus ring) tested.
+- **Open questions:** Vedii to confirm the toggle label "Dark theme"; whether the light-theme lotus should lean rosier (it reads warm tan-brown on the Rose page). Lighthouse audits the page during the intro, so later sections are covered by the contrast table and the lint, not by axe.
+
 ## 2026-12-09: Pearl detail
 - **Asked:** a glowing pearl at the orbit centre: sphere plus glow, theme tokens only, 0.6s fade-in with the burst, 4s pulse, fade-out over the last third of the orbit; SVG fallback with the same timing; reduced motion still. Nothing else in the sequence changes.
 - **Already there from the orbit rework:** the glow sprite (0.8s fade-in, 4s pulse), the SVG pearl circle, orbits centred on it. Added: the sphere mesh, token mixes toward Ivory Bloom, 0.6s fade-in, its own fade-out over 0.67–0.95 of the stage, the SVG timing, and the still pearl under reduced motion.

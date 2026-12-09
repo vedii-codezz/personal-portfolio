@@ -23,14 +23,14 @@ const sampleText =
 
 function Label({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
   return (
-    <p className={`mb-4 text-meta italic ${dark ? "text-powder-rose" : "text-cacao-bark"}`}>
+    <p className={`mb-4 text-meta italic ${dark ? "text-deco-2" : "text-muted"}`}>
       {children}
     </p>
   );
 }
 
 function Headings({ dark = false }: { dark?: boolean }) {
-  const text = dark ? "text-ivory-bloom" : "text-heading";
+  const text = dark ? "text-bg" : "text-fg";
   return (
     <div className="space-y-10">
       <p className={`font-heading text-hero font-semibold ${text}`}>{NAME}</p>
@@ -52,7 +52,7 @@ export default function TypeSpecimen() {
     <main className="py-16">
       <Container className="space-y-24">
         <header className="max-w-[65ch] space-y-4">
-          <h1 className="font-heading text-h3 font-semibold text-heading">Type specimen</h1>
+          <h1 className="font-heading text-h3 font-semibold text-fg">Type specimen</h1>
           <p>
             Unlinked and not indexed. Headings are Cormorant Garamond 600; body is Lora, compared
             here with Source Serif 4.
@@ -60,18 +60,18 @@ export default function TypeSpecimen() {
         </header>
 
         <section aria-labelledby="headings" className="space-y-8">
-          <h2 id="headings" className="font-heading text-h3 font-semibold text-heading">
+          <h2 id="headings" className="font-heading text-h3 font-semibold text-fg">
             Headings: Cormorant Garamond 600
           </h2>
           <div>
             <Label>On Ivory Bloom</Label>
             <Headings />
           </div>
-          <div className="rounded-md bg-wineblossom p-8 md:p-12">
+          <div className="rounded-md bg-fg p-8 md:p-12">
             <Label dark>On Wineblossom</Label>
             <Headings dark />
           </div>
-          <p className="max-w-[65ch] text-meta text-cacao-bark italic">
+          <p className="max-w-[65ch] text-meta text-muted italic">
             Letter ornaments and the hero flourish are deferred until after launch. Their code and
             placement map are kept, unused, in <code>components/illustrations/ornaments.tsx</code>{" "}
             and <code>content/ornaments.ts</code>.
@@ -79,13 +79,13 @@ export default function TypeSpecimen() {
         </section>
 
         <section aria-labelledby="body-font" className="space-y-8">
-          <h2 id="body-font" className="font-heading text-h3 font-semibold text-heading">
+          <h2 id="body-font" className="font-heading text-h3 font-semibold text-fg">
             Body: Lora vs Source Serif 4
           </h2>
           <div className="grid gap-12 md:grid-cols-2">
             {bodyFonts.map((font) => (
               <div key={font.name} className={`${font.className} space-y-6`}>
-                <h3 className="font-heading text-lead font-semibold text-heading">{font.name}</h3>
+                <h3 className="font-heading text-lead font-semibold text-fg">{font.name}</h3>
                 {(["17px", "18px", "20px"] as const).map((size) => (
                   <div key={size}>
                     <Label>{size}, weight 400, line-height 1.7</Label>
@@ -105,21 +105,18 @@ export default function TypeSpecimen() {
         </section>
 
         <section aria-labelledby="ui" className="space-y-6">
-          <h2 id="ui" className="font-heading text-h3 font-semibold text-heading">
+          <h2 id="ui" className="font-heading text-h3 font-semibold text-fg">
             UI primitives
           </h2>
           <div>
             <Label>Caption (16px italic)</Label>
-            <p className="text-meta text-cacao-bark italic">
+            <p className="text-meta text-muted italic">
               Figure 1. A caption sits under a screenshot.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <Button href="#ui">Primary button</Button>
             <Button variant="secondary">Secondary button</Button>
-          </div>
-          <div className="flex flex-wrap items-center gap-4 rounded-md bg-rose-ink p-8">
-            <Button variant="onDark">Button on dark</Button>
           </div>
           <p>
             A <Link href="#ui">text link</Link> inside a sentence.

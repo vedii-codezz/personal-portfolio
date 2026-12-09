@@ -20,14 +20,14 @@ export function WorkChapter({ project, index }: { project: Project; index: numbe
   ];
 
   return (
-    <article id={`work-${project.slug}`} aria-labelledby={titleId} className="min-h-svh border-t border-chalk py-16 md:py-24">
+    <article id={`work-${project.slug}`} aria-labelledby={titleId} className="min-h-svh border-t border-line py-16 md:py-24">
       <Container className="grid gap-8 md:grid-cols-12 md:gap-16">
-        <header className="sticky top-[3.0625rem] z-10 -mx-6 flex items-baseline gap-4 border-b border-chalk bg-ivory-bloom px-6 py-3 md:top-28 md:col-span-4 md:mx-0 md:block md:self-start md:border-0 md:bg-transparent md:p-0">
-          <p className="font-heading text-h3 leading-none font-semibold text-petal-dust lining-nums md:text-hero">
+        <header className="sticky top-[3.0625rem] z-10 -mx-6 flex items-baseline gap-4 border-b border-line bg-bg px-6 py-3 md:top-28 md:col-span-4 md:mx-0 md:block md:self-start md:border-0 md:bg-transparent md:p-0">
+          <p className="font-heading text-h3 leading-none font-semibold text-accent lining-nums md:text-hero">
             <span className="sr-only">Project </span>
             {number}
           </p>
-          <h3 id={titleId} className="font-heading text-h3 font-semibold text-heading md:mt-4 md:text-h2">
+          <h3 id={titleId} className="font-heading text-h3 font-semibold text-fg md:mt-4 md:text-h2">
             {project.title}
           </h3>
         </header>
@@ -35,12 +35,12 @@ export function WorkChapter({ project, index }: { project: Project; index: numbe
         <div className="space-y-10 md:col-span-8">
           <ScrollReveal className="space-y-2">
             {(project.area || !isProd) && (
-              <p className="text-meta text-amaranth">
+              <p className="text-meta text-muted">
                 <FieldText field={project.area} />
               </p>
             )}
             {(project.tagline || !isProd) && (
-              <p className="text-lead text-cacao-bark italic">
+              <p className="text-lead text-muted italic">
                 <FieldText field={project.tagline} />
               </p>
             )}
@@ -48,8 +48,8 @@ export function WorkChapter({ project, index }: { project: Project; index: numbe
 
           {project.status && (
             <ScrollReveal>
-              <p className="rounded-md border border-chalk bg-honey-oatmilk px-5 py-4">
-                <span className="font-semibold text-wineblossom">Status: </span>
+              <p className="rounded-md border border-line bg-surface px-5 py-4">
+                <span className="font-semibold text-fg">Status: </span>
                 <FieldText field={project.status} />
               </p>
             </ScrollReveal>
@@ -59,7 +59,7 @@ export function WorkChapter({ project, index }: { project: Project; index: numbe
             {rows.map(([label, field]) =>
               field || !isProd ? (
                 <ScrollReveal key={label}>
-                  <dt className="font-heading text-h3 font-semibold text-wineblossom">{label}</dt>
+                  <dt className="font-heading text-h3 font-semibold text-fg">{label}</dt>
                   <dd className="mt-2 max-w-[60ch]">
                     <FieldText field={field} />
                   </dd>
@@ -69,7 +69,7 @@ export function WorkChapter({ project, index }: { project: Project; index: numbe
           </dl>
 
           <ScrollReveal rise={32}>
-            <figure className="grid aspect-[16/10] place-items-center rounded-md border border-chalk bg-honey-oatmilk">
+            <figure className="grid aspect-[16/10] place-items-center rounded-md border border-line bg-surface">
               <ProjectMark petals={PETALS[index % PETALS.length]} className="w-2/5 max-w-56" />
               <figcaption className="sr-only">Abstract illustration, not a screenshot</figcaption>
             </figure>

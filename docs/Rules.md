@@ -4,7 +4,7 @@
 - Prefer small, reusable components. One job per component. Split when a file passes about 150 lines or repeats markup.
 - Server components by default. Add `"use client"` only where state, effects or Motion need it.
 - Content in `content/`, not hardcoded in components.
-- Use the design tokens from `Design.md`. No raw hex values in components. Only the 27 palette colours exist (Tailwind defaults are removed); the 12 "reserved" colours need Vedii's OK before use.
+- Five colours only, in both themes: Olive, Rose, Rust, Tan, Maroon (Design.md, 2026-12-09). No white, black or grey; tints only as `color-mix()` or opacity of the five. Components use only the semantic tokens (`bg`, `surface`, `fg`, `muted`, `accent`, `line`, `deco`, `deco-2`, `lotus-*`). No raw hex outside `app/globals.css` (exceptions checked by the script: `lib/palette.ts`, `app/icon.svg`). `npm run lint` runs `scripts/check-colors.mjs`.
 - Fonts: Cormorant Garamond (600 to 700) only for headings. Lora for everything else: body 18px, weight 400, line-height 1.7. No text below 16px.
 - Font loading: `next/font/local` for our own files, and Google-hosted OFL fonts via `next/font/google`, which self-hosts them at build time. No CDN `<link>`s or runtime font requests. Ship woff2 subsets, never raw TTF/OTF.
 - Headings are plain Cormorant Garamond 600. Letter ornaments and the hero flourish are **deferred, revisit after launch**: don't use `OrnamentedHeading` or the ornament SVGs on the site. If revisited, they stay our own artwork, never copied from the reference image or another font.
@@ -16,7 +16,7 @@
 
 ## Accessibility (required)
 - WCAG 2.2 AA contrast for all text. Check pairs with a contrast tool when colors change.
-- Follow the contrast tables in `Design.md`. Petal Dust (#B65A7C) and Thulian Pink are large text and fills only. Powder Rose (#E2A6BA) is never text on light backgrounds. Body-size accent text is Amaranth on light, Powder Rose on dark.
+- Follow the contrast table in `Design.md`. Body text 4.5:1 or better: only `fg` and `muted` on `bg` or `surface`, and `bg` on `fg` (buttons). `accent` is large text (24px+, or 18.66px bold) and UI only. `deco` and `deco-2` are decoration only. The lint fails if a body-text pair falls under 4.5:1.
 - Every interactive element has a visible focus style and is reachable by keyboard.
 - Images have meaningful `alt`. Decorative SVG uses `aria-hidden="true"`.
 - One `h1` (name) and logical heading order below it.

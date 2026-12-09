@@ -9,13 +9,13 @@ export function StackMotif({ index, className = "" }: { index: number; className
   const n = COUNTS[index % COUNTS.length];
   return (
     <svg viewBox="-20 -20 40 40" aria-hidden="true" className={className}>
-      <g fill="none" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" className="stroke-petal-dust">
+      <g fill="none" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" className="stroke-deco">
         <circle r="17.5" strokeDasharray="0.1 3.6" strokeWidth="1.6" />
         {Array.from({ length: n }, (_, i) => (
           <path key={i} d={PETAL} transform={`rotate(${(360 / n) * i})`} />
         ))}
       </g>
-      <circle r="1.8" className="fill-petal-dust" />
+      <circle r="1.8" className="fill-deco" />
     </svg>
   );
 }

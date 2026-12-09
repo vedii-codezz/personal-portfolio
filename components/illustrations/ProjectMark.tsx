@@ -8,16 +8,16 @@ export function ProjectMark({ petals, className = "" }: { petals: number; classN
   const angles = Array.from({ length: petals }, (_, i) => (360 / petals) * i);
   return (
     <svg viewBox="-50 -50 100 100" aria-hidden="true" className={className}>
-      <g fill="none" className="stroke-petal-dust" strokeWidth="1" strokeLinecap="round">
+      <g fill="none" className="stroke-deco" strokeWidth="1" strokeLinecap="round">
         <circle r="46" strokeDasharray="0.5 3.5" />
         {angles.map((a) => (
           <path key={a} d={PETAL} transform={`rotate(${a})`} />
         ))}
         {angles.map((a) => (
-          <circle key={`d${a}`} r="1.4" cy="-44" transform={`rotate(${a + 180 / petals})`} className="fill-petal-dust" />
+          <circle key={`d${a}`} r="1.4" cy="-44" transform={`rotate(${a + 180 / petals})`} className="fill-deco" />
         ))}
       </g>
-      <circle r="5" className="fill-powder-rose stroke-petal-dust" strokeWidth="1" />
+      <circle r="5" className="fill-deco-2 stroke-deco" strokeWidth="1" />
     </svg>
   );
 }

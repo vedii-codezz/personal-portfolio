@@ -9,7 +9,7 @@ export function TechStack() {
   return (
     <section id="stack" aria-labelledby="stack-title" className="py-16 md:py-24">
       <Container>
-        <p className="text-meta text-amaranth">{stackIntro.label}</p>
+        <p className="text-meta text-muted">{stackIntro.label}</p>
         <SectionHeading id="stack-title" className="mt-2">
           {stackIntro.heading}
         </SectionHeading>
@@ -17,7 +17,7 @@ export function TechStack() {
           {stackGroups.map((g, i) => (
             <div key={g.label}>
               <StackMotif index={i} className="size-12" />
-              <h3 className="mt-4 font-heading text-h3 font-semibold text-heading">{g.label}</h3>
+              <h3 className="mt-4 font-heading text-h3 font-semibold text-fg">{g.label}</h3>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {g.items.map((item) => (
                   <li key={item}>

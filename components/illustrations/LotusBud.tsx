@@ -15,12 +15,12 @@ const PETALS = [
 export function LotusBud({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="-32 -34 64 40" aria-hidden="true" className={`overflow-visible ${className}`}>
-      <g strokeWidth="1.25" strokeLinejoin="round" className="stroke-petal-dust">
+      <g strokeWidth="1.25" strokeLinejoin="round" className="stroke-deco">
         {PETALS.map((p) => (
           <path
             key={p.a}
             d={petal(p.h, p.w)}
-            className={`lotus-petal ${p.a === 0 ? "fill-powder-rose" : "fill-ivory-bloom"}`}
+            className={`lotus-petal ${p.a === 0 ? "fill-deco-2" : "fill-bg"}`}
             style={{ "--a": `${p.a}deg` } as CSSProperties}
           />
         ))}

@@ -20,7 +20,7 @@ A single-page personal portfolio for Bedantika Mondal (Vedii), a creative develo
 - No 3D carousels. WebGL only for the single lightweight 3D lotus on the loading page (Phase 8, approved 2026-12-09), under the 3D rules in `Rules.md`. No other 3D.
 - No tabs, carousels, click-to-reveal, accordions, flip cards or modals. The only clicks are links and buttons.
 - No contact form.
-- No dark mode in v1. Colours stay semantic tokens so one can be added later.
+- Light and dark themes (added 2026-12-09) from one five-colour palette; default follows the system, a nav toggle overrides it and is remembered.
 - No GSAP: Motion (framer-motion) is the only animation library.
 - No fake project screenshots: abstract original illustrations or labelled placeholders.
 - No dependencies beyond the stack in `Architecture.md` without asking.

@@ -53,7 +53,7 @@ export function Bloom({ filled = false, ...props }: OrnamentProps & { filled?: b
           key={angle}
           d="M12 9.8C9.6 7.4 9.9 4 12 2.6C14.1 4 14.4 7.4 12 9.8Z"
           transform={`rotate(${angle} 12 12)`}
-          className={filled ? "fill-powder-rose/40" : undefined}
+          className={filled ? "fill-deco-2/40" : undefined}
         />
       ))}
       <circle cx="12" cy="12" r="1.4" />
