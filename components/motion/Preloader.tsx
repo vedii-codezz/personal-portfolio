@@ -3,16 +3,16 @@
 import { useScroll } from "motion/react";
 import { useEffect, useRef, type ReactNode } from "react";
 
-type Host = { burst(): void; run(on: boolean): void; dispose(): void };
+type Host = { burst(): void; progress(p: number): void; run(on: boolean): void; dispose(): void };
 
-const BURST_MS = 2850; // burst 1.2s + reform 1.5s + inner-layer stagger
+const BURST_MS = 1200; // the burst (1s + inner-layer stagger): input is locked for this only
 const READY_TIMEOUT_MS = 3500; // 3D not ready by then: the SVG lotus plays instead
 const HOLD_MS = 400; // the reveal's end holds until scrolling has been still this long
 
 // The loading page (docs/Motion.md). CSS runs the visuals from html[data-intro] and html[data-lotus]
 // (states: components/motion/intro-script.ts). This component loads the 3D lotus, handles input,
-// locks it through the burst and reform, writes the hero reveal's scroll progress (--reveal) and
-// holds the reveal's end so no flick skips the hero.
+// locks it through the burst, writes the landing stage's scroll progress (--reveal, and the orbit's
+// progress in the worker) and holds the stage's end so no flick skips the hero.
 export function Preloader({ children }: { children: ReactNode }) {
   const overlay = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -71,7 +71,7 @@ export function Preloader({ children }: { children: ReactNode }) {
     const go = () => {
       if (!enabled) return;
       enabled = false;
-      if (start === "still") return reveal(); // no burst or reform
+      if (start === "still") return reveal(); // no burst or orbit
       html.dataset.intro = "burst";
       host?.burst();
       timer = window.setTimeout(reveal, BURST_MS);
@@ -86,7 +86,7 @@ export function Preloader({ children }: { children: ReactNode }) {
     };
     actions.current = { go, skip };
 
-    // While locked, wheel and touch scrolling (and their momentum) are swallowed.
+    // While locked (until the burst ends), wheel and touch scrolling and their momentum are swallowed.
     let touchY = 0;
     const onWheel = (e: WheelEvent) => {
       hold();
@@ -115,7 +115,7 @@ export function Preloader({ children }: { children: ReactNode }) {
     const onClick = (e: MouseEvent) =>
       state() === "reveal" && (e.target as Element).closest?.('a[href^="#"]') && (html.dataset.intro = "done");
 
-    // Reveal progress, the end hold, and pausing the 3D once the lotus has faded out.
+    // Stage progress (CSS and orbit), the end hold, and pausing the 3D once the lotus layer has faded.
     // Input at the end makes no scroll events, so wheel, touch and keys restart the hold too.
     let quiet = 0;
     let running = true;
@@ -127,6 +127,7 @@ export function Preloader({ children }: { children: ReactNode }) {
     const onScroll = (y: number) => {
       const p = Math.min(1, Math.max(0, y / revealEnd()));
       html.style.setProperty("--reveal", p.toFixed(4));
+      host?.progress(p);
       hold();
       const run = p < 1;
       if (run !== running) host?.run((running = run));

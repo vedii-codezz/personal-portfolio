@@ -64,7 +64,7 @@ Scaffold facts (Phase 1): Next.js 16.5.1, React 19.3.1, Tailwind CSS 4.3.3, Moti
 
 ## Page and section flow
 Single route `/`. Order top to bottom:
-1. Loading page (`Preloader`: full screen, every load, Skip from the first frame; burst and reform; then the hero's pinned intro stage reveals the hero by scroll; never without JS)
+1. Loading page (`Preloader`: full screen, every load, Skip from the first frame; burst; then the hero's pinned landing stage: a scroll-linked petal orbit that releases into the hero; never without JS)
 2. Hero
 3. Selected Work (five tall project chapters)
 4. Minor Project Works (quieter: Chroma Lab, Itera)
@@ -81,11 +81,11 @@ Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noi
 ## Component map
 | Component | Used in | Responsibility |
 |---|---|---|
-| `Preloader` | `page.tsx` | Client. The loading overlay: pink background layer, pulsing ring, the lotus stage (3D canvas, or the `LoadingLotus` SVG fallback), shadow, prompt and Skip. Starts the 3D load at once (3.5s timeout to SVG), enables input when the prompt appears, locks input through burst and reform, writes `--reveal` from scroll, holds the reveal's end until scrolling stops, pauses the 3D when it's faded out, keeps the page `inert` until the reveal, moves focus to the hero |
+| `Preloader` | `page.tsx` | Client. The loading overlay: pink background layer, pulsing ring, the lotus stage (3D canvas, or the `LoadingLotus` SVG fallback), shadow, prompt and Skip. Starts the 3D load at once (3.5s timeout to SVG), enables input when the prompt appears, locks input through the burst, writes `--reveal` from scroll (and sends it to the worker as orbit progress), holds the reveal's end until scrolling stops, pauses the 3D when it's faded out, keeps the page `inert` until the reveal, moves focus to the hero |
 | `LoadingLotus` | `Preloader` | Server-safe SVG fallback: five petal layers, gradient fills, Pomelo Olive rims, stamen crown; per-petal CSS variables for open angle and burst vector. Shown only when `html[data-lotus="svg"]`. `aria-hidden` |
-| `Hero` | `page.tsx` | Name, positioning, portrait, CTAs. Wrapped in `.intro-wrap` (150svh extra scroll when JS runs) with a sticky `.intro-stage`, so the hero is pinned while `--reveal` fades it in. Rendered at opacity 1 under the overlay until the reveal starts (LCP, SEO) |
-| `lotus-host.ts` | `Preloader` (dynamic import) | Main thread: creates the canvas, transfers it to the worker, sends colours (from CSS variables), size, run/pause (tab visibility, reveal progress) with the timeline position, and `burst`; reports ready or fail |
-| `lotus.worker.ts` | `lotus-host.ts` (`new Worker`) | The three.js scene on an OffscreenCanvas: five layers of smooth, cupped ovate petals (own mesh each, stored burst velocity and spin), gold rims, stamen crown; software-GL and frame-time checks; timeline from `ready`: bloom, fill (shader uniform), rest; burst then reform; disposes geometries, materials and renderer |
+| `Hero` | `page.tsx` | Name, positioning, portrait, CTAs. Wrapped in `.intro-wrap` (250svh extra scroll when JS runs) with a sticky `.intro-stage`, so the hero is pinned while `--reveal` fades it in. Rendered at opacity 1 under the overlay until the reveal starts (LCP, SEO) |
+| `lotus-host.ts` | `Preloader` (dynamic import) | Main thread: creates the canvas, transfers it to the worker, sends colours (from CSS variables), size, orbit progress, run/pause (tab visibility, reveal progress) with the timeline position, and `burst`; reports ready or fail |
+| `lotus.worker.ts` | `lotus-host.ts` (`new Worker`) | The three.js scene on an OffscreenCanvas: five layers of smooth, opaque, cupped ovate petals (own mesh each, own orbit ellipse and tumble), no outlines, stamen crown, pearl glow sprite; software-GL and frame-time checks; timeline from `ready`: bloom, fill (shader uniform), rest; burst, then a scroll-driven orbit with idle drift; disposes geometries, materials and renderer |
 | `ScrollProgress` | `page.tsx` | Fixed 2px Petal Dust line, `scaleX` from Motion `useScroll()`. Hidden with reduced motion |
 | `SelectedWork` | `page.tsx` | Section heading + one `WorkChapter` per project in `content/work.ts` |
 | `WorkChapter` | `SelectedWork` | One tall project section: sticky number + title; details, visual (abstract illustration or labelled placeholder, no fake screenshots) and GitHub / Live buttons wrapped in `ScrollReveal` |

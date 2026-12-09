@@ -1,19 +1,18 @@
 // The only file that imports three. It runs in a Web Worker on an OffscreenCanvas (started by
 // lotus-host.ts), so three's evaluation, shader compiles and rendering never block the main thread.
 // Timeline (seconds from "ready", same as the SVG lotus in app/globals.css): bloom 0-2.5, fill 2.5-5.5,
-// then rest; on request, burst (1.2s) and reform (1.5s), then rest again until disposed.
+// then rest. On request, the burst (1s): petals fly onto their own elliptical orbits around a glowing
+// pearl. The orbit angle then follows the landing stage's scroll progress ("progress"), plus a slow drift.
 import {
-  BufferGeometry,
+  CanvasTexture,
   Color,
   CylinderGeometry,
   DirectionalLight,
   DoubleSide,
-  Float32BufferAttribute,
+  Euler,
   Group,
   HemisphereLight,
   InstancedMesh,
-  LineBasicMaterial,
-  LineLoop,
   Mesh,
   MeshStandardMaterial,
   Object3D,
@@ -22,12 +21,17 @@ import {
   PointLight,
   Scene,
   SphereGeometry,
+  Sprite,
+  SpriteMaterial,
+  SRGBColorSpace,
+  Vector3,
   WebGLRenderer,
 } from "three";
 
 export type ToWorker =
-  | { type: "init"; canvas: OffscreenCanvas; size: number; dpr: number; colours: Record<string, string> }
-  | { type: "size"; size: number }
+  | { type: "init"; canvas: OffscreenCanvas; size: number; zoom: number; room: number; dpr: number; colours: Record<string, string> }
+  | { type: "size"; size: number; zoom: number; room: number }
+  | { type: "progress"; p: number }
   | { type: "run"; run: boolean }
   | { type: "burst" }
   | { type: "dispose" };
@@ -38,8 +42,10 @@ const send = (msg: FromWorker) => scope.postMessage(msg);
 
 const CHECK_FRAMES = 12; // drawn invisibly behind the pulsing ring
 const SLOW_FRAME_MS = 24; // median frame interval above this (~42fps) counts as a low-power device
-const OUT_S = 1.2; // burst
-const BACK_S = 1.5; // reform
+const OUT_S = 1.0; // burst
+const TURNS = 1.25; // orbit turns across the landing stage
+const CENTRE = new Vector3(0, 0.45, 0); // the pearl; the petals orbit it
+const Y = new Vector3(0, 1, 0);
 
 // Outside in, like the pink reference lotus: broad base petals lying nearly flat, large cupped,
 // mid upright, tall inner nearly closed, centre bud. Tilts are radians away from upright (bud -> bloom);
@@ -77,24 +83,14 @@ function petalGeometry(layer: (typeof LAYERS)[number]) {
   return g;
 }
 
-// The gold rim: the petal's outline only (up one edge, down the other), never the inner facets.
-function outlineGeometry(layer: (typeof LAYERS)[number]) {
-  const pts: number[] = [];
-  for (let i = 0; i <= 48; i++) pts.push(...petalPoint(layer, -1, i / 48));
-  for (let i = 47; i > 0; i--) pts.push(...petalPoint(layer, 1, i / 48));
-  return new BufferGeometry().setAttribute("position", new Float32BufferAttribute(pts, 3));
-}
-
 const ease = (t: number) => 1 - Math.pow(1 - Math.min(Math.max(t, 0), 1), 3);
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
+  return t * t * (3 - 2 * t);
+};
 const bloomOf = (t: number, layer: number) => ease((t - layer * 0.2) / 1.7);
 const fillOf = (t: number, layer: number) => ease((t - 2.5 - layer * 0.45) / 1.2);
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-// How far a layer is from its place: 0 at rest, 1 fully burst (out, then back). Inner layers up to 150ms later.
-const burstOf = (bt: number, layer: number) => {
-  const f = bt - Math.min(layer, 3) * 0.05;
-  if (bt < 0 || f <= 0 || f >= OUT_S + BACK_S) return 0;
-  return f < OUT_S ? ease(f / OUT_S) : 1 - easeInOut((f - OUT_S) / BACK_S);
-};
+const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
 let lotus: ReturnType<typeof createLotus> | undefined;
 
@@ -112,7 +108,7 @@ scope.onmessage = (e: MessageEvent<ToWorker>) => {
   }
 };
 
-function createLotus({ canvas, size, dpr, colours }: Extract<ToWorker, { type: "init" }>) {
+function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorker, { type: "init" }>) {
   // Throws without WebGL; onmessage turns that into "fail".
   const r = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
   const disposables: { dispose(): void }[] = [];
@@ -148,70 +144,88 @@ function createLotus({ canvas, size, dpr, colours }: Extract<ToWorker, { type: "
   const colour = (name: string) => new Color(colours[name]); // theme CSS variables, converted to linear
   const keep = <T extends { dispose(): void }>(d: T) => (disposables.push(d), d);
 
-  // The canvas is 1.8x the lotus box, so the camera frames the lotus in its middle 55%.
+  // The canvas is a viewport-sized square (room for the orbit); zoom keeps the lotus the size of its box.
   const scene = new Scene();
-  const camera = new PerspectiveCamera(34, 1, 0.1, 30);
+  const camera = new PerspectiveCamera(34, 1, 0.1, 40);
   camera.position.set(0, 3.7, 6.2);
   camera.lookAt(0, 0.12, 0);
+  const setZoom = (z: number) => {
+    camera.zoom = z;
+    camera.updateProjectionMatrix();
+  };
+  setZoom(zoom);
+  // Soft light: no hard speculars (satin roughness), a gentle rim from behind.
   scene.add(new HemisphereLight(colour("ivory-bloom"), colour("ivory-bloom"), 0.95));
   const key = new DirectionalLight(colour("ivory-bloom"), 1.6);
   key.position.set(1.2, 3.5, 5); // frontal enough to reach the undersides of the near petals
-  const rim = new DirectionalLight(colour("powder-rose"), 1.4);
+  const rim = new DirectionalLight(colour("powder-rose"), 1.0);
   rim.position.set(-2.5, 2, -4);
-  const glow = new PointLight(colour("honey-oatmilk"), 0, 1.6, 2); // warm centre, grows with the fill
-  glow.position.set(0, 0.35, 0);
+  const glow = new PointLight(colour("honey-oatmilk"), 0, 1.8, 2); // warm centre: grows with the fill, then the pearl
+  glow.position.copy(CENTRE);
   scene.add(key, rim, glow);
 
   const spin = new Group();
   scene.add(spin);
 
-  // Petals: one material per layer (its own fill progress and burst opacity), one mesh per petal.
+  // Petals: opaque (depth write on: no sorting seams between overlapping petals). One material per layer
+  // (its own fill progress), one mesh per petal with its own orbit.
   const pearl = colour("ivory-bloom");
-  const petals: { mesh: Mesh; layer: number; out: number; up: number; sx: number; sy: number; sz: number }[] = [];
+  type Petal = { mesh: Mesh; arm: number; layer: number; a: number; b: number; tilt: Euler; phase: number; speed: number; sx: number; sy: number; sz: number };
+  const petals: Petal[] = [];
   const layerMats = LAYERS.map((layer, li) => {
     const geo = keep(petalGeometry(layer));
-    const outline = keep(outlineGeometry(layer));
-    const mat = keep(new MeshStandardMaterial({ roughness: 0.6, metalness: 0, transparent: true, opacity: 0.92, side: DoubleSide }));
-    const rimMat = keep(new LineBasicMaterial({ color: colour("pomelo-olive"), transparent: true }));
+    const mat = keep(new MeshStandardMaterial({ roughness: 0.6, metalness: 0, side: DoubleSide }));
     const uniforms = {
       uFill: { value: 0 },
       uPearl: { value: pearl },
-      // deep base (Petal Dust #B65A7C), light tip (Powder Rose #E2A6BA, paler still on inner layers)
+      // deep base (Petal Dust #B65A7C), light tip (Powder Rose #E2A6BA), warmer at the very tip
       uBase: { value: colour("petal-dust") },
       uTip: { value: colour("powder-rose").lerp(pearl, li > 2 ? 0.15 : 0.2) },
+      uWarm: { value: colour("honey-oatmilk") },
     };
     // Fill: a colour front rises from base (uv.y 0) to tip; base-to-tip pink with a soft midrib streak.
+    // Softness on opaque petals: fresnel brightening toward pearl at grazing angles, and nearer = brighter.
     mat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms);
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", "#include <common>\nvarying vec2 vPetal;")
         .replace("#include <uv_vertex>", "#include <uv_vertex>\nvPetal = uv;");
       shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nvarying vec2 vPetal;\nuniform float uFill;\nuniform vec3 uPearl, uBase, uTip;")
+        .replace("#include <common>", "#include <common>\nvarying vec2 vPetal;\nuniform float uFill;\nuniform vec3 uPearl, uBase, uTip, uWarm;")
         .replace(
           "vec4 diffuseColor = vec4( diffuse, opacity );",
           `float unfilled = smoothstep(uFill * 1.15 - 0.15, uFill * 1.15, vPetal.y);
           vec3 pink = mix(uBase, uTip, smoothstep(0.0, 1.0, vPetal.y));
+          pink = mix(pink, uWarm, 0.3 * smoothstep(0.7, 1.0, vPetal.y));
           float vein = 1.0 - smoothstep(0.0, 0.09, abs(vPetal.x - 0.5));
           pink = mix(pink, uBase * 0.85, 0.5 * vein * (1.0 - vPetal.y * 0.75));
           vec4 diffuseColor = vec4(mix(pink, uPearl, unfilled), opacity);`,
+        )
+        .replace(
+          "#include <normal_fragment_maps>",
+          `#include <normal_fragment_maps>
+          float fresnel = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0);
+          diffuseColor.rgb = mix(diffuseColor.rgb, uPearl, 0.18 * fresnel);
+          diffuseColor.rgb *= 0.86 + 0.22 * smoothstep(10.0, 5.0, vViewPosition.z);`,
         )
         // translucency: petals pass some light through, so no side goes dark
         .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.22;");
     };
     for (let i = 0; i < layer.n; i++) {
       const arm = new Group();
-      arm.rotation.y = layer.turn + (i / layer.n) * Math.PI * 2;
+      const angle = layer.turn + (i / layer.n) * Math.PI * 2;
+      arm.rotation.y = angle;
       const mesh = new Mesh(geo, mat);
       mesh.position.z = 0.08 - li * 0.015;
-      mesh.add(new LineLoop(outline, rimMat));
       arm.add(mesh);
       spin.add(arm);
-      // Stored burst motion: outward (+Z of the arm), up, and a spin of its own.
-      const rnd = (a: number, b: number) => a + Math.random() * (b - a);
-      petals.push({ mesh, layer: li, out: rnd(1.1, 1.7) - li * 0.15, up: rnd(0.25, 0.6) + li * 0.18, sx: rnd(-3, 3), sy: rnd(-2.6, 2.6), sz: rnd(-3, 3) });
+      // Its own ellipse around the pearl, starting on the petal's own side so the burst flies outward.
+      const a = rnd(1.3, 2.3) - li * 0.08;
+      const b = a * rnd(0.35, 0.7);
+      const phase = Math.atan2(Math.cos(angle) / b, Math.sin(angle) / a) + rnd(-0.3, 0.3);
+      petals.push({ mesh, arm: angle, layer: li, a, b, tilt: new Euler(rnd(-0.45, 0.45), 0, rnd(-0.35, 0.35)), phase, speed: rnd(0.85, 1.15), sx: rnd(-1.2, 1.2), sy: rnd(-1, 1), sz: rnd(-1.2, 1.2) });
     }
-    return { mat, rimMat, uniforms };
+    return { uniforms };
   });
 
   // Stamen crown: a ring of thin filaments with small anthers around the bud; grows as it opens.
@@ -234,11 +248,32 @@ function createLotus({ canvas, size, dpr, colours }: Extract<ToWorker, { type: "
     crown.add(ring);
   }
 
+  // The pearl: a soft radial glow sprite (Honey Oatmilk core, Powder Rose, then transparent), no edge.
+  const tex = new OffscreenCanvas(128, 128);
+  const g2 = tex.getContext("2d")!;
+  const grad = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, colours["ivory-bloom"]);
+  grad.addColorStop(0.18, colours["honey-oatmilk"]);
+  grad.addColorStop(0.45, colours["powder-rose"] + "99");
+  grad.addColorStop(1, colours["powder-rose"] + "00");
+  g2.fillStyle = grad;
+  g2.fillRect(0, 0, 128, 128);
+  const pearlTex = keep(new CanvasTexture(tex));
+  pearlTex.colorSpace = SRGBColorSpace;
+  const pearlMat = keep(new SpriteMaterial({ map: pearlTex, transparent: true, depthWrite: false, opacity: 0 }));
+  const pearlSprite = new Sprite(pearlMat);
+  pearlSprite.position.copy(CENTRE);
+  scene.add(pearlSprite);
+
   // Clock: real time since "ready" (rendering may pause; the timeline doesn't). Before that, the bud.
   let readyAt = -1;
   let burstAt = -1;
+  let progress = 0; // landing stage scroll progress, 0 to 1
+  let orbitScale = room; // smaller orbits on narrow screens
   const frameMs: number[] = [];
   let last = -1;
+  const rest = new Vector3();
+  const orbit = new Vector3();
 
   const frame = (time: number) => {
     try {
@@ -260,28 +295,41 @@ function createLotus({ canvas, size, dpr, colours }: Extract<ToWorker, { type: "
     last = time;
     const t = readyAt < 0 ? 0 : (time - readyAt) / 1000;
     const bt = burstAt < 0 ? -1 : t - burstAt;
+    const burst = bt < 0 ? 0 : ease(bt / OUT_S);
 
-    const rest = ease((t - 5.5) / 1.5); // breathing fades in after the fill
-    const breathe = Math.sin((t - 5.5) * ((Math.PI * 2) / 6)) * 0.035 * rest;
+    const settle = ease((t - 5.5) / 1.5); // breathing fades in after the fill
+    const breathe = Math.sin((t - 5.5) * ((Math.PI * 2) / 6)) * 0.035 * settle * (1 - burst);
     let fillSum = 0;
-    layerMats.forEach(({ mat, rimMat, uniforms }, li) => {
+    layerMats.forEach(({ uniforms }, li) => {
       uniforms.uFill.value = fillOf(t, li);
       fillSum += uniforms.uFill.value;
-      const shown = 1 - burstOf(bt, li);
-      mat.opacity = 0.92 * shown;
-      rimMat.opacity = shown * (li > 2 ? 0.4 : 1); // inner rims fainter: they overlap in the bud
     });
-    const centre = 1 - burstOf(bt, 2);
-    glow.intensity = (fillSum / LAYERS.length) * 1.1 * centre;
-    crownMat.opacity = centre;
+    crownMat.opacity = 1 - ease(Math.max(bt, 0) / 0.5);
+    crown.visible = crownMat.opacity > 0;
     crown.scale.setScalar(Math.max(0.001, bloomOf(t, 3)));
+    const pearlIn = bt < 0 ? 0 : ease(bt / 0.8);
+    pearlMat.opacity = pearlIn;
+    pearlSprite.visible = pearlIn > 0;
+    pearlSprite.scale.setScalar(0.62 * (1 + 0.06 * Math.sin((t * Math.PI * 2) / 4))); // slow 4s pulse
+    glow.intensity = (fillSum / LAYERS.length) * 1.1 * (1 - burst) + 0.9 * pearlIn;
 
+    const widen = orbitScale * (1 + 1.3 * smooth(0.5, 1, progress)); // second half: orbits widen, petals drift out
+    const drift = Math.max(bt, 0) * 0.05; // idle: alive when scrolling stops
     for (const p of petals) {
       const { bud, bloom } = LAYERS[p.layer];
-      const k = burstOf(bt, p.layer) * OUT_S; // fast out, slowing as it fades; then back into place
-      p.mesh.position.set(0, p.up * k, 0.08 - p.layer * 0.015 + p.out * k);
-      p.mesh.rotation.set(bud + (bloom - bud) * bloomOf(t, p.layer) + breathe * (1 - p.layer * 0.2) + p.sx * k, p.sy * k, p.sz * k);
-      p.mesh.scale.setScalar(1 - 0.3 * k);
+      const k = bt < 0 ? 0 : ease((bt - Math.min(p.layer, 3) * 0.05) / OUT_S);
+      const tilt = bud + (bloom - bud) * bloomOf(t, p.layer) + breathe * (1 - p.layer * 0.2);
+      rest.set(0, 0, 0.08 - p.layer * 0.015);
+      if (k > 0) {
+        // the ellipse in spin space, around the pearl, then into this petal's arm space
+        const theta = p.phase + p.speed * (progress * TURNS * Math.PI * 2 + drift);
+        orbit.set(p.a * widen * Math.cos(theta), 0, p.b * widen * Math.sin(theta)).applyEuler(p.tilt).add(CENTRE).applyAxisAngle(Y, -p.arm);
+        rest.lerp(orbit, k);
+      }
+      p.mesh.position.copy(rest);
+      const tumble = k + drift * 2 + progress * 3; // slow tumble while orbiting
+      p.mesh.rotation.set(tilt + p.sx * tumble, p.sy * tumble, p.sz * tumble);
+      p.mesh.scale.setScalar(1 - 0.25 * k);
     }
     spin.rotation.y = t * 0.1; // slow turn
     r.render(scene, camera);
@@ -293,7 +341,11 @@ function createLotus({ canvas, size, dpr, colours }: Extract<ToWorker, { type: "
     if (msg.type === "run") {
       last = -1;
       r.setAnimationLoop(msg.run ? frame : null); // one loop; stopped while hidden or faded out
-    } else if (msg.type === "size") r.setSize(msg.size, msg.size, false);
+    } else if (msg.type === "size") {
+      r.setSize(msg.size, msg.size, false);
+      setZoom(msg.zoom);
+      orbitScale = msg.room;
+    } else if (msg.type === "progress") progress = msg.p;
     else if (msg.type === "burst" && readyAt >= 0 && burstAt < 0) burstAt = (performance.now() - readyAt) / 1000;
   };
 

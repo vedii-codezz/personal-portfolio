@@ -1,9 +1,10 @@
 import type { CSSProperties } from "react";
 
-// The loading page's SVG lotus: the same five layers as the 3D one (lotus.worker.ts), seen from the
-// front. It paints with the first frame; CSS (app/globals.css, "Loading page") opens it, fills it and
-// bursts it, per petal, from the CSS variables set here. Its default (no animation) is the open,
-// coloured lotus, which is also the reduced-motion still. Server component: no client JS.
+// The loading page's SVG lotus, the fallback for the 3D one (lotus.worker.ts): the same five layers,
+// seen from the front, smooth gradient fills, no strokes. CSS (app/globals.css, "Loading page") opens it,
+// fills it, bursts it and turns the burst cloud around the pearl, per petal, from the CSS variables set
+// here. Its default (no animation) is the open, coloured lotus, which is also the reduced-motion still.
+// Server component: no client JS.
 
 // Outside in. a: open angles in degrees from upright, l: length, w: half width.
 const LAYERS = [
@@ -20,7 +21,7 @@ const petal = (l: number, w: number) =>
 
 const stop = (offset: number, token: string) => <stop offset={offset} style={{ stopColor: `var(--color-${token})` }} />;
 
-// Stamen crown: filaments fanning up from the centre, each with a small anther.
+// Stamen crown: small anthers fanning above the centre (dots only: no strokes).
 const STAMENS = [-20, -14, -8, -3, 3, 8, 14, 20].map((x) => [x, -24 - (20 - Math.abs(x)) * 0.35]);
 
 export function LoadingLotus() {
@@ -45,6 +46,12 @@ export function LoadingLotus() {
           {stop(0.55, "powder-rose")}
           {stop(1, "ivory-bloom")}
         </linearGradient>
+        <radialGradient id="lotus-pearl-glow">
+          {stop(0, "ivory-bloom")}
+          {stop(0.2, "honey-oatmilk")}
+          <stop offset={0.5} style={{ stopColor: "var(--color-powder-rose)", stopOpacity: 0.6 }} />
+          <stop offset={1} style={{ stopColor: "var(--color-powder-rose)", stopOpacity: 0 }} />
+        </radialGradient>
         <radialGradient id="lotus-glow">
           {stop(0, "honey-oatmilk")}
           <stop offset={1} style={{ stopColor: "var(--color-honey-oatmilk)", stopOpacity: 0 }} />
@@ -55,33 +62,29 @@ export function LoadingLotus() {
           <g key={i} style={{ "--layer": i } as CSSProperties}>
             {i === 2 && <circle className="lotus-glow" cx="0" cy="-22" r="46" fill="url(#lotus-glow)" />}
             {i === 3 && (
-              <g className="lotus-crown stroke-pomelo-olive">
+              <g className="lotus-crown fill-pomelo-olive">
                 {STAMENS.map(([x, y]) => (
-                  <g key={x}>
-                    <path d={`M${x * 0.3} -6L${x} ${y}`} />
-                    <circle cx={x} cy={y} r="2.2" className="fill-pomelo-olive" />
-                  </g>
+                  <circle key={x} cx={x} cy={y} r="2.2" />
                 ))}
               </g>
             )}
             {layer.a.map((a) => {
               const k = n++;
-              // burst: each petal flies along its own axis by its own distance, with its own spin
-              const style = { "--a": `${a}deg`, "--d": `${-130 - ((k * 37) % 5) * 22}px`, "--s": `${(((k * 53) % 7) - 3) * 55}deg` };
+              // burst: each petal flies out in its own direction (golden-angle spread, all the way round the
+              // pearl) by its own distance, with its own spin; the stage then turns the cloud (its orbit)
+              const style = { "--a": `${a}deg`, "--o": `${(k * 137.5) % 360}deg`, "--d": `${-95 - ((k * 37) % 5) * 16}px`, "--s": `${(((k * 53) % 7) - 3) * 55}deg` };
               return (
                 <g key={a} className="lotus-petal" style={style as CSSProperties}>
                   <use href={`#lotus-p${i}`} fill="url(#lotus-pearl)" />
-                  <g className="lotus-tint">
-                    <use href={`#lotus-p${i}`} fill={i > 2 ? "url(#lotus-rose-inner)" : "url(#lotus-rose)"} />
-                    <path d={`M0 -3Q${a > 0 ? 2 : -2} ${-layer.l * 0.45} 0 ${-layer.l * 0.82}`} className="stroke-petal-dust" fill="none" strokeOpacity={0.45} />
-                  </g>
-                  <use href={`#lotus-p${i}`} fill="none" className="stroke-pomelo-olive" />
+                  <use href={`#lotus-p${i}`} className="lotus-tint" fill={i > 2 ? "url(#lotus-rose-inner)" : "url(#lotus-rose)"} />
                 </g>
               );
             })}
           </g>
         ))}
       </g>
+      {/* the pearl: appears with the burst; the petals orbit it */}
+      <circle className="lotus-pearl" cx="0" cy="0" r="34" fill="url(#lotus-pearl-glow)" />
     </svg>
   );
 }

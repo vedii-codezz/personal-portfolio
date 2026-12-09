@@ -2,12 +2,12 @@
 
 Motion is a supporting element, not decoration. Every animation must help the reader understand order or focus. Use Motion (framer-motion) for component animation and plain SVG stroke-dash for the alpona and lotus line drawings.
 
-## Loading page (Phase 8, reworked after the video review, 2026-12-09)
+## Loading page (Phase 8; burst then orbit since 2026-12-09)
 - **Plays on every load and reload.** The inline script (`components/motion/intro-script.ts`) runs before first paint: `history.scrollRestoration = "manual"`, scroll to 0, and sets:
   - `html[data-intro]`: `play`, or `still` under `prefers-reduced-motion`.
   - `html[data-lotus]`: `wait` (pulsing ring; 3D loading) when OffscreenCanvas exists, at least 4 cores, no Save-Data and motion allowed; otherwise `svg`. Later `3d` (worker ready) or `svg` (worker failed, or not ready within 3.5s).
-- **States of `data-intro`:** `play` · `still` · `burst` (burst and reform, input locked) · `reveal` (pinned scroll reveal, held at its end until scrolling stops) · `done` · unset (no JS: no overlay, no pinned stage).
-- **Scroll lock:** `overflow: hidden` on `html` in `play`, `still` and `burst`, plus non-passive wheel and touchmove handlers that swallow momentum. `scrollbar-gutter: stable`, so unlocking doesn't shift layout.
+- **States of `data-intro`:** `play` · `still` · `burst` (about 1.2s, input locked) · `reveal` (pinned landing stage: orbit, then the hero; held at its end until scrolling stops) · `done` · unset (no JS: no overlay, no pinned stage).
+- **Scroll lock:** `overflow: hidden` on `html` in `play`, `still` and `burst` (the burst only, not longer), plus non-passive wheel and touchmove handlers that swallow momentum meanwhile. `scrollbar-gutter: stable`, so unlocking doesn't shift layout.
 - **First paint:** the pink overlay and the ring come from the first HTML. CSS is inlined into it (`experimental.inlineCss`), so no stylesheet request sits before first paint.
 - **Hero under the overlay:** opacity 1 until the reveal starts (LCP, SEO). At that moment `--reveal` is 0 and the overlay is still opaque, so switching the hero to its scroll-linked opacity shows no jump.
 
@@ -16,15 +16,14 @@ Motion is a supporting element, not decoration. Every animation must help the re
 2. **Bloom, 0 to 2.5s after ready:** the bud fades in and opens, outer layer first (layers 0.2s apart, each 1.7s, ease-out). Pearl ivory.
 3. **Fill, 2.5 to 5.5s:** a colour front rises base to tip, outside in (layers 0.45s apart, each 1.2s); the centre glow grows. Then rest: breathe and slow turn.
 4. **Prompt, from 5.5s:** "Scroll To Load More" fades in with a bobbing chevron; input counts from here; a stronger pulse after 10s more; never auto-advances.
-5. **Burst and reform (`burst`), 2.85s:** petals fly out along their own directions with their own spin and fade (1.2s; inner layers up to 150ms later), then fly back and reform the full bloom (1.5s). Overlay stays up. Input locked, momentum swallowed.
-6. **Reveal (`reveal`):** the hero is pinned (sticky inside `.intro-wrap`, 150svh of extra scroll). `--reveal` = scroll / 150svh (Motion `useScroll`), reversible:
-   - the background fades out from 0 to 0.5;
-   - the lotus shrinks to 60% and rises 14svh while fading from 0.15 to 0.7;
-   - name 0.3 to 0.55, text and buttons 0.45 to 0.7, portrait last 0.65 to 0.95 (each with a 16px rise).
-   - At the end the scroll is held there until it has been still for 400ms; then `done`, and the page scrolls on into Selected Work. The 3D loop pauses whenever the lotus is fully faded.
+5. **Burst (`burst`), about 1s:** the petals fly outward with their own spin (inner layers up to 150ms later) onto the start of their own orbits; the stamen crown and shadow fade; a small glowing pearl fades in at the centre. Input locked for the burst only (1.2s).
+6. **Landing stage (`reveal`), scroll-linked:** the hero is pinned (sticky inside `.intro-wrap`, 250svh of extra scroll). `--reveal` = scroll / 250svh (Motion `useScroll`), sent to the worker as orbit progress; reversible.
+   - **Orbit, 0 to 1:** each petal travels its own ellipse around the pearl (own semi-major and semi-minor axes, tilt and phase; together a soft halo), about 1.25 turns across the stage, with a slow tumble and perspective depth (nearer petals larger and brighter). A very slow idle drift keeps it alive when scrolling stops. Scrolling back turns it back.
+   - **Release, 0.5 to 1:** the orbits widen and the petals drift outward; the whole lotus layer (petals and pearl) fades from 0.55 to 0.95; the background fades 0.5 to 0.8; name 0.6 to 0.78, text and buttons 0.7 to 0.88, portrait last 0.8 to 0.98 (each with a 16px rise).
+   - At the end the scroll is held until it has been still for 400ms; then `done`, and the page scrolls on into Selected Work. Content after the hero is not rendered during `reveal`, so a flick stops at the end of the stage. The 3D loop pauses once the lotus layer has faded.
 - **Input that bursts:** wheel, touch swipe, ArrowDown, PageDown, Space (anywhere), click or tap on the prompt, Enter on it. Before the prompt: ignored, except Skip.
 - **Skip:** visible from the first frame; jumps to the end of the reveal (hero fully shown) and sets `done`.
-- **Reduced motion (`still`):** coloured SVG lotus still, prompt visible at once. Input goes straight to `reveal`, where the reveal is a plain cross-fade (no shrink, rise or transforms).
+- **Reduced motion (`still`):** coloured SVG lotus still, prompt visible at once. Input goes straight to `reveal`: no burst, no orbit; a plain scroll-linked cross-fade into the hero (no transforms).
 
 ## Scroll behaviour## Scroll behaviour
 The page is one continuous scroll. Scroll-linked effects use Motion `useScroll` / `useTransform` and animate only transform and opacity (plus `pathLength` for line drawings). They follow the scroll in both directions: nothing is gated behind a click.
@@ -56,13 +55,13 @@ The page is one continuous scroll. Scroll-linked effects use Motion `useScroll` 
 | Micro (hover, focus) | 150ms | ease-out |
 | Reveal | 500 to 700ms | cubic-bezier(0.22, 1, 0.36, 1) |
 | Stroke draw | scroll-linked or 1200 to 1800ms | ease-in-out |
-| Loading page | bloom 2.5s, fill 3s, burst 1.2s + reform 1.5s | ease-out / ease-in-out |
+| Loading page | bloom 2.5s, fill 3s, burst about 1s, then a scroll-linked orbit | ease-out; orbit linear with scroll |
 
 Do not animate: layout properties (width, height, top, left), box-shadow, or filter on large areas.
 
 ## Reduced motion
 When `prefers-reduced-motion: reduce`:
-- Loading page (`still`): the coloured SVG lotus still, with the prompt and Skip; no burst or reform; the hero reveal is a plain scroll-linked cross-fade. three.js is never loaded.
+- Loading page (`still`): the coloured SVG lotus still, with the prompt and Skip; no burst or orbit; the hero reveal is a plain scroll-linked cross-fade. three.js is never loaded.
 - Stroke draws render fully drawn (static): alpona dividers, the vine and the lotuses.
 - No vine animation. All three chapters visible at once and at full strength; year shows chapter 1; counter reads "3 chapters".
 - Selected Work: every detail, screenshot and button visible; no reveal. Sticky title and number stay (that's layout, not movement).
@@ -85,12 +84,13 @@ Implement with one shared hook in `lib/` (reduced motion via Motion's `useReduce
 - Total JS on first load (gzipped): under 150 KB, including Motion. **Measured in Phases 4 and 5:** about 148 KB actually transferred (brotli); Phase 5 added nothing measurable. Re-gzipped, Next 16 + React 19 alone are 178 KB and the Phase 4 page is 183 KB, so the framework itself is close to the limit. Keep new client code small.
 - Animated elements: at most ~10 on screen at once. No animation of more than 2 large SVGs at the same time.
 - Animation frame budget: 60fps on mid-range Android. Only `transform` and `opacity` animated.
-- Each alpona or lotus SVG: under 20 KB. Loading-page SVG lotus under 12 KB raw (measured 11.9 KB, 1.2 KB gzip; 25 petals × 3 layers of paths, so the old single-path 10 KB target no longer fits). (All line art is inline and well under 2 KB each.)
+- Each alpona or lotus SVG: under 20 KB. Loading-page SVG lotus under 12 KB raw (measured 7.5 KB, 1.0 KB gzip since the strokes were removed; 11.9 KB before). (All line art is inline and well under 2 KB each.)
 - No video or Lottie files in v1.
 - **3D lotus chunk (Phase 8):** three.js + scene in one lazy worker chunk, loaded as soon as the page hydrates (behind the pulsing ring; since the video-review fixes), never in first-load JS. **Budget: 120 KB brotli** for everything loaded lazily. At most one renderer and one worker; the loop stops when the tab is hidden and ends with the overlay.
   - Hero-lotus version (superseded, 2026-12-09): first-load 162.0 KB brotli; lazy 108.5 KB; Lighthouse Performance 97–98, TBT 170–200ms. A main-thread version had scored 76–88, which is why the scene runs in a worker.
   - Loading-page version (2026-12-09): first-load 162.3 KB brotli (original 161.6); lazy 110.8 KB (worker chunk with three 109.3, host 0.9, worker loader and runtime 0.6). Frames 60fps (p95 16.8ms, 0 over 20ms) on the main thread and in the worker, in bloom, fill and burst, at 1440 and 390px; SVG-only path the same. Lighthouse mobile ×3: Performance 99, TBT 30–50ms, CLS 0, simulated LCP 2.0s (now the portrait; observed 0.12–0.15s), other categories 100.
   - After the video-review fixes (2026-12-09): first-load 162.5 KB brotli; lazy 110.3 KB (worker chunk 109.4, host 0.9). 3D ready about 0.45–0.55s after navigation on localhost. Frames 60fps (p95 16.7–16.8ms, 0 long frames) in ring, bloom, fill, burst and reform, and reveal, at 1440 and 390px, 3D and SVG. CLS 0. Lighthouse mobile ×3: Performance 98, 99, 99, TBT 50–130ms (three now loads at once instead of at idle), LCP 2.0s (the portrait). DevTools-throttled first paint: 0.84–0.91s with CSS inlined vs 1.53–1.57s with the stylesheet linked.
+  - Orbit rework (2026-12-09): first-load 162.5 KB brotli (unchanged); lazy 111.2 KB (worker chunk 110.2, host 1.0), under 120 KB: the orbit, pearl sprite and shader tweaks cost about 0.9 KB. 3D ready about 0.72–0.75s after navigation (the canvas is now a viewport-sized square). Frames 60fps (p95 16.7–16.8ms) in bloom, fill, burst, orbit and release, at 1440 and 390px, 3D and SVG; one long frame at page load. CLS 0. Lighthouse mobile ×3: Performance 97, 97, 98; TBT 140–180ms (was 50–130); LCP 2.0s; other categories 100.
 - Fonts: Cormorant woff2 is 116.6 KB (both styles). Lora is managed by `next/font/google`. Target total font weight under ~250 KB; measure in Phase 6.
 
 ## Open motion questions

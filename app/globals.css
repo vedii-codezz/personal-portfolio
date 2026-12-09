@@ -133,12 +133,12 @@ html[data-intro] .preloader {
   display: block;
 }
 
-/* Hero reveal stage: the hero is pinned (under the 3rem header) for 150svh of scroll */
+/* Landing stage: the hero is pinned (under the 3rem header) for 250svh of scroll */
 html[data-intro] {
   & .intro-wrap::after {
     content: "";
     display: block;
-    height: 150svh;
+    height: 250svh;
   }
   & .intro-stage {
     position: sticky;
@@ -180,13 +180,7 @@ html[data-intro="reveal"] :is(main > :not(.intro-wrap), body > footer) {
   opacity: 1;
 }
 
-/* SVG lotus: hairline strokes at any size (set here, not on each of its ~100 elements) */
-.lotus-svg :is(path, use) {
-  vector-effect: non-scaling-stroke;
-  stroke-width: 1px;
-}
-
-/* SVG lotus: petals rotate from their base point; per-petal --a, --d, --s and per-layer --layer */
+/* SVG lotus: petals rotate from their base point; per-petal --a, --o, --d, --s and per-layer --layer */
 .lotus-petal,
 .lotus-breathe {
   transform-box: view-box;
@@ -230,28 +224,42 @@ html[data-intro="reveal"] :is(main > :not(.intro-wrap), body > footer) {
   }
 }
 
-/* burst and reform (SVG): out along each petal's own axis with its own spin (1.2s), back (1.5s) */
+/* The pearl (SVG): hidden until the burst; the 3D one is drawn in the worker */
+.lotus-pearl {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* burst (SVG): out along each petal's own axis with its own spin, about 1s; the pearl fades in */
 [data-intro="burst"] {
   & .lotus-petal {
-    animation: lotus-burst-reform 2.7s calc(min(var(--layer), 3) * 50ms) both;
+    animation: lotus-burst 1s cubic-bezier(0.3, 0.6, 0.4, 1) calc(min(var(--layer), 3) * 50ms) both;
   }
   & .lotus-glow,
-  & .lotus-crown {
-    animation: dip 2.7s ease-in-out both;
-  }
+  & .lotus-crown,
+  & .loader-shadow,
   & .loader-prompt {
-    animation: fade-out 200ms ease-out both;
+    animation: fade-out 400ms ease-out both;
+  }
+  & .lotus-pearl {
+    opacity: 1;
+    animation: fade-in 800ms ease-out both;
   }
 }
 
-/* Reveal, by scroll: --reveal (0 to 1) comes from Preloader. Reversible. */
+/* Landing stage, by scroll: --reveal (0 to 1) comes from Preloader. Reversible.
+   0 to 1 the petals orbit; from 0.5 the lotus layer fades, the background goes, the hero fades up. */
 html:is([data-intro="reveal"], [data-intro="done"]) {
-  --lotus-k: clamp(0, (var(--reveal, 1) - 0.15) / 0.55, 1);
+  --lotus-k: clamp(0, (var(--reveal, 1) - 0.55) / 0.4, 1);
   & .preloader {
     pointer-events: none;
   }
   & .loader-bg {
-    opacity: calc(1 - clamp(0, var(--reveal, 1) / 0.5, 1));
+    opacity: calc(1 - clamp(0, (var(--reveal, 1) - 0.5) / 0.3, 1));
+  }
+  & .loader-shadow {
+    opacity: 0;
   }
   & .loader-lotus {
     opacity: calc(1 - var(--lotus-k));
@@ -261,23 +269,36 @@ html:is([data-intro="reveal"], [data-intro="done"]) {
     visibility: hidden;
   }
   & .intro-name {
-    --k: clamp(0, (var(--reveal, 1) - 0.3) / 0.25, 1);
+    --k: clamp(0, (var(--reveal, 1) - 0.6) / 0.18, 1);
   }
   & .intro-text {
-    --k: clamp(0, (var(--reveal, 1) - 0.45) / 0.25, 1);
+    --k: clamp(0, (var(--reveal, 1) - 0.7) / 0.18, 1);
   }
   & .intro-portrait {
-    --k: clamp(0, (var(--reveal, 1) - 0.65) / 0.3, 1);
+    --k: clamp(0, (var(--reveal, 1) - 0.8) / 0.18, 1);
   }
   & :is(.intro-name, .intro-text, .intro-portrait) {
     opacity: var(--k);
   }
 }
-/* Reduced motion keeps the plain cross-fade above: no shrink, rise or drift. */
+/* Reduced motion keeps the plain cross-fade above (it never bursts): no orbit, rise or drift.
+   SVG orbit: the burst cloud turns around the pearl with the scroll and widens in the second half. */
 @media (prefers-reduced-motion: no-preference) {
   html:is([data-intro="reveal"], [data-intro="done"]) {
-    & .loader-lotus {
-      transform: translateY(calc(var(--lotus-k) * -14svh)) scale(calc(1 - 0.4 * var(--lotus-k)));
+    --widen: calc(1 + 0.6 * clamp(0, (var(--reveal, 1) - 0.5) / 0.5, 1));
+    & .lotus-petal {
+      transform: rotate(var(--o)) translateY(calc(var(--d) * var(--widen))) rotate(calc(var(--s) + var(--reveal, 1) * 240deg)) scale(0.85);
+    }
+    & .lotus-breathe {
+      transform: rotate(calc(var(--reveal, 1) * 450deg));
+    }
+    & .lotus-glow,
+    & .lotus-crown {
+      opacity: 0;
+    }
+    & .lotus-pearl {
+      opacity: 1;
+      animation: pearl-pulse 4s ease-in-out infinite alternate;
     }
     & :is(.intro-name, .intro-text, .intro-portrait) {
       transform: translateY(calc((1 - var(--k)) * 16px));
@@ -302,25 +323,18 @@ html:is([data-intro="reveal"], [data-intro="done"]) {
   }
 }
 
-@keyframes lotus-burst-reform {
-  0% {
-    transform: rotate(var(--a));
-    animation-timing-function: cubic-bezier(0.3, 0.6, 0.4, 1);
+@keyframes lotus-burst {
+  from {
+    transform: rotate(var(--a)) translateY(0) rotate(0deg) scale(1);
   }
-  44% {
-    transform: rotate(var(--a)) translateY(var(--d)) rotate(var(--s)) scale(0.85);
-    opacity: 0;
-    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
-  }
-  100% {
-    transform: rotate(var(--a));
+  to {
+    transform: rotate(var(--o)) translateY(var(--d)) rotate(var(--s)) scale(0.85);
   }
 }
 
-@keyframes dip {
-  30%,
-  70% {
-    opacity: 0;
+@keyframes pearl-pulse {
+  to {
+    transform: scale(1.08);
   }
 }
 

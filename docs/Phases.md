@@ -121,6 +121,12 @@ Split into two steps on 2026-12-09.
 5. The 16s blank: measure TTFB and first paint on the Vercel URL (throttled); fix any part the site causes. Overlay and pink background in the first HTML.
 - **Done when:** a 5-frame strip (bloom, filled, burst, reformed, hero revealing) is approved; wheel, touch, keys, click, Skip, reduced motion, no JS, no WebGL, reload, slow-scroll and hard-flick tests pass (hero always before Selected Work); Lighthouse mobile ×3; frame timings at 390 and 1440px; lint and build.
 
+## Phase 8: orbit rework and lotus polish (asked by Vedii 2026-12-09)
+- A. Smooth, no outlines: no rims or edge lines anywhere; 24×12 segments, smooth normals; opaque petals with depth write (no sorting seams); softness from lighter warmer tips, sheen and fresnel; antialias, dpr ≤ 2; soft lights. SVG fallback without strokes.
+- B. Burst (about 1s, input locked for it only) onto elliptical orbits around a glowing pearl; no reform. Scroll-linked orbit through a pinned 250svh landing stage, idle drift, reversible. Second half: orbits widen, petals and pearl fade, hero fades up, portrait last. A hard flick never skips the hero.
+- C. Keep: every load, Skip, manual scroll restoration, ring first, lazy chunk under 120 KB.
+- **Done when:** a 6-frame strip (filled, burst, orbit early, mid, late, hero) is approved; wheel, touch, keys, click, Skip, slow scroll, hard flick, reduced motion, no WebGL, reload tested; Lighthouse mobile ×3; frame timings at 390 and 1440px; lint and build.
+
 ## Phase 7: Deploy (launch checks run with Phase 6; the custom domain and final smoke test wait for Vedii)
 - **Goal:** Live on Vercel.
 - **Tasks:**

@@ -2,6 +2,29 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Orbit rework and smooth petals
+- **Asked:** remove all petal outlines and facet seams, make petals opaque with faked softness, replace the reform with a scroll-linked orbit around a glowing pearl in a pinned 250vh landing stage, lock input for the burst only.
+- **Docs updated before code:** Motion, Design, Rules, Architecture, PRD, Phases.
+- **Decisions:**
+  - "Stage about 250vh" read as 250svh of pinned scroll (wrapper = hero + 250svh), as with the 150svh before.
+  - "Scroll snapping or clamp": kept the clamp that already works (nothing after the hero is rendered during the stage, plus the 400ms hold); scroll snapping would fight the scroll-linked orbit.
+  - The pearl is a sprite with a radial-gradient texture drawn once in the worker (Honey Oatmilk to Powder Rose to transparent): petals in front hide it, petals behind are covered by it.
+  - The release fades the whole lotus layer in CSS (petals and pearl together) rather than making the opaque petals transparent again, which would bring the sorting seams back.
+  - The canvas grows from 1.8× the lotus box to a viewport-sized square so orbiting petals are never cut at a box edge; the camera zoom keeps the lotus the same size.
+
+- **Built:**
+  - Worker: rims and outline geometry removed; petals opaque with depth write; fresnel brightening toward Ivory Bloom (18%), warmer tips (30% toward Honey Oatmilk in the top 30%), nearer petals brighter (view depth); rim light softened (1.4 → 1.0). Burst (1s) lerps each petal from its place onto its own tilted ellipse (semi-major 1.3–2.3, flattened 35–70%, phase starting on the petal's own side so the burst flies outward). Orbit angle = phase + speed × (progress × 1.25 turns + idle drift); second half widens the orbits up to 2.3×; tumble follows burst, drift and progress. Pearl: a sprite with a radial-gradient texture drawn once in the worker; slow 4s pulse; the warm point light follows it.
+  - The canvas is a viewport-sized square centred on the lotus box; the host sends a camera zoom (lotus stays its box size) and an orbit scale (`room`: 1 on desktop, about 0.73 on a 390px phone, minimum 0.6) so the halo fits a narrow screen.
+  - Preloader: lock 1.2s (the burst only); sends scroll progress to the worker.
+  - CSS: 250svh stage; burst keyframe ends on the orbit start; release timings (lotus layer fades 0.55–0.95, background 0.5–0.8, name 0.6, text 0.7, portrait 0.8); SVG orbit: the burst cloud turns 450° with the stage and each petal spins 240°, widening in the second half. The stroke rule and the reform/dip keyframes are gone.
+  - SVG: no strokes (rim, vein and stamen filaments removed; anthers kept as dots), a pearl circle with a radial gradient; burst directions spread all the way round by golden angle (the first try sent them only upward, so the cloud swung around the pearl as a one-sided arc); flight 95–159 units (was 130–218) so it stays on a phone screen. 7.5 KB raw (was 11.9).
+- **Tests (production build, localhost, 390px unless noted):** wheel, touch, ArrowDown, PageDown, Space, click, Enter: burst, then the stage at y=0 with focus on the hero and the page not inert. Skip at 0.3s: done at the end of the stage. Wheel at 2s ignored. Reduced motion: still, then a plain cross-fade. No OffscreenCanvas, SwiftShader, no WebGL: SVG, no errors. No JS: no overlay. Reload from mid-page: top, overlay plays. Hard flick: with the lock now only 1.2s, the rest of a long wheel storm runs through the stage and stops at the end of the hero with Selected Work hidden; it appears below the fold only after 400ms still. Slow scroll: progress rises steadily, Selected Work never on screen early, scrolling back reverses the orbit.
+- **Strips:** `.playwright-mcp/lotus-orbit-strip-3d-390.png`, `.playwright-mcp/lotus-orbit-strip-3d-1440.png`, `.playwright-mcp/lotus-orbit-strip-svg-390.png` (filled, burst, orbit early 0.15, mid 0.4, late 0.7, hero 1).
+- **Open questions:**
+  - The SVG fallback orbit is circular (the whole cloud turns around the pearl), not separate ellipses per petal.
+  - Blocking time in Lighthouse rose to 140–180ms (from 50–130ms); Performance stays 97–98. Not traced yet.
+  - The bud's tip still reads pale (near white) when filled: the inner layers lift toward Ivory Bloom and catch the warm centre light.
+
 ## 2026-12-09: Lotus polish (rims, gradient) and the draft/TODO markers
 - **Rims:** the white crisscross lines came from `EdgesGeometry` picking up the collapsed (zero-area) rows at each petal's tip and base. The rim is now each petal's outline only: a `LineLoop` traced from the same surface function as the petal (`petalPoint`), up the u=-1 edge and down the u=+1 edge, 48 steps. Inner two layers' rims at 40% opacity. `EdgesGeometry` and `LineSegments` are no longer imported.
 - **Gradient:** colours follow the lightness again: deep at the base (Petal Dust #B65A7C), light at the tip (Powder Rose #E2A6BA). Vedii's brief again named them the other way round ("deeper Powder Rose", "lighter Petal Dust"); in our palette Powder Rose is the lighter one, so "deeper base, lighter tip" was kept. The gradient spans the full petal; outer tips lift 20% toward Ivory Bloom, inner 15%. One midrib streak replaces the 7 side veins. Lights are lower (hemisphere 1.6 → 0.95, key 2.4 → 1.6, translucency 0.28 → 0.22, centre glow 2.2 → 1.1), because the old lighting washed the pinks out to white.
@@ -379,6 +402,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "feat: lotus burst into a scroll-linked orbit, smooth petals" (pushed after Vedii's OK on the 6-frame strip).
 - 2026-12-09: Commit "fix: lotus outline rims and visible pink gradient".
 - 2026-12-09: Commit "fix: Phase 8 loading page after video review" (pushed after Vedii's OK on the 5-frame strip).
 - 2026-12-09: Commit "feat: Phase 8 rework, 3D lotus loading page" (pushed after Vedii's OK on the screenshot strip).
