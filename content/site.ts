@@ -1,10 +1,10 @@
 // Site copy and links. Source of truth: docs/Content.md.
 
 export const site = {
-  name: "Vedii",
-  fullName: "Bedantika Mondal",
-  // TODO: ask Vedii. Placeholders until the real lines arrive (marked on the page in dev only).
-  role: "Role line goes here",
+  fullName: "Bedantika Mondal", // hero heading and metadata
+  name: "Vedii", // friendly name everywhere else
+  tagline: "Vedii · creative developer",
+  // TODO: ask Vedii. Placeholder until the real line arrives (marked on the page in dev only).
   positioning: "One sentence on what you build and who it is for goes here.",
   // TODO: ask Vedii. Resume PDF not supplied yet (planned path: /files/resume.pdf).
   resumeHref: "#",

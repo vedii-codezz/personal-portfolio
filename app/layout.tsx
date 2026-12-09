@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   // Description, Open Graph and JSON-LD arrive in Phase 6 (see docs/Content.md).
-  title: "Bedantika Mondal · Vedii",
+  title: "Bedantika Mondal · creative developer",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

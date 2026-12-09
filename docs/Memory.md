@@ -2,6 +2,11 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Phase 3 hero updated to the full name
+- Hero h1 is "Bedantika Mondal" (`site.fullName`), with "Vedii · creative developer" (`site.tagline`) in italic lead under it. `site.role` removed. Page title "Bedantika Mondal · creative developer".
+- The hero is now a full-height chapter (`min-h-[calc(100svh-3rem)]`, content centred vertically) to match the continuous-scroll layout.
+- Rechecked against the production build: intro reaches `done`; CLS 0 at 1440px and 390px; the name wraps to two lines at both widths; lint and build pass.
+
 ## 2026-12-09: Works and scroll layout (docs)
 - Hero heading is now **"Bedantika Mondal"** with the line **"Vedii · creative developer"** under it. Full name in metadata; "Vedii" is the friendly name elsewhere. The role-line TODO is closed (the line under the name replaces it).
 - Selected Work is now five projects in this order: **Pengu, Finora, Veyra, Nikot-e-Metro, Aptly**, each with GitHub and Live links (`docs/Content.md`, `content/work.ts`). **Luma removed**, replaced by Pengu.
@@ -85,6 +90,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "feat: Phase 3 hero with full name".
 - 2026-12-09: Commit "docs: works and scroll layout".
 - 2026-12-09: Commit "feat: Phase 3 preloader and hero".
 - 2026-12-09: Commit "chore: defer letter ornaments".
