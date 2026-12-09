@@ -50,17 +50,22 @@ Work one phase at a time. Each phase ends with a check. Do not start the next ph
   - Reduced motion and no JS: everything visible, no scroll-linked movement.
 - **Done when:** All five chapters plus Minor and Fun render from `content/work.ts`, and every GitHub and Live link works. Everything is readable by scrolling alone (no tabs, carousels, click-to-reveal, flip cards or modals). Finora's contribution reads as the demo video and pitch speech, and Luma's unbuilt AI features are labelled as planned. Reduced-motion and no-JS views show all content. CLS stays 0, first-load JS stays within budget, and the keyboard and mobile passes are clean.
 
-## Phase 5: My Story, Tech Stack, Contact (built 2026-12-09, awaiting Vedii's review)
-- **Goal:** The rest of the scroll: three story chapters on one long vine, then Tech Stack, Contact and footer.
+## Phase 5: My Story, Tech Stack, Contact
+Split into two steps on 2026-12-09.
+
+### Step A: My Story timeline (rebuilt 2026-12-09, awaiting Vedii's review)
+- **Goal:** A scroll timeline: sticky left column, a vine spine and three chapters, all scroll-linked.
 - **Tasks:**
-  - Build the vine SVG that draws as the user scrolls (Motion `useScroll` + `pathLength`).
-  - Build `StoryChapter` for Education, Build with Gemma buildathon and Hackrit, each with its lotus, lit on enter. Chapters 2 and 3 carry a plain link to their certificate (BedantikaMondal-Buildathon, BedantikaMondal-Hackrit), shown as a TODO until the files arrive.
-  - Build `TechStack`: 19 items in 4 labelled groups, all visible at once.
-  - Build `Contact` (heading, mailto email, GitHub, LinkedIn, resume; no form) and a minimal `Footer` with back-to-top.
-  - Add alpona section dividers with scroll-driven stroke draw (moved from Phase 4).
-  - Replace the `SectionStub` placeholders.
-  - Reduced motion: static vine, all chapters visible.
-- **Done when:** The vine draws on scroll, all three chapters read correctly without motion, the stack shows exactly 19 items, every header anchor lands on its section, and the performance budget holds.
+  - Desktop: sticky left column with the "My Story" label, the heading "The journey so far.", a huge year numeral (Cormorant 600, lining figures, about 10–13rem, Wineblossom) that follows the active chapter, the date range in small italic, and an "01 / 03" counter with a short Petal Dust progress bar.
+  - Right: an Olive Grove vine spine that draws on scroll (`stroke-dashoffset`). One Petal Dust lotus marker slides down it and opens from bud to bloom as each chapter becomes active.
+  - Chapters beside the vine, tight spacing. Active = full strength; inactive = Marsala text (6.3:1, not low opacity). Each has a date range (small caps), a title, a subtitle, exactly two bullets, and its links or certificate placeholder.
+  - Mobile: vine down the left edge; year, date range and counter in a sticky band under the header.
+  - Reduced motion and no JS: all three chapters at full strength, full vine, year shows chapter 1, counter reads "3 chapters".
+- **Done when:** The year, counter, marker and dimming follow the scroll at 1440px and 390px; the static views read fully; text contrast is at least 4.5:1 in every state; CLS 0; first-load JS stays near budget.
+
+### Step B: Alpona dividers, Tech Stack, Contact, footer (built early, 2026-12-09, before the split)
+- **Tasks:** alpona section dividers (scroll-drawn, Pomelo Olive); `TechStack` (19 items, 4 groups, all visible, a motif per group); `Contact` (heading, large serif email / GitHub / LinkedIn links, no form); `SiteFooter` (lotus mark, year, social links, back to top).
+- **Done when:** Every header anchor lands on its section, the stack shows exactly 19 items, and the dividers are static under reduced motion. (All verified when built.)
 
 ## Phase 6: Polish and SEO
 - **Goal:** Ready for strangers to judge it.

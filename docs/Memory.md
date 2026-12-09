@@ -2,6 +2,26 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Phase 5 step A: My Story rebuilt as a scroll timeline
+- Vedii split Phase 5 into step A (My Story) and step B (dividers, Tech Stack, Contact, footer). Step B was already built and pushed in `bbc494f` before the split. I left it untouched and recorded it as "built early" in Phases.md. **Open:** keep step B as is, or take it out until it's asked for?
+- New structure, our own wording and art:
+  - Desktop: sticky left column with label "My Story", heading "The journey so far.", a huge year (Cormorant 600, lining figures, `clamp(8rem,12vw,13rem)`, Wineblossom), the date range in small italic, and an "01 / 03" counter with a Petal Dust bar.
+  - Right: an Olive Grove vine spine, a sliding Petal Dust `LotusBud` marker, and three chapters (date in Cormorant small caps, title, subtitle, two bullets, links).
+  - Mobile: year, date and counter in a sticky band under the header; the vine on the left edge.
+- `StoryTimeline` (client) runs one `useScroll` over the chapter list with a 55% "reading line":
+  - The stem's `stroke-dashoffset` follows progress, and the marker's `translateY` puts its base on the stem tip.
+  - The marker blooms (petal `rotate` via `--p`) over the first 20% of each chapter and closes over the last 20%; it stays open in the last chapter.
+  - The year and date cross-fade (opacity). The counter text swaps and the bar uses `scaleX`.
+- Dimming: inactive chapters swap instantly to Marsala (6.3:1 on Ivory Bloom), with no opacity dimming and no colour animation. Active: Wineblossom headings, Espresso text, Amaranth dates.
+- Static (no JS, reduced motion, before hydration): every chapter at full strength, full vine, a small open lotus at each node, no marker, year 2025, counter "3 chapters".
+- Lora has no small caps (checked the font's features) but Cormorant does, so the date ranges use Cormorant.
+- Removed `StoryLotus` (old design). The dividers still use `ScrollVar`.
+- JS: about 150 KB transferred (was 148), right at the budget.
+- Verified (production, Chrome, 1440px and 390px):
+  - Year 2025 → 2026 → 2026, date ranges and counter 01 → 03 / 03 follow the chapters.
+  - Exactly one chapter is at full strength; the stem offset falls with the scroll; the marker is half open on entering a chapter and fully open by mid-chapter.
+  - CLS 0. The reduced-motion and no-JS HTML have everything (heading, "3 chapters", all facts, Kaggle links) with no dev tags. Lint and build pass.
+
 ## 2026-12-09: Phase 5 (My Story, dividers, Tech Stack, Contact, footer) built
 - **My Story:** three chapters from Vedii's facts (`content/story.ts`), each tagged "from Vedii, confirm" in dev only.
   - Education: Techno India University, B.Tech CSE (AI/ML), Aug 2025 to Aug 2029, CGPA 9.1 / SGPA 9.16, 9.04.
@@ -151,6 +171,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "feat: Phase 5A story scroll timeline".
 - 2026-12-09: Commit "feat: Phase 5 story, dividers, stack, contact".
 - 2026-12-09: Commit "feat: Phase 4 work scroll chapters".
 - 2026-12-09: Commit "feat: Phase 3 hero copy from content merge".

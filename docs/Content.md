@@ -124,29 +124,34 @@ A short, playful section with a link. Not a rebuild of the pet on this site.
 - **Label above the title:** Fun project. **Buttons:** Live (primary), GitHub (secondary).
 
 ## My Story
-One long section: one slender vine that draws as you scroll, three chapters in this order, one lotus per chapter that opens as the chapter enters. No chapter cards, no "Continued" control, tight spacing. There is no separate Certificates section: certificates are plain links inside their chapter.
+A scroll timeline in our own style: sticky left column (desktop) or sticky band (mobile), a vine spine with chapters beside it. No chapter cards, no "Continued" control, no clicks needed. Chapters run forward in time so the vine grows. There is no separate Certificates section: certificates are plain links inside their chapter.
 
-Facts below were supplied by Vedii (2026-12-09) and are marked "from Vedii, confirm" (dev-only tag) until she signs off. No other achievements are claimed.
+- **Label:** My Story
+- **Heading:** The journey so far.
+- **Counter:** "01 / 03" while scrolling; "3 chapters" without JS or with reduced motion.
 
-### 1. Education
-- **Heading:** Education
-- **Where:** Techno India University
-- **What:** B.Tech CSE (AI/ML)
-- **When:** Aug 2025 to Aug 2029
-- **Grades:** CGPA 9.1 (SGPA 9.16 in semester 1, 9.04 in semester 2)
+All chapter facts were supplied by Vedii (2026-12-09) and carry a dev-only "from Vedii, confirm" tag. Nothing else is claimed.
 
-### 2. Build with Gemma buildathon
-- **Heading:** Build with Gemma buildathon
-- **Meta:** GDG TIU · July 24–25, 2026
-- **Body:** Team The Orchestrators built "Multi-Agent Personal CFO" (Finora) and placed 2nd runner-up. My role: the demo video and the pitch speech.
-- **Links:** Kaggle winners page https://www.kaggle.com/competitions/gemma-ai-buildathon/hackathon-winners · Team writeup https://www.kaggle.com/competitions/gemma-ai-buildathon/writeups/multi-agent-personal-cfo
-- **Certificate (plain link):** BedantikaMondal-Buildathon. File: TODO: ask Vedii (planned path `public/files/certificates/BedantikaMondal-Buildathon.pdf`). Dev only until the file arrives.
+### 01. Education
+- **Year (big numeral):** 2025 · **Date range:** Aug 2025 – Aug 2029
+- **Title:** Education
+- **Subtitle:** Techno India University · B.Tech CSE (AI/ML)
+- **Bullets:** CGPA 9.1 · SGPA 9.16 in semester 1, 9.04 in semester 2
+- **Links:** none
 
-### 3. Hackrit
-- **Heading:** Hackrit
-- **Meta:** GDG TIU · Sept 10–11, 2026
-- **Body:** A 24-hour on-campus hackathon organised by GDG TIU. I participated.
-- **Certificate (plain link):** BedantikaMondal-Hackrit. File: TODO: ask Vedii (planned path `public/files/certificates/BedantikaMondal-Hackrit.pdf`). Dev only until the file arrives.
+### 02. Build with Gemma buildathon
+- **Year:** 2026 · **Date range:** July 24–25, 2026
+- **Title:** Build with Gemma buildathon
+- **Subtitle:** GDG TIU · Team The Orchestrators
+- **Bullets:** "Multi-Agent Personal CFO" (Finora), 2nd runner-up · My role: the demo video and the pitch speech
+- **Links:** Kaggle winners page https://www.kaggle.com/competitions/gemma-ai-buildathon/hackathon-winners · Team writeup https://www.kaggle.com/competitions/gemma-ai-buildathon/writeups/multi-agent-personal-cfo · Certificate "BedantikaMondal-Buildathon": TODO: ask Vedii for the file (dev-only placeholder; planned path `public/files/certificates/BedantikaMondal-Buildathon.pdf`)
+
+### 03. Hackrit
+- **Year:** 2026 · **Date range:** Sept 10–11, 2026
+- **Title:** Hackrit
+- **Subtitle:** GDG TIU
+- **Bullets:** A 24-hour on-campus hackathon organised by GDG TIU · Participated
+- **Links:** Certificate "BedantikaMondal-Hackrit": TODO: ask Vedii for the file (dev-only placeholder; planned path `public/files/certificates/BedantikaMondal-Hackrit.pdf`)
 
 ## Tech Stack
 Exactly 19 items in 4 labelled groups, all visible at once (no flipping, no hover-to-reveal).

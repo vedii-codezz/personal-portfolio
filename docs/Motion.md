@@ -30,8 +30,12 @@ The page is one continuous scroll. Scroll-linked effects use Motion `useScroll` 
   - **Implementation (Phase 4):** `ScrollReveal` and `ScrollProgress` call Motion `useScroll` and write `opacity` / `transform` straight onto the element in a `scrollYProgress.on("change")` handler, instead of using `<motion.div>`. Same effect, but the full motion component would add about 36 KB gzip; this way Phase 4 adds about 5 KB. `lib/useMotionAllowed.ts` gates everything: styles are applied only after hydration and only without reduced motion. `.scroll-reveal:focus-within` forces full visibility when a link inside gets keyboard focus.
   - Keyboard: tabbing to a button scrolls it into view, which reveals it.
 - **Alpona dividers:** between sections, a Pomelo Olive stroke (centre diamond, two mirrored curling arms, dots) draws from 0% to 100% as the divider moves from 95% to 55% of the viewport height. Scroll-linked, not time-based.
-- **My Story vine:** one slender Petal Dust stem draws (`stroke-dashoffset`) as the chapter list moves from "start 70%" to "end 55%". Each chapter's lotus opens as its chapter enters ("start 85%" to "start 45%"): five petals fan out from one base (`rotate`), and its spiral tendril draws while the leaves and dots fade in. It is scroll-linked, so it closes again if you scroll back up. This replaces the earlier "animates once" idea, to keep every effect following the scroll.
-- **Implementation (Phase 5):** `ScrollVar` (client) writes its own scroll progress into the CSS variable `--p`; CSS in `globals.css` ("Scroll-drawn line art") maps it to `stroke-dashoffset` (`.draw-path`, with `pathLength=1`), `opacity` (`.draw-dot`) and petal `rotate` (`.lotus-petal`). When `--p` is unset (no JS, reduced motion, before hydration) CSS treats it as 1: fully drawn, lotuses open. The stem is one SVG stretched to the list height (`preserveAspectRatio="none"`, nearly vertical, so the stroke stays even); the lotuses are separate SVGs, so they never distort.
+- **My Story timeline (Phase 5 step A):** one client component (`StoryTimeline`) runs a single `useScroll` on the chapter list (offset "start 55%" to "end 55%"), with the 55% line of the viewport as the "reading line".
+  - The vine spine (Olive Grove, stretched SVG, `pathLength=1`) draws via `stroke-dashoffset` = 1 − progress, so its tip sits on the reading line.
+  - The lotus marker moves with `translateY` to the reading line, clamped to the list. Within the active chapter it opens from bud to bloom over the first 20% of the chapter and closes over the last 20% (it stays open in the last chapter). Petals use `rotate` via `--p`.
+  - The active chapter is the last one whose top has passed the reading line. It sets the big year and date range (opacity cross-fade, 300ms), the "01 / 03" counter, and the dimming of the other chapters (an instant colour swap to Marsala; colour is never animated). The progress bar under the counter is `scaleX` = progress.
+  - Reduced motion, no JS and before hydration: no marker, a small static open lotus at each chapter node, full vine, every chapter at full strength, year = chapter 1, counter "3 chapters".
+- **Implementation (dividers):** `ScrollVar` (client) writes its own scroll progress into the CSS variable `--p`; CSS in `globals.css` ("Scroll-drawn line art") maps it to `stroke-dashoffset` (`.draw-path`, with `pathLength=1`), `opacity` (`.draw-dot`) and petal `rotate` (`.lotus-petal`). When `--p` is unset (no JS, reduced motion, before hydration) CSS treats it as 1: fully drawn, lotuses open. The story vine uses the same CSS classes but its own handler in `StoryTimeline`.
 - **Reveal:** text blocks fade in with 16px rise, once, when 20% visible. No re-trigger on scroll up.
 
 ## Interaction
@@ -53,7 +57,7 @@ Do not animate: layout properties (width, height, top, left), box-shadow, or fil
 When `prefers-reduced-motion: reduce`:
 - Skip preloader. Show hero immediately.
 - Stroke draws render fully drawn (static): alpona dividers, the vine and the lotuses.
-- No vine animation. All three chapters visible at once.
+- No vine animation. All three chapters visible at once and at full strength; year shows chapter 1; counter reads "3 chapters".
 - Selected Work: every detail, screenshot and button visible; no reveal. Sticky title and number stay (that's layout, not movement).
 - No scroll-progress line.
 - No looping or autoplay motion anywhere.
