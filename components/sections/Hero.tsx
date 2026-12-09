@@ -15,12 +15,9 @@ export function Hero() {
             {site.fullName}
           </h1>
           <div className="intro-text mt-6 space-y-4">
-            <p className="text-lead text-cacao-bark italic">
-              {site.tagline}
-            </p>
-            <p className="max-w-[52ch]">
-              <Todo>{site.positioning}</Todo>
-            </p>
+            <p className="text-lead text-cacao-bark italic">{site.nameLine}</p>
+            <p className="font-heading text-h3 font-semibold text-heading">{site.tagline}</p>
+            <p className="max-w-[52ch]">{site.role}</p>
             <div className="flex flex-wrap items-center gap-4 pt-4">
               <Button href="#work">View work</Button>
               <Todo>

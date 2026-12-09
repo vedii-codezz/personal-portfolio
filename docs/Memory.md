@@ -2,6 +2,11 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Phase 3 hero copy after the content merge
+- Hero order: "Bedantika Mondal" (h1) → "Vedii · creative developer" (italic lead) → "Built to think. Made to feel." (Cormorant 600, `text-h3`) → "CSE student specializing in AI/ML." The positioning-line placeholder is gone: the tagline and role fill that slot. The only dev TODO tag left in the hero is on Resume.
+- `content/site.ts` now holds the email, GitHub and LinkedIn links. Nav is Work, Story, Stack, Contact.
+- Rechecked: lint and build pass; CLS 0 and the portrait still appears last at 1440px and 390px.
+
 ## 2026-12-09: Content merge (docs)
 - Kept: Cormorant Garamond headings, Lora body, current palette tokens. No dark mode yet, but colours stay semantic tokens. Motion is the only animation library (no GSAP). One long scroll with no click-to-reveal, carousels or flip cards.
 - New copy: tagline "Built to think. Made to feel."; role "CSE student specializing in AI/ML". Voice: warm, specific, short, no buzzwords.
@@ -109,6 +114,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "feat: Phase 3 hero copy from content merge".
 - 2026-12-09: Commit "docs: content merge".
 - 2026-12-09: Commit "feat: hero portrait".
 - 2026-12-09: Commit "feat: Phase 3 hero with full name".
