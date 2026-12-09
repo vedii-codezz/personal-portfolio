@@ -84,7 +84,7 @@ Split into two steps on 2026-12-09.
   - `README.md` and `docs/LAUNCH.md` (what still needs Vedii).
 - **Goal:** Ready for strangers to judge it.
 - **Tasks:**
-  - Add metadata, Open Graph, Twitter card, `Person` JSON-LD, `sitemap.ts`, `robots.ts`.
+  - Add metadata, Open Graph, Twitter card, `sitemap.ts`, `robots.ts`. (No JSON-LD and no location, by Vedii's decision.)
   - Optimize all images and SVGs against the budgets.
   - Run Lighthouse on mobile and desktop and fix issues.
   - Run a full accessibility pass (keyboard, screen reader spot check, contrast).
@@ -97,5 +97,5 @@ Split into two steps on 2026-12-09.
   - Push to GitHub (repo details: TODO ask Vedii).
   - Link to Vercel, confirm preview deploy.
   - Connect custom domain (TODO ask Vedii).
-  - Smoke test production: preloader, nav, every link, resume download, mobile.
+  - Smoke test production: preloader, nav, every link, mobile. (Resume download comes back when the resume does.)
 - **Done when:** Production URL loads, all checks pass on the live site, and the URL is recorded in `Memory.md`.

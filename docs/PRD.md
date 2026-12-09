@@ -4,7 +4,7 @@
 A single-page personal portfolio for Bedantika Mondal (Vedii), a creative developer and CSE student specializing in AI/ML. Tagline: "Built to think. Made to feel." It presents selected work, a short personal story and contact paths as **one long, continuous scroll**: every section is a full-height chapter, and everything can be read just by scrolling. The look is editorial and rooted in Bengali alpona (rice-paste floor art) and lotus motifs.
 
 ## Who it is for
-1. **Recruiters**: need to scan in under 30 seconds, find the role fit, and reach a resume.
+1. **Recruiters**: need to scan in under 30 seconds, find the role fit, and reach contact links (resume later; Vedii is rebuilding it).
 2. **GSoC mentors**: need evidence of open-source contribution quality and communication.
 3. **Hackathon judges**: need to understand what was built, the problem, and the result, fast.
 
@@ -28,17 +28,17 @@ A single-page personal portfolio for Bedantika Mondal (Vedii), a creative develo
 ## Sections (v1)
 One page, in this order, each a full-height scroll chapter, linked from the sticky header. A thin Petal Dust scroll-progress line runs along the top.
 1. **Preloader**: lotus draws, then clears (see `Motion.md`).
-2. **Hero**: "Bedantika Mondal", the line "Vedii · creative developer", the tagline, the role line, portrait, CTAs (View work, Resume, Contact).
+2. **Hero**: "Bedantika Mondal", the line "Vedii · creative developer", the tagline, the role line, portrait, CTAs (View work, Contact).
 3. **Selected Work**: 5 projects, in order Finora, Veyra, Aptly, Nikot-e-Metro, Luma. Each is its own tall section: title and number stay sticky while details, a visual and GitHub/Live buttons reveal as you scroll.
 4. **Minor Project Works**: a quieter section with Chroma Lab and Itera.
 5. **Fun**: Pengu, a short playful section with a link.
 6. **My Story**: 3 chapters on one long vine that draws as you scroll, one lotus per chapter.
 7. **Tech Stack**: 19 items in 4 labelled groups, all visible at once.
-8. **Contact**: "Have something in mind? Let's make it real." Email, GitHub, LinkedIn, resume. No form.
+8. **Contact**: "Have something in mind? Let's make it real." Email, GitHub, LinkedIn. No form.
 9. **Footer**: minimal, with back-to-top.
 
 ## Success criteria
-- A recruiter reaches the resume in 2 clicks from the hero.
+- A recruiter reaches the contact links in 1 click from the hero. (Resume criterion returns with the resume.)
 - Each project answers: problem, what I built (or what the team built), my contribution, stack, result, and has GitHub and Live links.
 - Team work is credited honestly: for Finora the contribution is the demo video and pitch speech, never the code.
 - Unfinished work is described honestly: Luma's AI tutoring, RAG and AI quizzes are planned, not built.

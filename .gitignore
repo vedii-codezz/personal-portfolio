@@ -43,3 +43,7 @@ next-env.d.ts
 # original portrait (camera file with EXIF): kept locally, out of the build and the public repo
 /images/originals/
 .playwright-mcp/
+
+# certificate originals (Canva exports with hidden metadata): site copies live in public/certificates/
+/Buildaton Certificate.png
+/Hackrit Certificate.png

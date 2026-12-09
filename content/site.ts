@@ -14,8 +14,6 @@ export const site = {
   email: "bedantikamondal28@gmail.com",
   github: "https://github.com/vedii-codezz",
   linkedin: "https://www.linkedin.com/in/bedantikamondal2007/",
-  // TODO: ask Vedii. Resume PDF not supplied yet (planned path: /files/resume.pdf).
-  resumeHref: "#",
 };
 
 export const nav = [

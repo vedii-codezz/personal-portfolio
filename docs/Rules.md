@@ -35,7 +35,8 @@
 
 ## SEO (required)
 - Unique `<title>` and meta description. Open Graph and Twitter card tags.
-- Structured data: `Person` JSON-LD on the home page.
+- No structured data (JSON-LD): Vedii wants only the invisible link-preview basics, title and description (2026-12-09).
+- Never show a location: not in the copy, metadata or structured data.
 - `sitemap.ts` and `robots.ts`.
 - Semantic HTML: `main`, `section` with headings, `nav`, `footer`.
 - Real text for all content. Do not hide copy inside images or animations.

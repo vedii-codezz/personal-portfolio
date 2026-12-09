@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { Todo } from "@/components/ui/Todo";
 import { site } from "@/content/site";
 
 // intro-* classes: revealed in sequence after the preloader (app/globals.css, "Intro").
@@ -20,11 +19,6 @@ export function Hero() {
             <p className="max-w-[52ch]">{site.role}</p>
             <div className="flex flex-wrap items-center gap-4 pt-4">
               <Button href="#work">View work</Button>
-              <Todo>
-                <Button href={site.resumeHref} variant="secondary">
-                  Resume
-                </Button>
-              </Todo>
               <Button href="#contact" variant="secondary">
                 Contact
               </Button>

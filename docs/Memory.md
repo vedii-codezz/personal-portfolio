@@ -2,6 +2,18 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Pre-Phase 6 update: resume, location, metadata
+- **Resume:** removed. Vedii is rebuilding it and **a resume will be added later**.
+  - Removed the hero Resume button and `site.resumeHref`.
+  - No `#` link is left; there was no other resume link.
+- **Location:** never shown, in the copy, metadata or structured data. It was never filled anywhere; it's now off the open questions.
+- **Metadata:** nothing visible: no badges and no "last updated" text. (The footer's "© year" stays; it was asked for in step B.) Only the invisible link-preview basics remain:
+  - `<title>`: "Bedantika Mondal · creative developer"
+  - The meta description (draft, confirm): "I'm Vedii (Bedantika Mondal), a CSE student in AI/ML. I build creative frontends and AI tools, like Aptly and Veyra. Built to think. Made to feel."
+  - The same two as Open Graph / Twitter tags, plus the lotus preview image, the canonical URL and the icons.
+  - **Removed the `Person` JSON-LD** ("keep only the basics"); Rules.md updated.
+- The certificate originals in the root ("Buildaton Certificate.png", "Hackrit Certificate.png") are git-ignored.
+
 ## 2026-12-09: Phases 6 and 7: polish, SEO and launch checks
 - Approved and scoped by Vedii: no new sections. Docs were updated first (Phases, Architecture, Design, Content, Motion).
 - **Favicon:** the preloader lotus in Wineblossom on Ivory Bloom.
@@ -268,9 +280,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Project details: confirm the README drafts (Finora, Veyra, Aptly, Luma, Chroma Lab, Itera); fill Nikot-e-Metro (no README); areas for Veyra, Aptly, Luma; results; contribution for Veyra and Luma (solo or team?).
 - Certificate files: BedantikaMondal-Buildathon and BedantikaMondal-Hackrit (linked from My Story chapters 2 and 3).
 - Confirm the My Story facts (tagged "from Vedii, confirm").
-- Resume PDF.
 - Confirm the meta description draft.
-- Location.
 - Custom domain and GitHub repo name.
 - Alpona motif: traditional pattern or custom drawing?
 

@@ -3,7 +3,7 @@
 What still needs Vedii before the site is ready to share. Last checked 2026-12-09.
 
 ## Files to supply
-- [ ] **Resume PDF**: the hero "Resume" button points to `#` until it exists. Planned path: `public/files/resume.pdf`.
+- [ ] **Resume** (later; Vedii is rebuilding it): no button or link on the site until then.
 - [ ] **Certificate: Build with Gemma buildathon** (`BedantikaMondal-Buildathon`): `public/files/certificates/BedantikaMondal-Buildathon.pdf`.
 - [ ] **Certificate: Hackrit** (`BedantikaMondal-Hackrit`): `public/files/certificates/BedantikaMondal-Hackrit.pdf`.
 
@@ -19,7 +19,6 @@ Until then the certificate links show only in `npm run dev`, as TODO tags; produ
   - Results for Veyra, Aptly, Nikot-e-Metro and Luma.
   - Optional Pengu one-liner.
 - [ ] **My Story facts** (from Vedii, marked to confirm).
-- [ ] **Location** (optional).
 
 ## Domain and hosting
 - [ ] **Custom domain**: when connected, change `site.url` in `content/site.ts`. Canonical, Open Graph, sitemap and robots.txt all follow it.
@@ -28,7 +27,7 @@ Until then the certificate links show only in `npm run dev`, as TODO tags; produ
 ## Check by hand
 - [ ] **LinkedIn link**: LinkedIn blocks automated checks (HTTP 999), so open it in a browser once.
 - [ ] **Link previews**: after deploying, paste the URL into a chat app or a card validator and check that the Open Graph image shows.
-- [ ] **Real phone**: preloader, nav, every link, resume download.
+- [ ] **Real phone**: preloader, nav, every link.
 
 ## Decisions still open
 - [ ] Body font: keep Lora, or switch to Source Serif 4 (compare on `/type-specimen` in `npm run dev`).

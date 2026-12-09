@@ -15,7 +15,7 @@ Warm, specific, short. Plain words. Avoid buzzwords such as "passionate develope
 - **Meta description (under 160 characters, draft, confirm):** I'm Vedii (Bedantika Mondal), a CSE student in AI/ML. I build creative frontends and AI tools, like Aptly and Veyra. Built to think. Made to feel. (146 characters)
 - **Site URL:** https://bedantikamondal-personalportfolio.vercel.app (current Vercel URL; changes with a custom domain)
 - **Favicon and Open Graph image:** the preloader lotus in Wineblossom on Ivory Bloom; the OG image adds "Bedantika Mondal" and "creative developer".
-- **Location:** TODO: ask Vedii
+- **Location:** never shown: not in the copy, the metadata or structured data (Vedii, 2026-12-09).
 - **Email:** bedantikamondal28@gmail.com
 - **GitHub:** https://github.com/vedii-codezz
 - **LinkedIn:** https://www.linkedin.com/in/bedantikamondal2007/
@@ -35,7 +35,7 @@ No click-to-reveal, carousels, tabs, flip cards or modals: everything is readabl
 - **Tagline (lead):** Built to think. Made to feel.
 - **Role line:** CSE student specializing in AI/ML.
 - **Portrait:** `public/images/profile.jpg` (675×1200, 111 KB, resized from Vedii's 2304×4096 original; no crop, no filters, EXIF removed). Alt text: "Portrait of Bedantika Mondal". Shown in a 4:5 Chalk-bordered frame, radius md, `object-cover` focused on the face (`object-[50%_18%]`). The original lives in `images/originals/profile.jpg`, git-ignored and outside the build.
-- **Buttons:** View work (primary, #work) · Resume (secondary, link TODO: ask Vedii, currently "#") · Contact (secondary, #contact)
+- **Buttons:** View work (primary, #work) · Contact (secondary, #contact). No Resume button for now (see Resume).
 
 ## Selected Work
 Five projects, in this order, each its own tall scroll chapter (see `Motion.md`). Fields: **Area, Problem, What I built (or What the team built), My contribution, Stack, Result**, plus a visual and two buttons: **GitHub** and **Live**.
@@ -167,8 +167,7 @@ Exactly 19 items in 4 labelled groups, all visible at once (no flipping, no hove
 These are Vedii's skills. They don't change this site's own stack (no GSAP here).
 
 ## Resume
-- **Link:** [placeholder: resume PDF path, `public/files/resume.pdf`]
-- **Label:** Download resume (PDF)
+- None for now: Vedii is rebuilding it (2026-12-09). No Resume button or resume link anywhere, and no `#` placeholder. Add it back when the new PDF arrives.
 
 ## Contact
 - **Heading:** Have something in mind? Let's make it real.
@@ -179,6 +178,12 @@ These are Vedii's skills. They don't change this site's own stack (no GSAP here)
 ## Footer
 - A thin alpona line above it, echoing the preloader lotus.
 - Lotus mark, "© {year} Bedantika Mondal" (year computed at build or revalidation), social links (Email, GitHub, LinkedIn), "Back to top".
+
+## Link-preview metadata (invisible; nothing visible on the page)
+- **Page title:** Bedantika Mondal · creative developer
+- **Description (draft, confirm):** the meta description above.
+- These go into `<title>`, the meta description, and the Open Graph / Twitter tags. The preview image shows the lotus, "Bedantika Mondal", "Vedii · creative developer" and the tagline.
+- No structured data (JSON-LD), no visible "last updated" text, no badges.
 
 ## Accessibility and SEO copy
 - **Skip link:** Skip to content

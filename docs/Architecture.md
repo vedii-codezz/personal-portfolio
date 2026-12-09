@@ -43,7 +43,7 @@ personal-portfolio/
 │   ├── work.ts              # selected (5), minor (2) and fun (Pengu) projects (null = TODO, draft = from README)
 │   ├── story.ts             # three chapters: facts from Vedii, links, certificate placeholders
 │   ├── stack.ts             # Tech Stack: 19 items in 4 groups
-│   ├── site.ts              # name, tagline, role, contact links, resume link, nav
+│   ├── site.ts              # name, tagline, role, description, url, contact links, nav
 │   └── ornaments.ts         # Cormorant ornament placement map: DEFERRED, kept unused
 ├── lib/                     # useMotionAllowed (hydrated + no reduced motion)
 ├── fonts/
@@ -51,7 +51,7 @@ personal-portfolio/
 ├── public/
 │   ├── images/              # portrait, screenshots (optimized)
 │   ├── svg/alpona/          # source SVGs for strokes
-│   └── files/               # resume PDF
+│   └── certificates/        # metadata-stripped certificate PNGs (resume PDF later)
 ├── next.config.ts           # Tailwind v4 via @tailwindcss/turbopack loader (from scaffold)
 └── eslint.config.mjs
 ```
@@ -111,7 +111,7 @@ One light theme in v1 (no dark mode). Components use the semantic colour tokens 
 - Current URL: https://bedantikamondal-personalportfolio.vercel.app (the repo's homepage; `site.url` and `metadataBase`). It changes when a custom domain is connected.
 - Custom domain: TODO: ask Vedii.
 - Environment variables: none planned for v1.
-- Resume PDF lives in `public/files/` and is linked, not embedded.
+- Resume: none for now (Vedii is rebuilding it). When it returns, it's linked, not embedded.
 
 ## Open architecture questions
 - Body font: Lora, or Source Serif 4 after the `/type-specimen` comparison. TODO: ask Vedii.
