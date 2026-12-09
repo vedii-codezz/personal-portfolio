@@ -72,7 +72,16 @@ Split into two steps on 2026-12-09.
   - Header Stack and Contact links land on their sections.
 - **Done when:** The stack shows exactly 19 items; the dividers draw on scroll and are static under reduced motion; every header anchor lands on its section; CLS 0; first-load JS reported against the 150 KB budget.
 
-## Phase 6: Polish and SEO
+## Phase 6: Polish and SEO (approved by Vedii 2026-12-09, together with the Phase 7 launch checks; no new sections)
+- **Scope given by Vedii (2026-12-09):**
+  - Lotus favicon from the preloader lotus: `app/icon.svg`, `app/apple-icon`, `app/favicon.ico` (Wineblossom on Ivory Bloom). Fixes the `/favicon.ico` 404.
+  - Metadata: title, meta description (draft, confirm), Open Graph and Twitter tags, `app/opengraph-image` from our lotus and the name, `sitemap.ts`, `robots.ts`. `metadataBase` is the current Vercel URL (it can change; the custom domain is still a TODO).
+  - `/type-specimen`: dev only. Stays noindex, but is left out of the production build.
+  - Accessibility pass with a real automated audit (axe via Playwright), plus the no-JS and reduced-motion HTML.
+  - Lighthouse (mobile) on the production build, JS budget, layout shift, image weight.
+  - Layout checks at 320, 375, 390, 768, 1024, 1280, 1440 and 1920px.
+  - External link check: broken links are recorded in `Memory.md`, not changed.
+  - `README.md` and `docs/LAUNCH.md` (what still needs Vedii).
 - **Goal:** Ready for strangers to judge it.
 - **Tasks:**
   - Add metadata, Open Graph, Twitter card, `Person` JSON-LD, `sitemap.ts`, `robots.ts`.
@@ -82,7 +91,7 @@ Split into two steps on 2026-12-09.
   - Final copy review against `Content.md`. Remove any remaining TODO that Vedii has answered.
 - **Done when:** Lighthouse 90+ in all four categories on mobile, no unresolved TODO that blocks a section, and Vedii signs off on copy.
 
-## Phase 7: Deploy
+## Phase 7: Deploy (launch checks run with Phase 6; the custom domain and final smoke test wait for Vedii)
 - **Goal:** Live on Vercel.
 - **Tasks:**
   - Push to GitHub (repo details: TODO ask Vedii).

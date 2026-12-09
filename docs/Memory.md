@@ -2,6 +2,40 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Phases 6 and 7: polish, SEO and launch checks
+- Approved and scoped by Vedii: no new sections. Docs were updated first (Phases, Architecture, Design, Content, Motion).
+- **Favicon:** the preloader lotus in Wineblossom on Ivory Bloom.
+  - `app/icon.svg` and `app/apple-icon.tsx` (180px, `next/og`).
+  - `app/favicon.ico` (16/32/48px), drawn once from the same path with Pillow; the throwaway script stays outside the repo.
+  - `/favicon.ico` now returns 200.
+- **Metadata:**
+  - Title, plus a description marked draft, confirm (146 characters). Canonical, Open Graph and Twitter `summary_large_image`.
+  - `app/opengraph-image.tsx`: 1200×630, the lotus plus name, name line and tagline, in Cormorant SemiBold from the static TTF (the image renderer can't read woff2 or variable fonts). The font read is cached (`"use cache"`) so the image is prerendered.
+  - `Person` JSON-LD on `/` (required by Rules.md).
+  - `sitemap.ts` and `robots.ts`.
+  - `metadataBase` and `site.url` are https://bedantikamondal-personalportfolio.vercel.app (the repo's homepage). This changes with a custom domain.
+- **/type-specimen:** renamed to `page.dev.tsx`. `next.config.ts` adds the `dev.tsx` page extension outside production only, so it's in `npm run dev` but not in the build (404 in production). Still noindex.
+- **Accessibility:**
+  - axe-core 4.14.1 (WCAG 2.0/2.1/2.2 A and AA plus best practice) at 1440 and 390px, motion on and reduced: **0 violations** in all four runs.
+  - 11 "incomplete" contrast checks at 390px, where axe couldn't read the background under a sticky band. All 12 text/background pairs on the page were then computed directly: all pass and match the `Design.md` tables (lowest: Petal Dust large numerals, 4.0:1).
+  - Fixed touch targets under 44px (header links, Minor Works Live links, Contact GitHub/LinkedIn, footer Email) and the focused skip link (now 128×44).
+  - Confirmed:
+    - One h1 and no skipped heading levels. Header, two named navs, main and footer. Every section is named.
+    - All 24 SVGs are aria-hidden. The portrait has alt text.
+    - All 27 tab stops show a focus style. The skip link is the first tab stop and moves focus into main.
+- **No-JS HTML (scripts off):**
+  - Preloader hidden, all content visible, "3 chapters", 19 stack items, both Kaggle links, dividers fully drawn, no TODO or draft tags.
+  - The only invisible texts are the alternate story years, which are aria-hidden by design.
+- **Lighthouse and JS:** numbers are in `Motion.md`. All four categories scored 100 (localhost).
+- **Layout** at 320, 375, 390, 768, 1024, 1280, 1440 and 1920px:
+  - No horizontal overflow and no clipped text.
+  - Sticky bands release by sliding under the header (z-index 40 over 10, solid background); they never overlap visibly.
+- **External links:** 20 of 21 return 200.
+  - LinkedIn answers automated requests with 999 (its bot block), so it's unverified, not broken. Vedii should click it once.
+  - No broken links.
+- Added `README.md` and `docs/LAUNCH.md`.
+- Audit tools (axe-core, Lighthouse) were installed in a temporary folder, not added to the project.
+
 ## 2026-12-09: Phase 5 step B re-checked (no code changes)
 - Vedii re-sent the step-B brief. Everything it asks for was already in `0a10be9`, so no site code changed; the checks were re-run instead.
 - Production build, Chrome:
@@ -199,6 +233,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "feat: Phase 6 polish, SEO and launch checks".
 - 2026-12-09: Commit "docs: Phase 5B re-check".
 - 2026-12-09: Commit "feat: Phase 5B dividers, stack, contact, footer".
 - 2026-12-09: Commit "feat: Phase 5A story scroll timeline".
@@ -234,8 +269,8 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Certificate files: BedantikaMondal-Buildathon and BedantikaMondal-Hackrit (linked from My Story chapters 2 and 3).
 - Confirm the My Story facts (tagged "from Vedii, confirm").
 - Resume PDF.
-- Favicon (currently 404s).
-- Meta description and location.
+- Confirm the meta description draft.
+- Location.
 - Custom domain and GitHub repo name.
 - Alpona motif: traditional pattern or custom drawing?
 

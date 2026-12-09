@@ -177,7 +177,7 @@ The `@theme` block is the single source: Tailwind generates the CSS variables (`
 - No all-caps tracked labels by default. For emphasis use italic or weight 600.
 
 ### `/type-specimen` page
-`app/type-specimen/page.tsx`. Unlinked, `robots: noindex, nofollow`, to be excluded from the sitemap. It ships with the site. Shows:
+`app/type-specimen/page.dev.tsx`. Unlinked, `robots: noindex, nofollow`, excluded from the sitemap. Dev only: available in `npm run dev`, left out of the production build. Shows:
 - Hero name and section titles in plain Cormorant Garamond 600, on Ivory Bloom and on Wineblossom.
 - A short note that letter ornaments are deferred.
 - Body comparison: Lora (chosen) and Source Serif 4 (alternative, loaded only on this page) at 17, 18 and 20px, weight 400, line-height 1.7, plus italic and 600.

@@ -67,7 +67,12 @@ Implement with one shared hook in `lib/` (reduced motion via Motion's `useReduce
 ## No JavaScript
 - Scroll-linked components render their final, fully visible state on the server. Motion styles are applied only after hydration, and only when motion is allowed. Content is never hidden waiting for JS.
 
-## Performance budgets (targets, verify in Phase 6)
+## Performance budgets (targets; measured in Phase 6)
+**Phase 6 measurement (2026-12-09, production build, `next start` on localhost):**
+- Lighthouse 13.7 mobile (simulated throttling), 3 runs: Performance, Accessibility, Best Practices and SEO all 100. FCP 0.9s, LCP 0.9s, TBT 30–40ms, CLS 0. Localhost has no real network latency, so re-run on the Vercel URL after deploy.
+- JS on first load: 6 chunks; 151.3 KB transferred with gzip (local server), 127.2 KB with Brotli (what Vercel serves). Under budget on Vercel.
+- Fonts: 191.7 KB (4 woff2), under the ~250 KB target. Portrait: 50 KB WebP via `next/image`. Total page: 421 KB.
+
 - Preloader and hero LCP: under 2.5s on a mid-range phone on 4G (Lighthouse mobile).
 - Cumulative Layout Shift: under 0.05.
 - Total JS on first load (gzipped): under 150 KB, including Motion. **Measured in Phases 4 and 5:** about 148 KB actually transferred (brotli); Phase 5 added nothing measurable. Re-gzipped, Next 16 + React 19 alone are 178 KB and the Phase 4 page is 183 KB, so the framework itself is close to the limit. Keep new client code small.

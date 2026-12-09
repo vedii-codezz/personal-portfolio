@@ -9,7 +9,7 @@ const social = [
 ];
 
 const linkClass =
-  "inline-flex min-h-11 items-center text-meta text-espresso underline-offset-4 transition-colors duration-150 ease-out hover:text-amaranth hover:underline";
+  "inline-flex min-h-11 min-w-11 items-center justify-center text-meta text-espresso underline-offset-4 transition-colors duration-150 ease-out hover:text-amaranth hover:underline";
 
 // Cached so the page can still be prerendered (Next 16 Cache Components); refreshed on rebuild/revalidate.
 async function Year() {

@@ -22,11 +22,14 @@ personal-portfolio/
 │   ├── fonts.ts             # Cormorant (next/font/local) and Lora (next/font/google)
 │   ├── page.tsx             # single page composing sections in order
 │   ├── type-specimen/
-│   │   └── page.tsx         # unlinked, noindex: headings, body-font comparison, UI primitives
+│   │   └── page.dev.tsx     # dev only (see pageExtensions): unlinked, noindex, headings, body-font comparison, UI primitives
 │   ├── globals.css          # Tailwind v4 @theme: palette, fonts, base styles
 │   ├── sitemap.ts
 │   ├── robots.ts
-│   └── opengraph-image.tsx  # optional, Phase 6
+│   ├── icon.svg             # lotus favicon (Wineblossom on Ivory Bloom)
+│   ├── apple-icon.tsx       # 180px PNG via next/og ImageResponse (built into Next)
+│   ├── favicon.ico          # 16/32/48px, generated once from icon.svg
+│   └── opengraph-image.tsx  # 1200x630 lotus + name, next/og, static at build
 ├── components/
 │   ├── ui/                  # Button, Link, Tag, Container, SectionHeading, Todo (dev-only placeholder tag)
 │   ├── SiteHeader.tsx       # skip link + sticky anchor nav
@@ -71,7 +74,7 @@ Single route `/`. Order top to bottom:
 
 **One long, continuous scroll.** The main sections are full-height chapters (`min-h-svh`); Minor, Fun and the footer may be shorter. No tabs, carousels, click-to-reveal, flip cards or modals: the only interactions are links and buttons. Navigation: a slim sticky header with anchor links to each section, plus a thin scroll-progress line at the top. No multi-page routing in v1.
 
-Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noindex`. Shows the headings and compares body fonts. It is a normal route and ships with the site.
+Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noindex`. Shows the headings and compares body fonts. **Dev only** (Phase 6): the file is `page.dev.tsx`, and `next.config.ts` adds the `dev.tsx` page extension only outside production, so `next build` doesn't include the route.
 
 ## Component map
 | Component | Used in | Responsibility |
@@ -105,6 +108,7 @@ One light theme in v1 (no dark mode). Components use the semantic colour tokens 
 ## Deployment
 - Git repo on GitHub (TODO: ask Vedii for repo name and visibility).
 - Vercel project linked to the repo. `main` deploys to production; other branches get previews.
+- Current URL: https://bedantikamondal-personalportfolio.vercel.app (the repo's homepage; `site.url` and `metadataBase`). It changes when a custom domain is connected.
 - Custom domain: TODO: ask Vedii.
 - Environment variables: none planned for v1.
 - Resume PDF lives in `public/files/` and is linked, not embedded.

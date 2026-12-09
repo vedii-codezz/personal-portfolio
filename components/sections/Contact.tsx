@@ -28,12 +28,12 @@ export function Contact() {
         </p>
         <ul className="mt-6 flex flex-wrap gap-x-10 gap-y-2">
           <li>
-            <a href={site.github} className={`${linkClass} text-h3`}>
+            <a href={site.github} className={`${linkClass} inline-flex min-h-11 items-center text-h3`}>
               GitHub
             </a>
           </li>
           <li>
-            <a href={site.linkedin} className={`${linkClass} text-h3`}>
+            <a href={site.linkedin} className={`${linkClass} inline-flex min-h-11 items-center text-h3`}>
               LinkedIn
             </a>
           </li>

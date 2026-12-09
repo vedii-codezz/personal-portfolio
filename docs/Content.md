@@ -12,7 +12,9 @@ Warm, specific, short. Plain words. Avoid buzzwords such as "passionate develope
 - **Role:** CSE student specializing in AI/ML
 - **Full name (metadata):** Bedantika Mondal. Page title: "Bedantika Mondal · creative developer".
 - **Friendly name (everywhere else):** Vedii
-- **Meta description (under 160 characters):** TODO: ask Vedii
+- **Meta description (under 160 characters, draft, confirm):** I'm Vedii (Bedantika Mondal), a CSE student in AI/ML. I build creative frontends and AI tools, like Aptly and Veyra. Built to think. Made to feel. (146 characters)
+- **Site URL:** https://bedantikamondal-personalportfolio.vercel.app (current Vercel URL; changes with a custom domain)
+- **Favicon and Open Graph image:** the preloader lotus in Wineblossom on Ivory Bloom; the OG image adds "Bedantika Mondal" and "creative developer".
 - **Location:** TODO: ask Vedii
 - **Email:** bedantikamondal28@gmail.com
 - **GitHub:** https://github.com/vedii-codezz

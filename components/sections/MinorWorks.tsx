@@ -25,10 +25,10 @@ export function MinorWorks() {
                   </p>
                 </div>
                 <p className="flex gap-6 md:col-span-3 md:justify-end">
-                  <Link href={p.github} className="inline-flex min-h-11 items-center">
+                  <Link href={p.github} className="inline-flex min-h-11 min-w-11 items-center justify-center">
                     GitHub<span className="sr-only">: {p.title}</span>
                   </Link>
-                  <Link href={p.live} className="inline-flex min-h-11 items-center">
+                  <Link href={p.live} className="inline-flex min-h-11 min-w-11 items-center justify-center">
                     Live<span className="sr-only">: {p.title}</span>
                   </Link>
                 </p>

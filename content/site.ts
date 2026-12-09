@@ -6,6 +6,11 @@ export const site = {
   nameLine: "Vedii · creative developer",
   tagline: "Built to think. Made to feel.",
   role: "CSE student specializing in AI/ML.",
+  // Draft, confirm (docs/Content.md). Under 160 characters.
+  description:
+    "I'm Vedii (Bedantika Mondal), a CSE student in AI/ML. I build creative frontends and AI tools, like Aptly and Veyra. Built to think. Made to feel.",
+  // Current Vercel URL (the repo's homepage). Changes when a custom domain is connected: TODO: ask Vedii.
+  url: "https://bedantikamondal-personalportfolio.vercel.app",
   email: "bedantikamondal28@gmail.com",
   github: "https://github.com/vedii-codezz",
   linkedin: "https://www.linkedin.com/in/bedantikamondal2007/",

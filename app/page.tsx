@@ -11,11 +11,23 @@ import { SelectedWork } from "@/components/sections/SelectedWork";
 import { TechStack } from "@/components/sections/TechStack";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { site } from "@/content/site";
+
+const personLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.fullName,
+  alternateName: site.name,
+  url: site.url,
+  jobTitle: "Creative developer",
+  sameAs: [site.github, site.linkedin],
+};
 
 export default function Home() {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }} />
       <Preloader />
       <ScrollProgress />
       <SiteHeader />
