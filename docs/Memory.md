@@ -2,6 +2,16 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Ornament retune (more visible)
+- Placements are now measured. Each letter was rendered at 400px, its counter extracted from pixels, and the real ornament paths traced against the outline (numpy/scipy in a scratch venv, not a project dependency). Method and numbers are in `Design.md`, "Positions".
+- `V` bud: 0.17 → **0.34em** (2×) at 55%, 28.5%; clearance 0.059em.
+- `d` bloom: moved to the **centre of the bowl** (45.6%, 61%; it was at 36%, left of centre). Grown 0.14 → **0.20em**, the largest that clears the bowl's sides, so 1.4×, not the 2× asked for.
+- `o` bloom (section titles): 0.15 → **0.21em** (1.4×). The asked-for 1.5× (0.225em) leaves under 1px at h2 size, which reads as touching.
+- Strokes: hero ornaments 1 → 1.5px, flourish 1.5 → 2px, section-title ornaments 1.25px. Flourish 40% → **50%** of the name width (max 400px; 240px below 640px).
+- Letter wrapper forced to line-height 1, so one map works for hero (lh 1) and h2 (lh 1.1).
+- **Visibility rule retuned:** show where an ornament renders at 8px+ *and* keeps a 1px+ gap. Hero: V always, d from 640px (unchanged mobile fallback). Section titles: from 1080px wide (was hidden only below 640px but too small; now larger and shown wherever the gap holds). `mobile` prop replaced by `hideBelow`.
+- Checked by 2× captures of `/type-specimen` at 1440px, 900px and 390px wide.
+
 ## 2026-12-09: Font decision (replaces all earlier font decisions)
 - Headings: **Cormorant Garamond 600 to 700**, from local woff2. Real capitals, so headings are mixed or title case.
 - Body, captions, nav, buttons, labels: **Lora**, via `next/font/google` (self-hosted at build time). Body is 18px, weight 400, line-height 1.7.
@@ -49,6 +59,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "Retune ornaments: larger, measured placements, gap-based visibility".
 - 2026-12-09: Commit "Switch to Cormorant headings and Lora body, tune ornaments".
 - 2026-12-09: Commit "feat: Phase 2 design tokens, fonts, ornaments, ui primitives".
 - 2026-12-09: Commit "chore: Phase 1 setup".

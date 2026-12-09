@@ -191,7 +191,7 @@ Keep or delete after the body font is confirmed: TODO: ask Vedii.
 Small hand-drawn ornaments live inside a few headline letters, and a small flourish sits above the hero name. All artwork is our own lotus and alpona line art. Do not trace or copy the reference image, and do not imitate any existing font's ornament artwork.
 
 ### Ornament set
-All are single-stroke SVG paths on a 24×24 viewBox (flourish: 120×24), stroke only, round caps and joins, no fill except where noted. Stored in `components/illustrations/ornaments.tsx` (one file, five exports). Colour comes from `currentColor`, so set it with a `text-*` class. `Flourish` fills its wrapper's width; the wrapper sets the 40% / 320px limit.
+All are single-stroke SVG paths on a 24×24 viewBox (flourish: 120×24), stroke only, round caps and joins, no fill except where noted. Stored in `components/illustrations/ornaments.tsx` (one file, five exports). Colour comes from `currentColor`, so set it with a `text-*` class. `Flourish` fills its wrapper's width; the wrapper sets the 50% / 400px limit.
 
 | ID | Name | Drawing | Default colour |
 |---|---|---|---|
@@ -209,25 +209,32 @@ Sizes are in `em` so ornaments scale with the heading. Component defaults (used 
 | `bloom` | 0.20em | 1.25px |
 | `tendril` | 0.32em | 1px |
 | `bindu` | 0.10em | 1px |
-| `flourish` | 40% of the hero name width, max 320px (200px below 640px) | 1.5px |
+| `flourish` | 50% of the hero name width, max 400px (240px below 640px) | 1.5px default; 2px above the hero name |
 
-Inside headings, `OrnamentedHeading` uses the per-letter size from the placement map and a **1px** stroke, so the line stays thin and never touches the letter outline.
+Inside headings, `OrnamentedHeading` uses the per-letter size from the placement map. Strokes: **1.5px** for hero-name ornaments (2px flourish), **1.25px** for section titles.
 
-Minimum rendered size: **8px**. If an ornament would render smaller, it is hidden.
+**Visibility rule (retuned 2026-12-09):** an ornament shows only where it renders at **8px or more** *and* keeps **at least a 1px gap** between its stroke and the letter outline. Heading sizes are viewport-based, so the rule becomes a breakpoint per heading. The mobile fallback still applies on top: hero shows the flourish plus its first ornament only, below 640px.
+
+| Ornament | Heading size range | Rendered size | Gap to outline | Shows |
+|---|---|---|---|---|
+| V bud (hero) | 48 to 96px | 16 to 33px | 2.1 to 4.9px | Always |
+| d bloom (hero) | 51px at 640px wide, up to 96px | 10 to 19px | 1.0 to 2.6px | From 640px (also the mobile fallback) |
+| o bloom (h2) | 36 to 56px | 7.6 to 11.8px | 0.6 to 1.3px | From 1080px wide, where h2 ≥ 48.5px gives a 1px gap |
 
 ### Positions
 - One placement map for Cormorant Garamond 600: `content/ornaments.ts`. Each mapped letter has an ornament, a centre (x, y as % of the letter's box), a size in em and an optional rotation.
 - `components/typography/OrnamentedHeading.tsx` wraps each chosen letter in a `position: relative` span and places the `aria-hidden` SVG inside it. Screen readers read a visually hidden copy of the plain text, and the letter-split copy is `aria-hidden`, so the word is never spelled out letter by letter.
-- Tuned placements (checked at 2× on `/type-specimen` at hero, h2 and 12rem sizes, 1440px and 390px wide):
+- The letter wrapper is forced to line-height 1, so a letter's box is always advance width × 1em and the map's y% holds at every heading size (h2 has line-height 1.1).
+- **How placements are measured:** each letter is rendered in Cormorant 600 at 400px. Its counter is extracted from the pixels (for V, the notch closed at cap height) to get the largest circle that fits and its centre. Then the ornament's actual SVG path is traced against the outline to find the largest size that keeps a set clearance. Clearance = distance from the stroke centreline to the nearest outline pixel, in em. Gap in px = clearance × font size − half the stroke.
 
-| Letter | Ornament | x, y | Size | Where |
-|---|---|---|---|---|
-| `V` | bud | 54%, 32% | 0.17em | Stands in the V notch, base towards the vertex; shifted right because the left stroke is the thick one |
-| `d` | bloom | 36%, 62% | 0.14em | Centred in the bowl |
-| `o` | bloom | 50%, 64% | 0.15em | Centred in the counter; 0.15em keeps it at 8px+ at desktop h2 size |
+| Letter | Ornament | x, y | Size | Clearance | Counter | Notes |
+|---|---|---|---|---|---|---|
+| `V` | bud | 55%, 28.5% | 0.34em | 0.059em | notch: largest circle r 0.136em at 54.5%, 33.5% | 2× the previous size; fits up to 0.43em. Shifted right because the left stroke is the thick one |
+| `d` | bloom | 45.6%, 61% | 0.20em | 0.035em | bowl: r 0.111em at 45.6%, 60.5% (0.22 × 0.34em) | Centre of the bowl (was 36%, off-centre). 0.20em is the largest that clears the bowl's sides, so 1.4×, not 2× |
+| `o` | bloom | 49.5%, 62.5% | 0.21em | 0.034em | counter: r 0.113em at 49.5%, 61.3% (0.23 × 0.37em) | 1.4×. 1.5× (0.225em) leaves under 1px at h2 size, i.e. visually touching |
 
 - Not usable in Cormorant: the eye of `e` (too small, an ornament reads as punctuation) and the inside of stems (too thin). Use bowls and counters (d, o, b, p, q, D, O, P) and the V notch. Add letters to the map when the real name and titles are known.
-- **Hero name:** flourish centred above the name (gap 0.12em), plus ornaments on **2 to 3 letters**. Sample "Vedii": bud in `V`, bloom in `d`. Final letters: TODO, after Vedii confirms the full name.
+- **Hero name:** flourish (50% of the name width) centred above the name (gap 0.12em), plus ornaments on **2 to 3 letters**. Sample "Vedii": bud in `V`, bloom in `d`. Final letters: TODO, after Vedii confirms the full name.
 - **Section titles (H2):** **1 ornament per title**, on one letter ("Selected Work": the `o`; "My Story": the `o`). No flourish.
 - Nowhere else: not on H3, body, buttons, nav or footer.
 - Ornaments never overlap a neighbouring letter and never cross the letter's outline.
@@ -241,7 +248,7 @@ Stroke-draw on `stroke-dashoffset` (details and timing in `Motion.md`):
 ### Fallbacks
 | Condition | Behaviour |
 |---|---|
-| Mobile (<640px) | Hero: flourish (max 200px) + the first letter ornament only. Section titles: ornaments hidden (`mobile: false`; they would be ~5px). Built in Phase 2. |
+| Mobile (<640px) | Hero: flourish (max 240px) + the first letter ornament only. Section titles: ornaments hidden below 1080px by the visibility rule above. Built in Phase 2. |
 | `prefers-reduced-motion` | Ornaments shown fully drawn and static. No stroke animation. |
 | No JavaScript | SVGs are server-rendered fully drawn. JS only adds the dash animation after hydration. |
 | Forced colours / high contrast | Ornaments hidden (`@media (forced-colors: active)`). |

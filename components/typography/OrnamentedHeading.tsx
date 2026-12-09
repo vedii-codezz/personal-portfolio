@@ -12,11 +12,14 @@ const ornaments: Record<OrnamentName, ComponentType<SVGProps<SVGSVGElement>>> = 
 type Props = {
   as?: "h1" | "h2" | "p";
   text: string;
-  /** Letter indices that carry an ornament. The first one is kept below 640px; the rest hide. */
+  /** Letter indices that carry an ornament. By default the first always shows; the rest hide below 640px. */
   at: number[];
+  /** Tailwind class that hides every letter ornament below a width, e.g. "max-[1079px]:hidden".
+   *  Set from the 8px / 1px-gap rule in content/ornaments.ts. */
+  hideBelow?: string;
   flourish?: boolean;
-  /** false hides every letter ornament below 640px (for headings where they would drop under 8px). */
-  mobile?: boolean;
+  /** Letter-ornament stroke in px (non-scaling). The flourish uses this + 0.5. */
+  strokeWidth?: number;
   className?: string;
   /** Ornament colour, e.g. text-petal-dust (light) or text-powder-rose (dark). */
   ornamentClassName?: string;
@@ -25,14 +28,15 @@ type Props = {
 /**
  * Heading with lotus/alpona ornaments inside chosen letters (docs/Design.md).
  * Screen readers get the plain text; the letter-split copy is aria-hidden so it is never spelled out.
- * Static for now: stroke-draw and the 8px / font-loading fallbacks arrive in Phase 3.
+ * Static for now: stroke-draw and the font-loading fallback arrive in Phase 3.
  */
 export function OrnamentedHeading({
   as: Tag = "h2",
   text,
   at,
+  hideBelow,
   flourish = false,
-  mobile = true,
+  strokeWidth = 1.25,
   className = "",
   ornamentClassName = "text-petal-dust",
 }: Props) {
@@ -41,11 +45,11 @@ export function OrnamentedHeading({
       <span className="sr-only">{text}</span>
       <span aria-hidden="true" className="inline-flex flex-col items-center">
         {flourish && (
-          // contain: inline-size stops the flourish widening the column, so 40% is of the name's width
+          // contain: inline-size stops the flourish widening the column, so 50% is of the name's width
           <span
-            className={`mb-[0.12em] block w-[40%] max-w-[200px] [contain:inline-size] sm:max-w-[320px] ${ornamentClassName}`}
+            className={`mb-[0.12em] block w-1/2 max-w-[240px] [contain:inline-size] sm:max-w-[400px] ${ornamentClassName}`}
           >
-            <Flourish />
+            <Flourish strokeWidth={strokeWidth + 0.5} />
           </span>
         )}
         <span>
@@ -53,12 +57,14 @@ export function OrnamentedHeading({
             const p = at.includes(i) ? placements[char] : undefined;
             if (!p) return char;
             const Ornament = ornaments[p.ornament];
+            const visibility = hideBelow ?? (i === at[0] ? "" : "max-sm:hidden");
             return (
-              <span key={i} className="relative inline-block">
+              // line-height 1 so the map's y% means the same at every heading size
+              <span key={i} className="relative inline-block leading-none">
                 {char}
                 <Ornament
-                  strokeWidth={1}
-                  className={`absolute -translate-1/2 ${ornamentClassName} ${mobile && i === at[0] ? "" : "max-sm:hidden"}`}
+                  strokeWidth={strokeWidth}
+                  className={`absolute -translate-1/2 ${ornamentClassName} ${visibility}`}
                   style={{
                     left: `${p.x}%`,
                     top: `${p.y}%`,

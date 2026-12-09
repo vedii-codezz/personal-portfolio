@@ -33,7 +33,7 @@ Work one phase at a time. Each phase ends with a check. Do not start the next ph
   - Build `Hero` with name, positioning line, portrait and three CTAs.
   - Use `OrnamentedHeading` for the real name: add its letters to the placement map (2 to 3 letters plus the flourish).
   - Sequence: preloader ends, name appears, flourish and letter ornaments draw, then portrait fades in.
-  - Add stroke-draw and the remaining ornament fallbacks from `Design.md` (reduced motion, no JS, font not loaded, 8px minimum). Mobile, forced colours and screen-reader text already exist.
+  - Add stroke-draw and the remaining ornament fallbacks from `Design.md` (reduced motion, no JS, font not loaded). Mobile, the 8px / 1px-gap visibility rule, forced colours and screen-reader text already exist.
   - Reduced-motion path: skip preloader, show hero immediately.
   - Add the portrait placeholder until Vedii provides the image.
 - **Done when:** Preloader plays once, hero appears after it, ornaments draw then stay static, the name reads as one word in a screen reader, reduced-motion path works, and LCP is within the budget in `Motion.md`.
