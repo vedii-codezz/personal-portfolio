@@ -7,7 +7,7 @@
 | Language | TypeScript | Strict mode |
 | Styling | Tailwind CSS v4 | Tokens in a CSS `@theme` block from `Design.md` (no `tailwind.config.ts`) |
 | Fonts | `next/font/local` + `next/font/google` | Cormorant Garamond (headings) from Latin-subset woff2 in `fonts/`; Lora (body) self-hosted by `next/font/google` at build time. Built into Next, no extra dependency |
-| Animation | CSS, plus Motion (framer-motion) where JS timing is needed | Loading page (SVG layer) and hero intro are CSS keyed on `html[data-intro]`; the Preloader component only handles input, Skip and closing. Motion (`useScroll`, `useTransform`) drives the scroll-linked parts from Phase 4: project reveals, scroll progress, alpona strokes and the vine |
+| Animation | CSS, plus Motion (framer-motion) where JS timing is needed | Loading page states are CSS keyed on `html[data-intro]` and `html[data-lotus]`; the hero reveal maps the CSS variable `--reveal` (from Motion `useScroll`, written by `Preloader`). Motion (`useScroll`, `useTransform`) drives the scroll-linked parts from Phase 4: project reveals, scroll progress, alpona strokes and the vine |
 | 3D | `three` 0.187 (r187) + `@types/three` (dev) (Phase 8, approved 2026-12-09) | Only for the loading-page lotus. Runs in a Web Worker (OffscreenCanvas), loaded lazily, never in first-load JS |
 | Hosting | Vercel | Preview deploys per branch, production from `main` |
 
@@ -64,7 +64,7 @@ Scaffold facts (Phase 1): Next.js 16.5.1, React 19.3.1, Tailwind CSS 4.3.3, Moti
 
 ## Page and section flow
 Single route `/`. Order top to bottom:
-1. Loading page (`Preloader`: full screen, once per session, Skip from the first frame, still under reduced motion, never without JS)
+1. Loading page (`Preloader`: full screen, every load, Skip from the first frame; burst and reform; then the hero's pinned intro stage reveals the hero by scroll; never without JS)
 2. Hero
 3. Selected Work (five tall project chapters)
 4. Minor Project Works (quieter: Chroma Lab, Itera)
@@ -81,11 +81,11 @@ Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noi
 ## Component map
 | Component | Used in | Responsibility |
 |---|---|---|
-| `Preloader` | `page.tsx` | Client. The loading overlay: `LoadingLotus` SVG (CSS runs bloom and fill), shadow, prompt and Skip buttons. Enables input when the prompt appears, starts the burst, unlocks scroll, closes, moves focus to the hero, makes the page `inert` meanwhile. Lazy-loads `lotus-host.ts` at idle |
-| `LoadingLotus` | `Preloader` | Server-safe SVG: five petal layers, gradient fills, Pomelo Olive rims, stamen crown; per-petal CSS variables for open angle and burst vector. `aria-hidden` |
-| `Hero` | `page.tsx` | Name, positioning, portrait (rendered under the loading overlay; plays its intro after the burst), CTAs |
-| `lotus-host.ts` | `Preloader` (dynamic import) | Main thread: creates the canvas, transfers it to the worker, sends colours (from CSS variables), the elapsed intro time, size, tab visibility and `burst`; on `ready` cross-fades canvas over SVG; disposes on `done`, close or failure |
-| `lotus.worker.ts` | `lotus-host.ts` (`new Worker`) | The three.js scene on an OffscreenCanvas: five petal layers (own mesh each, stored burst velocity and spin), gold rims, stamen crown; software-GL and frame-time checks; bloom, fill (shader uniform), rest, burst, then `done`; disposes geometries, materials and renderer |
+| `Preloader` | `page.tsx` | Client. The loading overlay: pink background layer, pulsing ring, the lotus stage (3D canvas, or the `LoadingLotus` SVG fallback), shadow, prompt and Skip. Starts the 3D load at once (3.5s timeout to SVG), enables input when the prompt appears, locks input through burst and reform, writes `--reveal` from scroll, holds the reveal's end until scrolling stops, pauses the 3D when it's faded out, keeps the page `inert` until the reveal, moves focus to the hero |
+| `LoadingLotus` | `Preloader` | Server-safe SVG fallback: five petal layers, gradient fills, Pomelo Olive rims, stamen crown; per-petal CSS variables for open angle and burst vector. Shown only when `html[data-lotus="svg"]`. `aria-hidden` |
+| `Hero` | `page.tsx` | Name, positioning, portrait, CTAs. Wrapped in `.intro-wrap` (150svh extra scroll when JS runs) with a sticky `.intro-stage`, so the hero is pinned while `--reveal` fades it in. Rendered at opacity 1 under the overlay until the reveal starts (LCP, SEO) |
+| `lotus-host.ts` | `Preloader` (dynamic import) | Main thread: creates the canvas, transfers it to the worker, sends colours (from CSS variables), size, run/pause (tab visibility, reveal progress) with the timeline position, and `burst`; reports ready or fail |
+| `lotus.worker.ts` | `lotus-host.ts` (`new Worker`) | The three.js scene on an OffscreenCanvas: five layers of smooth, cupped ovate petals (own mesh each, stored burst velocity and spin), gold rims, stamen crown; software-GL and frame-time checks; timeline from `ready`: bloom, fill (shader uniform), rest; burst then reform; disposes geometries, materials and renderer |
 | `ScrollProgress` | `page.tsx` | Fixed 2px Petal Dust line, `scaleX` from Motion `useScroll()`. Hidden with reduced motion |
 | `SelectedWork` | `page.tsx` | Section heading + one `WorkChapter` per project in `content/work.ts` |
 | `WorkChapter` | `SelectedWork` | One tall project section: sticky number + title; details, visual (abstract illustration or labelled placeholder, no fake screenshots) and GitHub / Live buttons wrapped in `ScrollReveal` |

@@ -1,7 +1,7 @@
 // The only file that imports three. It runs in a Web Worker on an OffscreenCanvas (started by
 // lotus-host.ts), so three's evaluation, shader compiles and rendering never block the main thread.
-// Timeline (seconds, same as the SVG lotus in app/globals.css): bloom 0-2.5, fill 2.5-5.5, then rest;
-// burst on request, then "done".
+// Timeline (seconds from "ready", same as the SVG lotus in app/globals.css): bloom 0-2.5, fill 2.5-5.5,
+// then rest; on request, burst (1.2s) and reform (1.5s), then rest again until disposed.
 import {
   Color,
   CylinderGeometry,
@@ -25,40 +25,52 @@ import {
 } from "three";
 
 export type ToWorker =
-  | { type: "init"; canvas: OffscreenCanvas; size: number; dpr: number; colours: Record<string, string>; t: number }
+  | { type: "init"; canvas: OffscreenCanvas; size: number; dpr: number; colours: Record<string, string> }
   | { type: "size"; size: number }
-  | { type: "run"; run: boolean; t: number }
+  | { type: "run"; run: boolean }
   | { type: "burst" }
   | { type: "dispose" };
-export type FromWorker = { type: "ready" } | { type: "fail" } | { type: "done" };
+export type FromWorker = { type: "ready" } | { type: "fail" };
 
 const scope = self as unknown as Worker & { close(): void };
 const send = (msg: FromWorker) => scope.postMessage(msg);
 
-const CHECK_FRAMES = 30;
+const CHECK_FRAMES = 12; // drawn invisibly behind the pulsing ring
 const SLOW_FRAME_MS = 24; // median frame interval above this (~42fps) counts as a low-power device
-const BURST_S = 1.05;
+const OUT_S = 1.2; // burst
+const BACK_S = 1.5; // reform
 
-// Outside in, as in the brief: flat base, large cupped, mid upright, tall inner, centre bud.
-// Tilts are radians away from upright: bud -> bloom. Each layer is offset half a step (turn).
+// Outside in, like the pink reference lotus: broad base petals lying nearly flat, large cupped,
+// mid upright, tall inner nearly closed, centre bud. Tilts are radians away from upright (bud -> bloom);
+// bend > 0 curls the tip out, < 0 curves it in. Each layer is offset half a step (turn).
 const LAYERS = [
-  { n: 4, len: 1.05, width: 0.72, cup: 0.35, curl: 0.2, bud: 0.26, bloom: 1.3, turn: Math.PI / 4 },
-  { n: 6, len: 1.08, width: 0.64, cup: 0.75, curl: 0.16, bud: 0.2, bloom: 0.86, turn: 0 },
-  { n: 6, len: 0.92, width: 0.62, cup: 0.8, curl: 0.08, bud: 0.14, bloom: 0.52, turn: Math.PI / 6 },
-  { n: 5, len: 0.78, width: 0.52, cup: 0.75, curl: 0.03, bud: 0.08, bloom: 0.24, turn: 0 },
-  { n: 3, len: 0.38, width: 0.36, cup: 0.6, curl: 0, bud: 0.04, bloom: 0.08, turn: Math.PI / 3 },
+  { n: 4, len: 1.0, width: 0.8, cup: 0.32, bend: 0.14, bud: 0.3, bloom: 1.36, turn: Math.PI / 4 },
+  { n: 6, len: 1.05, width: 0.74, cup: 0.5, bend: 0.06, bud: 0.22, bloom: 0.98, turn: 0 },
+  { n: 6, len: 0.92, width: 0.68, cup: 0.6, bend: -0.04, bud: 0.15, bloom: 0.6, turn: Math.PI / 6 },
+  { n: 5, len: 0.78, width: 0.62, cup: 0.66, bend: -0.1, bud: 0.08, bloom: 0.3, turn: 0 },
+  { n: 3, len: 0.42, width: 0.46, cup: 0.6, bend: -0.12, bud: 0.03, bloom: 0.1, turn: Math.PI / 3 },
 ] as const;
 
-// A petal in its own space: base at the origin, length along +Y, cupped toward -Z (the centre), tip
-// curling out (+Z). uv.x runs across, uv.y from base to tip (used by the fill shader).
-function petalGeometry({ len, width, cup, curl }: (typeof LAYERS)[number]) {
-  const g = new PlaneGeometry(1, 1, 8, 16);
+// Superellipse half-width (0 to 1): widest at 40% of the length, a narrow rounded base and a rounded,
+// softly pointed tip (exponent under 2 points it a little; 2 would be a plain ellipse).
+const WIDEST = 0.4;
+function halfWidth(v: number) {
+  const [y, n] = v < WIDEST ? [(WIDEST - v) / WIDEST, 1.5] : [(v - WIDEST) / (1 - WIDEST), 1.9];
+  return Math.pow(Math.max(0, 1 - Math.pow(y, n)), 1 / n);
+}
+
+// A smooth ovate petal in its own space: base at the origin, length along +Y, the cup's hollow facing
+// -Z (the centre), the lengthwise bend along Z. uv.x runs across, uv.y base to tip (the fill shader).
+// 24 segments along, 12 across; smooth vertex normals.
+function petalGeometry({ len, width, cup, bend }: (typeof LAYERS)[number]) {
+  const g = new PlaneGeometry(1, 1, 12, 24);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
-    const u = p.getX(i) * 2; // -1..1
-    const v = p.getY(i) + 0.5; // 0..1
-    const w = Math.sin(Math.PI * Math.pow(v, 0.62)) * width * 0.5; // teardrop: widest low, sharp tip
-    p.setXYZ(i, u * w, v * len, -u * u * w * cup + curl * len * v * v * v);
+    const u = p.getX(i) * 2; // -1..1 across
+    const v = p.getY(i) + 0.5; // 0..1 along
+    const w = halfWidth(v) * width * 0.5;
+    const cross = -(1 - Math.sqrt(Math.max(0, 1 - u * u * 0.85))) * w * cup * 1.6 * (1 - 0.35 * v); // round cup, flatter at the tip
+    p.setXYZ(i, u * w, v * len, cross + bend * len * v * v);
   }
   g.computeVertexNormals();
   return g;
@@ -67,7 +79,13 @@ function petalGeometry({ len, width, cup, curl }: (typeof LAYERS)[number]) {
 const ease = (t: number) => 1 - Math.pow(1 - Math.min(Math.max(t, 0), 1), 3);
 const bloomOf = (t: number, layer: number) => ease((t - layer * 0.2) / 1.7);
 const fillOf = (t: number, layer: number) => ease((t - 2.5 - layer * 0.45) / 1.2);
-const burstDelay = (layer: number) => Math.min(layer, 3) * 0.05;
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+// How far a layer is from its place: 0 at rest, 1 fully burst (out, then back). Inner layers up to 150ms later.
+const burstOf = (bt: number, layer: number) => {
+  const f = bt - Math.min(layer, 3) * 0.05;
+  if (bt < 0 || f <= 0 || f >= OUT_S + BACK_S) return 0;
+  return f < OUT_S ? ease(f / OUT_S) : 1 - easeInOut((f - OUT_S) / BACK_S);
+};
 
 let lotus: ReturnType<typeof createLotus> | undefined;
 
@@ -85,7 +103,7 @@ scope.onmessage = (e: MessageEvent<ToWorker>) => {
   }
 };
 
-function createLotus({ canvas, size, dpr, colours, t: startMs }: Extract<ToWorker, { type: "init" }>) {
+function createLotus({ canvas, size, dpr, colours }: Extract<ToWorker, { type: "init" }>) {
   // Throws without WebGL; onmessage turns that into "fail".
   const r = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
   const disposables: { dispose(): void }[] = [];
@@ -97,20 +115,20 @@ function createLotus({ canvas, size, dpr, colours, t: startMs }: Extract<ToWorke
     disposables.forEach((d) => d.dispose());
     r.dispose();
   };
-  const end = (type: "fail" | "done") => {
+  const fail = () => {
     dispose();
-    send({ type });
+    send({ type: "fail" });
   };
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
-    end("fail");
+    fail();
   });
 
   // Software WebGL (no usable GPU) counts as a low-power device.
   const gl = r.getContext();
   const info = gl.getExtension("WEBGL_debug_renderer_info");
   if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER))) {
-    end("fail");
+    fail();
     return { dispose, handle: () => {} };
   }
 
@@ -144,7 +162,7 @@ function createLotus({ canvas, size, dpr, colours, t: startMs }: Extract<ToWorke
   const layerMats = LAYERS.map((layer, li) => {
     const geo = keep(petalGeometry(layer));
     const edges = keep(new EdgesGeometry(geo, 80)); // boundary only: the gold rim
-    const mat = keep(new MeshStandardMaterial({ roughness: 0.32, metalness: 0, transparent: true, opacity: 0.92, side: DoubleSide }));
+    const mat = keep(new MeshStandardMaterial({ roughness: 0.6, metalness: 0, transparent: true, opacity: 0.92, side: DoubleSide }));
     const rimMat = keep(new LineBasicMaterial({ color: colour("pomelo-olive"), transparent: true }));
     const uniforms = {
       uFill: { value: 0 },
@@ -181,7 +199,7 @@ function createLotus({ canvas, size, dpr, colours, t: startMs }: Extract<ToWorke
       spin.add(arm);
       // Stored burst motion: outward (+Z of the arm), up, and a spin of its own.
       const rnd = (a: number, b: number) => a + Math.random() * (b - a);
-      petals.push({ mesh, layer: li, out: rnd(0.9, 1.4) - li * 0.12, up: rnd(0.2, 0.5) + li * 0.15, sx: rnd(-3, 3), sy: rnd(-2.5, 2.5), sz: rnd(-3, 3) });
+      petals.push({ mesh, layer: li, out: rnd(1.1, 1.7) - li * 0.15, up: rnd(0.25, 0.6) + li * 0.18, sx: rnd(-3, 3), sy: rnd(-2.6, 2.6), sz: rnd(-3, 3) });
     }
     return { mat, rimMat, uniforms };
   });
@@ -206,9 +224,9 @@ function createLotus({ canvas, size, dpr, colours, t: startMs }: Extract<ToWorke
     crown.add(ring);
   }
 
-  let t = startMs / 1000; // seconds on the loading page's CSS clock
+  // Clock: real time since "ready" (rendering may pause; the timeline doesn't). Before that, the bud.
+  let readyAt = -1;
   let burstAt = -1;
-  let checking = true;
   const frameMs: number[] = [];
   let last = -1;
 
@@ -216,54 +234,47 @@ function createLotus({ canvas, size, dpr, colours, t: startMs }: Extract<ToWorke
     try {
       draw(time);
     } catch {
-      end("fail");
+      fail();
     }
   };
   const draw = (time: number) => {
-    const dt = last < 0 ? 0 : Math.min((time - last) / 1000, 0.05);
-    if (checking && last >= 0) {
+    if (readyAt < 0 && last >= 0) {
       frameMs.push(time - last);
       if (frameMs.length === CHECK_FRAMES) {
         const median = [...frameMs].sort((a, b) => a - b)[CHECK_FRAMES >> 1];
-        if (median > SLOW_FRAME_MS) return end("fail");
-        checking = false;
-        send({ type: "ready" }); // the canvas cross-fades over the SVG
+        if (median > SLOW_FRAME_MS) return fail();
+        readyAt = time;
+        send({ type: "ready" }); // the canvas fades in and the sequence starts
       }
     }
     last = time;
-    t += dt;
+    const t = readyAt < 0 ? 0 : (time - readyAt) / 1000;
+    const bt = burstAt < 0 ? -1 : t - burstAt;
 
     const rest = ease((t - 5.5) / 1.5); // breathing fades in after the fill
     const breathe = Math.sin((t - 5.5) * ((Math.PI * 2) / 6)) * 0.035 * rest;
-    const bt = burstAt < 0 ? -1 : t - burstAt;
     let fillSum = 0;
     layerMats.forEach(({ mat, rimMat, uniforms }, li) => {
       uniforms.uFill.value = fillOf(t, li);
       fillSum += uniforms.uFill.value;
-      const fade = bt < 0 ? 1 : 1 - ease((bt - burstDelay(li)) / BURST_S);
-      mat.opacity = 0.92 * fade;
-      rimMat.opacity = fade;
+      const shown = 1 - burstOf(bt, li);
+      mat.opacity = 0.92 * shown;
+      rimMat.opacity = shown;
     });
-    glow.intensity = (fillSum / LAYERS.length) * 2.2 * (bt < 0 ? 1 : 1 - ease(bt / 0.6));
-    crownMat.opacity = bt < 0 ? 1 : 1 - ease(bt / 0.6);
+    const centre = 1 - burstOf(bt, 2);
+    glow.intensity = (fillSum / LAYERS.length) * 2.2 * centre;
+    crownMat.opacity = centre;
     crown.scale.setScalar(Math.max(0.001, bloomOf(t, 3)));
 
     for (const p of petals) {
       const { bud, bloom } = LAYERS[p.layer];
-      p.mesh.rotation.x = bud + (bloom - bud) * bloomOf(t, p.layer) + breathe * (1 - p.layer * 0.2);
-      const f = bt < 0 ? 0 : Math.max(0, bt - burstDelay(p.layer));
-      if (f > 0) {
-        const k = ease(f / BURST_S) * BURST_S; // fast start, slowing as it fades
-        p.mesh.position.set(0, p.up * k, 0.08 - p.layer * 0.015 + p.out * k);
-        p.mesh.rotation.y = p.sy * k;
-        p.mesh.rotation.z = p.sz * k;
-        p.mesh.rotation.x += p.sx * k;
-        p.mesh.scale.setScalar(1 - 0.35 * ease(f / BURST_S));
-      }
+      const k = burstOf(bt, p.layer) * OUT_S; // fast out, slowing as it fades; then back into place
+      p.mesh.position.set(0, p.up * k, 0.08 - p.layer * 0.015 + p.out * k);
+      p.mesh.rotation.set(bud + (bloom - bud) * bloomOf(t, p.layer) + breathe * (1 - p.layer * 0.2) + p.sx * k, p.sy * k, p.sz * k);
+      p.mesh.scale.setScalar(1 - 0.3 * k);
     }
     spin.rotation.y = t * 0.1; // slow turn
     r.render(scene, camera);
-    if (bt > BURST_S + burstDelay(4) + 0.05) end("done");
   };
   r.setAnimationLoop(frame);
 
@@ -271,13 +282,9 @@ function createLotus({ canvas, size, dpr, colours, t: startMs }: Extract<ToWorke
     if (disposed) return;
     if (msg.type === "run") {
       last = -1;
-      t = msg.t / 1000;
-      r.setAnimationLoop(msg.run ? frame : null); // one loop; stopped while the tab is hidden
+      r.setAnimationLoop(msg.run ? frame : null); // one loop; stopped while hidden or faded out
     } else if (msg.type === "size") r.setSize(msg.size, msg.size, false);
-    else if (msg.type === "burst") {
-      if (checking) end("done"); // not shown yet: the SVG bursts alone
-      else burstAt = t;
-    }
+    else if (msg.type === "burst" && readyAt >= 0 && burstAt < 0) burstAt = (performance.now() - readyAt) / 1000;
   };
 
   return { dispose, handle };

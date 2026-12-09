@@ -113,6 +113,14 @@ Split into two steps on 2026-12-09.
   - Lazy 3D chunk under 120 KB Brotli.
 - **Done when:** a 3-frame strip (bloom, filled, mid-burst) at 390px and 1440px is approved; every input path tested; Lighthouse mobile ×3 compared with 97–98; frame timings during bloom, fill and burst; CLS 0; no dead code from the hero lotus; lint and build pass.
 
+## Phase 8 fixes after the video review (asked by Vedii 2026-12-09)
+1. Petal shape: smooth, broad, cupped ovate petals (superellipse width, rounded tip, 24×12 segments, smooth normals), like the pink reference.
+2. No SVG on first paint: pink overlay plus a tiny pulsing ring until the 3D bud is ready. SVG only as the fallback.
+3. Burst (1.2s), then the petals fly back and reform the bloom (1.5s), overlay up the whole time, input locked and momentum swallowed (~2.85s). Then a pinned intro stage (150svh of scroll) reveals the hero by scroll progress (Motion `useScroll`, reversible): lotus shrinks and fades upward, hero fades in, portrait last. Selected Work only after the stage. Reduced motion: still lotus, plain cross-fade.
+4. Every load and reload plays it (no session flag); `history.scrollRestoration = "manual"` and scroll to 0.
+5. The 16s blank: measure TTFB and first paint on the Vercel URL (throttled); fix any part the site causes. Overlay and pink background in the first HTML.
+- **Done when:** a 5-frame strip (bloom, filled, burst, reformed, hero revealing) is approved; wheel, touch, keys, click, Skip, reduced motion, no JS, no WebGL, reload, slow-scroll and hard-flick tests pass (hero always before Selected Work); Lighthouse mobile ×3; frame timings at 390 and 1440px; lint and build.
+
 ## Phase 7: Deploy (launch checks run with Phase 6; the custom domain and final smoke test wait for Vedii)
 - **Goal:** Live on Vercel.
 - **Tasks:**

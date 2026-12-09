@@ -219,16 +219,18 @@ Keep or delete after the body font is confirmed: TODO: ask Vedii.
 ## Loading page lotus (Phase 8, reworked 2026-12-09)
 Our own procedural lotus, after two reference images Vedii gave (a pearl-white lotus with gold rims, a pink lotus with layered petals). Not copied from either.
 
+- **First paint:** the Ivory Bloom overlay with a tiny pulsing Petal Dust ring in the centre, until the 3D bud is ready (about 0.5 to 1s).
 - **Layout:** full-screen Ivory Bloom overlay, lotus centred in a square box of `min(78vw, 56svh, 34rem)`. A soft elliptical shadow (CSS radial gradient of Espresso at low alpha via `color-mix`) sits under it. "Scroll To Load More" near the bottom centre, Skip bottom right.
-- **Shape, five layers, outside in:** 4 wide flat base petals lying almost horizontal; 6 large cupped petals leaning out; 6 mid petals more upright; 5 tall inner petals nearly closed; a small closed bud in the centre. Each layer is offset by half a step so petals interleave. Every petal is a pointed teardrop (widest low, sharp tip), with a slight outward curl at the tip on the outer layers.
+- **Shape, five layers, outside in:** 4 broad base petals lying nearly flat; 6 large cupped petals leaning out; 6 mid petals more upright; 5 tall inner petals nearly closed; a small closed bud in the centre. Each layer is offset by half a step so petals interleave. Match the pink reference lotus, not a star or a lily.
+- **Petal (reworked 2026-12-09, after Vedii's video review: the first version read as flat pointy stars):** a smooth, broad, cupped ovate petal from a parametric surface, 24 segments along the length and 12 across. Width profile is a superellipse, widest at about 40% of the length, with a rounded, softly pointed tip and a narrow base. A real cup across the width and a lengthwise curve: outer layers lie nearly flat with a slight tip curl out; inner layers curve in and stay upright. Smooth shading (computed vertex normals).
 - **Centre:** a small stamen crown around the bud, visible once open, and a warm glow (Honey Oatmilk light) that grows with the fill.
 - **Colour:**
   - Bloom: pearl, near-white Ivory Bloom, glossy.
   - Fill: a colour front rises from base to tip, outer layers first. Base deep Petal Dust, fading to light Powder Rose at the tip; the inner layers and the bud lighten toward Ivory Bloom at the tip. (Vedii's brief said "deep Powder Rose at the base, lighter Petal Dust at the tip"; in our palette Petal Dust is the deeper of the two, so the lightness was followed, not the names. To confirm.)
   - Fine darker vein lines run up each petal.
 - **Rims and stamens:** Pomelo Olive. There is no gold token. Pondstone (#BFAA8F) is closer to gold but reserved; Pomelo Olive (#9F9679) is active and its role ("thin leaf and water lines") fits a hairline rim. TODO: ask Vedii whether to allow Pondstone instead.
-- **3D material:** `MeshStandardMaterial`, low roughness, opacity about 0.92. One hemisphere, one key and one soft rim light, plus the warm centre light. No environment map.
-- **SVG fallback:** the same five layers in a three-quarter side view, each petal a teardrop path with a linear gradient (ivory to rose, by layer) over a pearl base and a Pomelo Olive hairline stroke.
+- **3D material:** `MeshStandardMaterial`, satin roughness (0.6, so no hard white highlight), opacity about 0.92. One hemisphere, one key and one soft rim light, plus the warm centre light. No environment map.
+- **SVG fallback (never shown to capable browsers):** the same five layers in a three-quarter side view, each petal a teardrop path with a linear gradient (ivory to rose, by layer) over a pearl base and a Pomelo Olive hairline stroke.
 - **Prompt:** "Scroll To Load More" in Cormorant Garamond italic, Amaranth (AA at body size on Ivory Bloom), 1.5rem, with a small chevron below. A real button.
 - **One accent per screen:** the overlay is its own screen; the lotus is the accent.
 

@@ -20,7 +20,7 @@
 - Every interactive element has a visible focus style and is reachable by keyboard.
 - Images have meaningful `alt`. Decorative SVG uses `aria-hidden="true"`.
 - One `h1` (name) and logical heading order below it.
-- Respect `prefers-reduced-motion`: the loading page shows the coloured lotus still, with the prompt, and closes with a plain fade; no scroll-linked strokes, no looping motion. Content and line art still appear, static.
+- Respect `prefers-reduced-motion`: the loading page shows the coloured SVG lotus still, with the prompt; no burst or reform; the hero reveal is a plain scroll-linked cross-fade. No scroll-linked strokes, no looping motion. Content and line art still appear, static.
 - Decorative SVGs (lotus, alpona, vine) are `aria-hidden`.
 - Touch targets at least 44 by 44 px.
 - Page language set (`lang="en"`). Skip link to main content.
@@ -38,9 +38,11 @@
 - `three` only; named imports from `"three"`. No OrbitControls, loaders or react-three-fiber unless required (and explained).
 - Loaded with a dynamic `import()` after the page is interactive (`requestIdleCallback`), in its own client chunk. three.js runs in a Web Worker on an OffscreenCanvas, so it never blocks the main thread. First-load JS must not grow beyond the small gate in `Preloader` (+0.7 KB brotli over the pre-3D site); the 3D chunk has its own budget in `Motion.md`.
 - devicePixelRatio capped at 2. Render only while the tab is visible and the overlay is up. One renderer and one loop; dispose geometries, materials, renderer and listeners when the overlay closes.
-- The SVG fallback plays the same sequence (bloom, fill, prompt, burst) with CSS transform, opacity and colour only. It is what paints first; the 3D canvas cross-fades in over it when ready.
+- Capable browsers never see the SVG lotus: first paint is the pink overlay with a tiny pulsing ring until the 3D bud is ready. The SVG lotus plays the same sequence (bloom, fill, prompt, burst and reform) with CSS transform, opacity and colour only, but only as the fallback: no WebGL, no OffscreenCanvas, fewer than 4 cores or Save-Data, software WebGL, a slow frame check, or 3D not ready within 3.5s; and as the still under reduced motion.
 - The loading overlay never hides the hero from the DOM: the hero is rendered (opacity 1) underneath, so SEO and LCP are unaffected.
-- Fallback to the existing SVG lotus: no JS, no WebGL, no OffscreenCanvas (Safari before 17), `prefers-reduced-motion` (still frame), low-power or slow devices (fewer than 4 cores, software WebGL, or a median frame over 24ms in a 30-frame check), Save-Data, and any WebGL error, worker error or context loss.
+- Without JS there is no overlay and no pinned stage: the hero shows at once (an overlay could not be dismissed without JS).
+- The loading page plays on every load and reload (no session flag). `history.scrollRestoration = "manual"` and scroll to 0 on load, so a reload never lands mid-page behind the overlay.
+- Input is locked during the burst and reform (about 2.85s): wheel and touch momentum are swallowed. The scroll reveal holds at its end until scrolling stops, so no flick can carry the page past the hero into Selected Work.
 - Never shifts layout: the lotus box is sized in CSS. The canvas and SVG are decorative and `aria-hidden`; Skip and the prompt are real buttons.
 - Palette only: colours are read from the theme's CSS variables, no raw hex in components.
 

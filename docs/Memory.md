@@ -2,6 +2,39 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-09: Phase 8 fixes after Vedii's video review
+- **Asked:** (1) petals looked like flat pointy stars; (2) no SVG on first paint; (3) burst, then reform, then a scroll-linked hero reveal in a pinned stage, because one flick skipped the hero; (4) play on every reload; (5) a blank "Loading…" tab for about 16s.
+- **Docs updated before code:** PRD, Rules, Architecture, Design, Motion, Phases, Content.
+- **Problem 5, measured on https://bedantikamondal-personalportfolio.vercel.app before any change:**
+  - curl ×5: TTFB 0.24–0.65s, `x-vercel-cache: HIT` (Mumbai edge). Cache-busting query strings also HIT (static page).
+  - Lighthouse simulated mobile: Performance 97, server response 100ms, FCP 1.3s, LCP 2.4s, observed first paint 0.72s.
+  - Lighthouse with real DevTools throttling (slow 4G): TTFB 563ms, document done 873ms, first paint 2.03s, LCP 3.46s, load 3.79s.
+  - **Conclusion:** nothing on the site comes close to 16s; a tab spinning on "Loading…" means the HTML hadn't arrived, so it was the network (DNS, connection or the phone's link), not the server.
+  - The site's own part: first paint waited about 1.1s after the HTML for the render-blocking stylesheet, which competes with 192 KB of preloaded fonts. Fix: `experimental.inlineCss` (Next config, no dependency), so the overlay paints straight from the HTML.
+- **Decisions:**
+  - **No JS:** still no overlay and no pinned stage. Vedii's list named no-JS as an SVG case, but a fixed overlay can't be dismissed without JS; the hero shows at once instead. To confirm.
+  - **"Stage about 150vh":** read as 150svh of pinned scroll (wrapper = hero + 150svh).
+  - **Reveal end hold:** at the end of the reveal the scroll is held until it has been still for 400ms. A flick can't carry past the hero, and header anchor clicks end the hold.
+
+- **Built:**
+  - `intro-script.ts`: runs on every load; manual scroll restoration and scroll to top; `data-intro` (play/still) and `data-lotus` (wait/svg).
+  - `Preloader`: loads the 3D lotus at once (ring meanwhile, SVG after 3.5s or on any failure); input lock with non-passive wheel/touch handlers through burst and reform (2.85s); writes `--reveal` from Motion `useScroll`; holds the end of the reveal until wheel, touch, keys and scroll have been still for 400ms; pauses the 3D once it has faded out; Skip jumps to the end of the reveal.
+  - Hero wrapped in `.intro-wrap` (an `::after` of 150svh) with a sticky `.intro-stage` (top 3rem). While `reveal`, everything after the hero is `display: none`, so the scroll physically stops at the end of the hero.
+  - Worker: smooth ovate petals (superellipse width, widest at 40%, cup and bend, 24×12 segments, smooth normals), satin roughness 0.6 (0.32 gave a hard white highlight), real-time clock from `ready` (a 12-frame check behind the ring), burst 1.2s then reform 1.5s, then rest; no "done" message any more.
+  - CSS: ring, `data-lotus` visibility, SVG burst-and-reform keyframe, scroll-linked reveal (transforms only without reduced motion). The old hero intro keyframes are gone.
+  - `next.config.ts`: `experimental.inlineCss`. The HTML grows from 14.2 to 23.0 KB Brotli (the CSS also ends up in the RSC payload); in exchange there's no render-blocking stylesheet request.
+- **Tests (production build, localhost):**
+  - Wheel, touch swipe, ArrowDown, PageDown, Space, click and Enter on the prompt: burst, then reveal at y=0 with the hero focused and the page not inert. Skip at 0.3s: done at the end of the reveal. Wheel at 2s: ignored. Reduced motion: still, then straight to reveal. No OffscreenCanvas, SwiftShader, no WebGL: the SVG plays, no errors. No JS: no overlay, no pinned stage, hero visible. Reload from mid-page: lands at y=0 and the overlay plays.
+  - Hard flick: a 40-event wheel storm during the burst leaves y=0. A 30-event storm in the reveal stops at the end of the hero with Selected Work hidden; after 400ms still, Selected Work appears below the fold; the next scroll goes into it. (The first version failed: at the end, wheel events make no scroll events, so the hold timer ran out mid-flick. Fixed by restarting the hold on wheel, touch and keys too.)
+  - Slow scroll (60px steps): reveal rises steadily, Selected Work never on screen before reveal 1; scrolling back reverses it to 0.
+  - Numbers: see `Motion.md`, performance budgets. The first frame-timing harness patched the worker's rAF and itself slowed frames to 19–23ms; the plain in-page measurement shows 60fps throughout.
+- **Strip:** `.playwright-mcp/lotus-strip5-1440.png`, `.playwright-mcp/lotus-strip5-390.png` (bloom, filled, burst, reformed, hero revealing).
+- **Open questions:**
+  - No JS: no overlay (it couldn't be dismissed). OK?
+  - On a phone the hero is taller than the screen, so the portrait is below the fold during the pinned reveal; it comes into view as the page scrolls on after the reveal.
+  - Hold: after the reveal, the page waits for 400ms of stillness before Selected Work exists below. Fast scrollers feel a short stop there, which is the point; judge on a real trackpad and phone (momentum).
+  - The overlay is Ivory Bloom (a pale blush), read as the "pink background".
+
 ## 2026-12-09: Phase 8 rework: the 3D lotus becomes the loading page
 - **Asked by Vedii:** remove the lotus beside the hero name; the 3D lotus replaces the CSS preloader.
   - Sequence: bloom, colour fill, rest, "Scroll To Load More", petal burst on input, then the hero intro.
@@ -338,6 +371,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-09: Commit "fix: Phase 8 loading page after video review" (pushed after Vedii's OK on the 5-frame strip).
 - 2026-12-09: Commit "feat: Phase 8 rework, 3D lotus loading page" (pushed after Vedii's OK on the screenshot strip).
 - 2026-12-09: Commit "feat: Phase 8 3D hero lotus (three.js in a worker)".
 - 2026-12-09: Commit "feat: certificates in My Story (metadata stripped)" (pushed after Vedii's OK).

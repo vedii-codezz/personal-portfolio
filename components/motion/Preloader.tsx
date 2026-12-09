@@ -1,51 +1,109 @@
 "use client";
 
+import { useScroll } from "motion/react";
 import { useEffect, useRef, type ReactNode } from "react";
 
-// The loading page. CSS runs its timeline (app/globals.css, "Loading page"), keyed on html[data-intro]
-// (states: components/motion/intro-script.ts). This component handles input, Skip, closing, focus,
-// and lazy-loads the 3D lotus (components/three) over the SVG lotus passed in as children.
+type Host = { burst(): void; run(on: boolean): void; dispose(): void };
+
+const BURST_MS = 2850; // burst 1.2s + reform 1.5s + inner-layer stagger
+const READY_TIMEOUT_MS = 3500; // 3D not ready by then: the SVG lotus plays instead
+const HOLD_MS = 400; // the reveal's end holds until scrolling has been still this long
+
+// The loading page (docs/Motion.md). CSS runs the visuals from html[data-intro] and html[data-lotus]
+// (states: components/motion/intro-script.ts). This component loads the 3D lotus, handles input,
+// locks it through the burst and reform, writes the hero reveal's scroll progress (--reveal) and
+// holds the reveal's end so no flick skips the hero.
 export function Preloader({ children }: { children: ReactNode }) {
   const overlay = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const prompt = useRef<HTMLButtonElement>(null);
   const actions = useRef({ go: () => {}, skip: () => {} });
+  const { scrollY } = useScroll();
 
   useEffect(() => {
     const html = document.documentElement;
     const start = html.dataset.intro;
     if (start !== "play" && start !== "still") return;
+    scrollTo(0, 0);
+    const state = () => html.dataset.intro;
+    const locked = () => state() === "play" || state() === "still" || state() === "burst";
 
-    // The page under the overlay can't be tabbed into until it closes.
+    // The page under the overlay can't be tabbed into until the reveal.
     const page = [...document.body.children].filter((el) => el !== overlay.current) as HTMLElement[];
     page.forEach((el) => (el.inert = true));
+    const wrap = document.querySelector<HTMLElement>(".intro-wrap");
+    const stageEl = document.querySelector<HTMLElement>(".intro-stage");
+    const revealEnd = () => (wrap && stageEl ? wrap.offsetHeight - stageEl.offsetHeight : innerHeight * 1.5);
 
-    let host: { burst(): void; dispose(): void } | undefined;
-    const promptIn = prompt.current
-      ?.getAnimations()
-      .find((a) => (a as CSSAnimation).animationName === "prompt-in");
-    // play: input counts only once the prompt appears (also if that happened before hydration)
-    let enabled = start === "still" || Number(promptIn?.currentTime ?? 0) >= Number(promptIn?.effect?.getTiming().delay ?? 0);
+    // 3D lotus: load at once (the ring is showing); SVG if it fails or isn't ready in time.
+    let host: Host | undefined;
+    let cancelled = false;
+    const toSvg = () => {
+      if (html.dataset.lotus === "wait") html.dataset.lotus = "svg";
+      if (html.dataset.lotus !== "3d") {
+        host?.dispose();
+        host = undefined;
+      }
+    };
+    const timeout = window.setTimeout(toSvg, READY_TIMEOUT_MS);
+    if (html.dataset.lotus === "wait")
+      import("@/components/three/lotus-host")
+        .then(({ mountLotus }) => {
+          if (cancelled || !stage.current) return;
+          host = mountLotus(stage.current, {
+            ready: () => {
+              window.clearTimeout(timeout);
+              if (html.dataset.lotus === "wait" && state() === "play") html.dataset.lotus = "3d";
+              else toSvg(); // too late: the SVG is already playing
+            },
+            fail: toSvg,
+          });
+        })
+        .catch(toSvg);
 
+    // Input: counts once the prompt appears (at once under reduced motion).
+    let enabled = start === "still";
+    let timer = 0;
+    const reveal = () => {
+      html.dataset.intro = "reveal";
+      page.forEach((el) => (el.inert = false));
+      document.getElementById("hero-title")?.focus({ preventScroll: true });
+    };
     const go = () => {
       if (!enabled) return;
       enabled = false;
-      html.dataset.intro = start === "still" ? "fade" : "burst"; // unlocks scroll (CSS)
+      if (start === "still") return reveal(); // no burst or reform
+      html.dataset.intro = "burst";
       host?.burst();
+      timer = window.setTimeout(reveal, BURST_MS);
     };
-    actions.current = {
-      go,
-      skip: () => {
-        enabled = false;
-        html.dataset.intro = "skip";
-      },
+    const skip = () => {
+      enabled = false;
+      window.clearTimeout(timer);
+      html.dataset.intro = "done";
+      page.forEach((el) => (el.inert = false));
+      scrollTo({ top: revealEnd(), behavior: "instant" });
+      document.getElementById("hero-title")?.focus({ preventScroll: true });
     };
+    actions.current = { go, skip };
 
+    // While locked, wheel and touch scrolling (and their momentum) are swallowed.
     let touchY = 0;
-    const onWheel = (e: WheelEvent) => e.deltaY && go();
+    const onWheel = (e: WheelEvent) => {
+      hold();
+      if (!locked()) return;
+      e.preventDefault();
+      if (e.deltaY) go();
+    };
     const onTouchStart = (e: TouchEvent) => (touchY = e.touches[0].clientY);
-    const onTouchMove = (e: TouchEvent) => Math.abs(e.touches[0].clientY - touchY) > 12 && go();
+    const onTouchMove = (e: TouchEvent) => {
+      hold();
+      if (!locked()) return;
+      e.preventDefault();
+      if (Math.abs(e.touches[0].clientY - touchY) > 12) go();
+    };
     const onKey = (e: KeyboardEvent) => {
+      hold();
+      if (!locked()) return;
       // Space on a focused button is that button's own click (prompt or Skip).
       if (e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !(e.target instanceof HTMLButtonElement))) {
         e.preventDefault();
@@ -53,60 +111,62 @@ export function Preloader({ children }: { children: ReactNode }) {
       }
     };
     const onStart = (e: AnimationEvent) => e.animationName === "prompt-in" && (enabled = true);
-    const onEnd = (e: AnimationEvent) => {
-      if (e.animationName === "preloader-out") {
-        page.forEach((el) => (el.inert = false));
-        document.getElementById("hero-title")?.focus({ preventScroll: true });
-        host?.dispose();
-        host = undefined;
-        if (html.dataset.intro === "fade") html.dataset.intro = "done"; // no hero intro to wait for
-      } else if (e.animationName.startsWith("intro-portrait")) html.dataset.intro = "done";
-    };
-    const listeners = [
-      ["wheel", onWheel],
-      ["touchstart", onTouchStart],
-      ["touchmove", onTouchMove],
-      ["keydown", onKey],
-      ["animationstart", onStart],
-      ["animationend", onEnd],
-    ] as const;
-    listeners.forEach(([type, fn]) => window.addEventListener(type, fn as EventListener, { passive: type !== "keydown" }));
+    // A header link means the visitor chose where to go: end the reveal's hold.
+    const onClick = (e: MouseEvent) =>
+      state() === "reveal" && (e.target as Element).closest?.('a[href^="#"]') && (html.dataset.intro = "done");
 
-    // 3D only for the animated path, and not on low-power or Save-Data devices.
-    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
-    let cancelled = false;
-    const load = () =>
-      import("@/components/three/lotus-host")
-        .then(({ mountLotus }) => {
-          if (!cancelled && html.dataset.intro === "play" && stage.current)
-            host = mountLotus(stage.current, () => Number(promptIn?.currentTime ?? 0));
-        })
-        .catch(() => {}); // chunk failed: the SVG lotus plays on
-    const want = start === "play" && (nav.hardwareConcurrency ?? 4) >= 4 && !nav.connection?.saveData;
-    // shortcut: Safari has no requestIdleCallback, so it waits a fixed 300ms instead.
-    const hasIdle = "requestIdleCallback" in window;
-    const idle = !want ? 0 : hasIdle ? requestIdleCallback(load, { timeout: 1500 }) : window.setTimeout(load, 300);
+    // Reveal progress, the end hold, and pausing the 3D once the lotus has faded out.
+    // Input at the end makes no scroll events, so wheel, touch and keys restart the hold too.
+    let quiet = 0;
+    let running = true;
+    function hold() {
+      if (state() !== "reveal") return;
+      window.clearTimeout(quiet);
+      if (window.scrollY >= revealEnd() - 1) quiet = window.setTimeout(() => state() === "reveal" && (html.dataset.intro = "done"), HOLD_MS);
+    }
+    const onScroll = (y: number) => {
+      const p = Math.min(1, Math.max(0, y / revealEnd()));
+      html.style.setProperty("--reveal", p.toFixed(4));
+      hold();
+      const run = p < 1;
+      if (run !== running) host?.run((running = run));
+    };
+    onScroll(0);
+    const offScroll = scrollY.on("change", onScroll);
+
+    const listeners = [
+      ["wheel", onWheel, { passive: false }],
+      ["touchstart", onTouchStart, { passive: true }],
+      ["touchmove", onTouchMove, { passive: false }],
+      ["keydown", onKey, {}],
+      ["animationstart", onStart, {}],
+      ["click", onClick, { capture: true }],
+    ] as [string, EventListener, AddEventListenerOptions][];
+    listeners.forEach(([type, fn, opt]) => window.addEventListener(type, fn, opt));
 
     return () => {
       cancelled = true;
-      if (hasIdle) cancelIdleCallback(idle);
-      else window.clearTimeout(idle);
-      listeners.forEach(([type, fn]) => window.removeEventListener(type, fn as EventListener));
+      window.clearTimeout(timeout);
+      window.clearTimeout(timer);
+      window.clearTimeout(quiet);
+      offScroll();
+      listeners.forEach(([type, fn, opt]) => window.removeEventListener(type, fn, opt));
       page.forEach((el) => (el.inert = false));
       host?.dispose();
     };
-  }, []);
+  }, [scrollY]);
 
   return (
-    <div ref={overlay} className="preloader fixed inset-0 z-50 touch-none overscroll-none bg-ivory-bloom">
-      <div aria-hidden="true" className="absolute inset-0 grid place-items-center">
+    <div ref={overlay} className="preloader fixed inset-0 z-50 touch-none overscroll-none">
+      <div className="loader-bg absolute inset-0 bg-ivory-bloom" />
+      <div aria-hidden="true" className="loader-lotus absolute inset-0 grid place-items-center">
         <div ref={stage} className="loader-stage relative size-[min(78vw,56svh,34rem)]">
           <div className="loader-shadow absolute inset-x-[12%] bottom-[22%] h-[12%] rounded-[50%]" />
+          <div className="loader-ring absolute inset-0 m-auto size-5 rounded-full border border-petal-dust" />
           {children}
         </div>
       </div>
       <button
-        ref={prompt}
         type="button"
         onClick={() => actions.current.go()}
         className="loader-prompt absolute inset-x-0 bottom-[10svh] mx-auto flex min-h-11 w-fit flex-col items-center px-4 font-heading text-[1.5rem] text-amaranth italic"
