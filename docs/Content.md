@@ -29,16 +29,21 @@ No click-to-reveal, carousels, tabs, flip cards or modals: everything is readabl
 - **Nav (anchor links):** Work (#work), Story (#story), Stack (#stack), Contact (#contact)
 - **Scroll progress:** thin Petal Dust line at the very top (see `Motion.md`)
 
-## Hero
-- **Heading:** Bedantika Mondal, shown as "BEDANTIKA MONDAL" (CSS caps, Cormorant Garamond 700, photo in the letters; Design.md)
-- **Line under it:** Vedii · creative developer
-- **Tagline (lead):** Built to think. Made to feel.
-- **Role line:** CSE student specializing in AI/ML.
-- **Portrait:** `public/images/profile.jpg` (675×1200, 111 KB, resized from Vedii's 2304×4096 original; no crop, no filters, EXIF removed). Alt text: "Portrait of Bedantika Mondal". Shown in a 4:5 Chalk-bordered frame, radius md, `object-cover` focused on the face (`object-[50%_18%]`). The original lives in `images/originals/profile.jpg`, git-ignored and outside the build.
-- **Buttons:** View work (primary, #work) · Contact (secondary, #contact). No Resume button for now (see Resume).
+## Hero (V2 Phase 01, copy from Vedii's handbook, 2026-12-10)
+In this order:
+- **Label:** Creative developer · AI/ML (shown in caps)
+- **Heading:** Bedantika Mondal (Bodoni Moda; Design.md)
+- **Tagline:** Built to think. Made to feel.
+- **Intro:** Creating intelligent systems and expressive digital experiences.
+- **Actions:** Explore my work (solid primary, #work) · Get in touch (underlined text link, #contact).
+- The old "Vedii · creative developer" line stays only in the Open Graph image; "CSE student specializing in AI/ML." is no longer shown.
+- **Portrait:** `public/images/profile.jpg` (675×1200, 111 KB, resized from Vedii's 2304×4096 original; no crop, no filters, EXIF removed). Alt text: "Portrait of Bedantika Mondal". Shown in a 4:5 frame (no border since V2 Phase 01; a thin offset frame and a faint alpona halo behind it), radius md, `object-cover` focused on the face (`object-[50%_18%]`). The original lives in `images/originals/profile.jpg`, git-ignored and outside the build.
+- No Resume button for now (see Resume).
 
 ## Selected Work
-Five projects, in this order, each its own tall scroll chapter (see `Motion.md`). Fields: **Area, Problem, What I built (or What the team built), My contribution, Stack, Result**, plus a visual and two buttons: **GitHub** and **Live**.
+Five projects, in this order (Vedii, 2026-12-10): **1 Aptly, 2 Veyra, 3 Luma, 4 Nikot-e-Metro, 5 Finora**. Each is its own tall scroll chapter (see `Motion.md`). Fields: **Area, Problem, What I built (or What the team built), My contribution, Stack, Result**, plus a visual and two buttons: **GitHub** and **Live**.
+
+**Fields added in V2 Phase 01** (in `content/work.ts`, not shown yet; for the Phase 02 gallery): `oneLine`, `category`, `role`, `status` (`"shipped"` or `"prototype"`), `teamOrSolo` (`"team"` or `"solo"`), `cover`, `demo`. All `null` (TODO: ask Vedii) except Finora `teamOrSolo: "team"`, which Vedii already stated (the code is the team's). Luma's planned features moved from the old `status` text field to `planned`.
 
 **Visuals:** no fake product screenshots. Each chapter shows an abstract original alpona-style mark (`ProjectMark`, a different petal count per project) in a Honey Oatmilk frame, decorative, with screen-reader text "Abstract illustration, not a screenshot".
 
@@ -49,17 +54,16 @@ Field status labels:
 - `draft from README, confirm`: drafted from the project's public README (2026-12-09). Needs Vedii's check before launch.
 - No label: supplied by Vedii.
 
-### 01. Finora
-- **Area:** AI / multi-agent systems
-- **Tagline:** Team project, Build with Gemma buildathon, 2nd runner-up.
-- **GitHub:** https://github.com/Adhirajsingh2507/Error-404-Not-Found (a teammate's repository)
-- **Live:** https://vibeforge-cyan.vercel.app/
-- **Problem:** Finance apps show charts and leave the thinking to the user, and a single-prompt AI finance app can get the arithmetic wrong. (draft from README, confirm)
-- **What the team built:** An AI "personal CFO": a multi-agent system that answers money questions with deterministic calculations, a rule-based judge that checks every recommendation, and a visible trace of which agents ran. (draft from README, confirm)
-- **My contribution:** The demo video and the pitch speech. I did not work on the engineering; the code is the team's.
-- **Stack (team's):** FastAPI, Python, a multi-agent orchestrator, Groq-hosted LLM, three.js, Vercel serverless, GitHub Actions CI/CD. (draft from README, confirm)
-- **Result:** 2nd runner-up, Build with Gemma buildathon.
-- Copy rule: never say "I built Finora". Use "the team built", and keep the contribution line explicit.
+### 01. Aptly
+- **Area:** TODO: ask Vedii
+- **Tagline:** Explainable opportunity intelligence: not just whether you fit, but why. (draft from README, confirm)
+- **GitHub:** https://github.com/vedii-codezz/aptly
+- **Live:** https://aptly-chi.vercel.app/
+- **Problem:** Job and internship tools give a single "match score" without showing the evidence behind it. (draft from README, confirm)
+- **What I built:** A system that compares a profile and resume with an opportunity's requirements. Gemini interprets the text, and a deterministic TypeScript engine decides eligibility and shows the evidence, gaps, strategy and ATS risks. (draft from README, confirm)
+- **My contribution:** Solo build; the README credits Bedantika Mondal. (draft from README, confirm)
+- **Stack:** Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Google Gemini API, Zod, Zustand, pdf-parse, Mammoth, Vercel. (draft from README, confirm)
+- **Result:** TODO: ask Vedii
 
 ### 02. Veyra
 - **Area:** TODO: ask Vedii
@@ -72,15 +76,16 @@ Field status labels:
 - **Stack:** Next.js (App Router, TypeScript), Tailwind CSS, Zustand, GSAP and ScrollTrigger, Framer Motion, Lenis. (draft from README, confirm)
 - **Result:** TODO: ask Vedii
 
-### 03. Aptly
+### 03. Luma
 - **Area:** TODO: ask Vedii
-- **Tagline:** Explainable opportunity intelligence: not just whether you fit, but why. (draft from README, confirm)
-- **GitHub:** https://github.com/vedii-codezz/aptly
-- **Live:** https://aptly-chi.vercel.app/
-- **Problem:** Job and internship tools give a single "match score" without showing the evidence behind it. (draft from README, confirm)
-- **What I built:** A system that compares a profile and resume with an opportunity's requirements. Gemini interprets the text, and a deterministic TypeScript engine decides eligibility and shows the evidence, gaps, strategy and ATS risks. (draft from README, confirm)
-- **My contribution:** Solo build; the README credits Bedantika Mondal. (draft from README, confirm)
-- **Stack:** Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Google Gemini API, Zod, Zustand, pdf-parse, Mammoth, Vercel. (draft from README, confirm)
+- **Tagline:** A study workspace, in progress. (draft from README, confirm)
+- **GitHub:** https://github.com/vedii-codezz/luma
+- **Live:** https://luma-rust-beta.vercel.app/
+- **Problem:** Students need one place to keep study material and find the gaps in what they know. (draft from repo description, confirm)
+- **What I built (shipped, per the README's "Current implementation"):** Email sign-up, login and password recovery with Supabase; subjects you can create, rename, describe and delete; private PDF upload, download and deletion. A public demo shows the tutor, quiz and progress screens with sample data only. (draft from README, confirm)
+- **Planned, not built (shown in its own "Planned, not built yet" box; README):** AI tutoring with Gemini, RAG over notes, PDF text extraction, AI-generated quizzes and computed mastery. The README also says live sign-in, database security and storage tests have not been run yet. Never describe these as working.
+- **My contribution:** TODO: ask Vedii
+- **Stack:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion, Supabase. (draft from README, confirm)
 - **Result:** TODO: ask Vedii
 
 ### 04. Nikot-e-Metro
@@ -89,17 +94,17 @@ Field status labels:
 - **Live:** https://nikot-e-metro.vercel.app/
 - **Problem, What I built, My contribution, Stack, Result:** TODO: ask Vedii (the repo has no README, so nothing was drafted)
 
-### 05. Luma
-- **Area:** TODO: ask Vedii
-- **Tagline:** A study workspace, in progress. (draft from README, confirm)
-- **GitHub:** https://github.com/vedii-codezz/luma
-- **Live:** https://luma-rust-beta.vercel.app/
-- **Problem:** Students need one place to keep study material and find the gaps in what they know. (draft from repo description, confirm)
-- **What I built:** A study workspace with email sign-in (Supabase), subjects you can create and edit, and private PDF uploads. A public demo shows the planned tutor, quiz and progress screens with sample data. (draft from README, confirm)
-- **Status (must stay honest; shown in a "Status:" box above the details):** AI tutoring, RAG over notes, PDF extraction, AI quizzes and computed mastery are **not built yet**. They are planned for later phases. The README says so, and the tutor screen uses mock data. Never describe them as working.
-- **My contribution:** TODO: ask Vedii
-- **Stack:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion, Supabase. (draft from README, confirm)
-- **Result:** TODO: ask Vedii
+### 05. Finora
+- **Area:** AI / multi-agent systems
+- **Tagline:** Team project, Build with Gemma buildathon, 2nd runner-up.
+- **GitHub:** https://github.com/Adhirajsingh2507/Error-404-Not-Found (a teammate's repository)
+- **Live:** https://vibeforge-cyan.vercel.app/
+- **Problem:** Finance apps show charts and leave the thinking to the user, and a single-prompt AI finance app can get the arithmetic wrong. (draft from README, confirm)
+- **What the team built:** An AI "personal CFO": a multi-agent system that answers money questions with deterministic calculations, a rule-based judge that checks every recommendation, and a visible trace of which agents ran. (draft from README, confirm)
+- **My contribution:** The demo video and the pitch speech. I did not work on the engineering; the code is the team's.
+- **Stack (team's):** FastAPI, Python, a multi-agent orchestrator, Groq-hosted LLM, three.js, Vercel serverless, GitHub Actions CI/CD. (draft from README, confirm)
+- **Result:** 2nd runner-up, Build with Gemma buildathon.
+- Copy rule: never say "I built Finora". Use "the team built", and keep the contribution line explicit.
 
 ## Minor Project Works
 A quieter section after Selected Work: two compact entries (title, one-line summary, stack, GitHub and Live links). No sticky chapters.

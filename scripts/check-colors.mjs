@@ -1,6 +1,6 @@
 // Colour check, run by `npm run lint` and before `npm run build` (no dependencies). Fails when:
-// - a body-text pair (docs/Design.md, contrast table) falls under 4.5:1 in either theme, also over the parchment
-//   grain at its peak alpha, or the light-theme accent under 3:1;
+// - a body-text pair (docs/Design.md, contrast table) falls under 4.5:1 in either theme, or the light-theme
+//   accent under 3:1 (text sits on solid bg or surface only: no texture behind text since V2 Phase 01);
 // - the @theme palette isn't exactly the five colours, or lib/palette.ts drifts from it; Olive appears anywhere;
 // - a lotus-only colour is used as text;
 // - a hex outside the five appears anywhere, or any hex outside the allowed files;
@@ -57,18 +57,15 @@ const ratio = (a, b) => {
 };
 const light = block(":root");
 const themes = { light, dark: { ...light, ...block(':root[data-theme="dark"]') } };
-// "--grain" is the worst grain pixel: bg mixed with paper-a at the grain's peak alpha (--paper-alpha)
-const alpha = Number(light["--paper-alpha"]);
-if (!(alpha > 0 && alpha <= 0.15)) errors.push(`--paper-alpha should be a number up to 0.15, is ${light["--paper-alpha"]}`);
 const accentMin = { light: 3, dark: 4.5 }; // light: Rust is large text and UI only; dark: Gold may be any text
 const PAIRS = (theme) => [
-  ...["--fg", "--muted", "--action"].flatMap((t) => ["--bg", "--surface", "--grain"].map((b) => [t, b, 4.5, "body"])),
+  ...["--fg", "--muted", "--action"].flatMap((t) => ["--bg", "--surface"].map((b) => [t, b, 4.5, "body"])),
   ["--bg", "--action", 4.5, "body (button)"],
-  ...["--bg", "--surface", "--grain"].map((b) => ["--accent", b, accentMin[theme], theme === "light" ? "large text, UI" : "text"]),
+  ...["--bg", "--surface"].map((b) => ["--accent", b, accentMin[theme], theme === "light" ? "large text, UI" : "text"]),
 ];
 const rows = [];
 for (const [theme, vars] of Object.entries(themes)) {
-  const col = (v) => (v === "--grain" ? resolve(vars["--bg"], vars).map((x, i) => x * (1 - alpha) + resolve(vars["--paper-a"], vars)[i] * alpha) : resolve(vars[v], vars));
+  const col = (v) => resolve(vars[v], vars);
   for (const [fg, bg, min, use] of PAIRS(theme)) {
     const r = ratio(col(fg), col(bg));
     rows.push(`${theme.padEnd(6)} ${fg.slice(2).padEnd(7)} on ${bg.slice(2).padEnd(8)} ${r.toFixed(2).padStart(5)}  (${use}, min ${min})`);
@@ -108,4 +105,4 @@ if (errors.length) {
   console.error("\nColour check failed:\n- " + errors.join("\n- "));
   process.exit(1);
 }
-console.log("\nColour check passed: five colours, semantic tokens, body text 4.5:1 or better (also over the grain).");
+console.log("\nColour check passed: five colours, semantic tokens, body text 4.5:1 or better.");

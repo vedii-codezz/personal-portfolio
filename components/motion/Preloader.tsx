@@ -65,7 +65,7 @@ export function Preloader({ children }: { children: ReactNode }) {
         })
         .catch(toSvg);
 
-    // Input: counts once the prompt appears (at once under reduced motion).
+    // Input: counts once the prompt appears, at 2.5s when the bloom is done (at once under reduced motion).
     let enabled = start === "still";
     let timer = 0;
     const reveal = () => {
@@ -139,6 +139,7 @@ export function Preloader({ children }: { children: ReactNode }) {
     // Step 5: the pearl, its burst, the 3D worker and every loading-page listener go; the hero stays fully shown.
     function finish() {
       html.dataset.intro = "done";
+      html.dataset.heroText = "";
       html.style.setProperty("--reveal", "1");
       pearl?.stop();
       pearl = undefined;
@@ -150,6 +151,7 @@ export function Preloader({ children }: { children: ReactNode }) {
     const onScroll = (y: number) => {
       const p = Math.min(1, Math.max(0, y / revealEnd()));
       html.style.setProperty("--reveal", p.toFixed(4));
+      if (p >= 0.66) html.dataset.heroText = ""; // the hero text enters once and never fades back (V2 Phase 01)
       host?.progress(p);
       pearl?.progress(p);
       hold();

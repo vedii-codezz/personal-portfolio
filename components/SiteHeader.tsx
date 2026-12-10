@@ -1,4 +1,5 @@
 import { Container } from "@/components/ui/Container";
+import { HeaderState } from "@/components/HeaderState";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { nav } from "@/content/site";
 
@@ -11,15 +12,19 @@ export function SiteHeader() {
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-40 border-b border-line bg-bg">
-        <Container>
-          <nav aria-label="Main">
-            <ul className="flex justify-end gap-5 sm:gap-8">
+      {/* transparent at the top; a solid bg and a hairline once scrolled (globals.css, ".site-header") */}
+      <header className="site-header sticky top-0 z-40 border-b border-transparent">
+        <Container className="flex items-center justify-between gap-3">
+          <a href="#main" aria-label="Bedantika Mondal, back to top" className="-ml-2 inline-flex min-h-12 min-w-11 items-center justify-center text-deco">
+            <LotusMark />
+          </a>
+          <nav aria-label="Main" className="site-nav">
+            <ul className="flex items-center gap-1 min-[400px]:gap-5 sm:gap-8">
               {nav.map((item) => (
                 <li key={item.href}>
                   <a
                     href={item.href}
-                    className="inline-flex min-h-12 min-w-11 items-center justify-center text-meta text-fg underline-offset-4 transition-colors duration-150 ease-out hover:underline hover:decoration-accent"
+                    className="relative inline-flex min-h-12 min-w-11 items-center justify-center text-meta text-fg underline-offset-4 transition-colors duration-150 ease-out hover:underline hover:decoration-accent"
                   >
                     {item.label}
                   </a>
@@ -31,7 +36,22 @@ export function SiteHeader() {
             </ul>
           </nav>
         </Container>
+        <HeaderState />
       </header>
     </>
+  );
+}
+
+/** Compact geometric lotus: three petals on a base line. Our own drawing. */
+function LotusMark() {
+  return (
+    <svg viewBox="0 0 28 28" className="size-7" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round">
+        <path d="M14 4c3.5 4 3.5 10 0 15c-3.5-5-3.5-11 0-15Z" />
+        <path d="M13 19c-4.5-.5-8-4-8.5-9c4 .5 7 2.5 8.5 6" />
+        <path d="M15 19c4.5-.5 8-4 8.5-9c-4 .5-7 2.5-8.5 6" />
+        <path d="M5 23h18" />
+      </g>
+    </svg>
   );
 }

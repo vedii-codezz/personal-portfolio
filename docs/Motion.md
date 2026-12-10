@@ -14,8 +14,8 @@ Motion is a supporting element, not decoration. Every animation must help the re
 ## Sequence on every load (`play`)
 1. **Ring, until ready (about 0.5 to 1s):** a tiny pulsing ring while the worker loads three.js and passes a 12-frame check behind it.
 2. **Bloom, 0 to 2.5s after ready:** the bud fades in and opens, outer layer first (layers 0.2s apart, each 1.7s, ease-out). Pearl ivory.
-3. **Fill, 2.5 to 5.5s:** a colour front rises base to tip, outside in (layers 0.45s apart, each 1.2s); the centre glow grows. Then rest: breathe and slow turn.
-4. **Prompt, from 5.5s:** "Scroll To Load More" fades in with a bobbing chevron; input counts from here; a stronger pulse after 10s more; never auto-advances.
+3. **Fill, 2.5 to 5.5s:** a colour front rises base to tip, outside in (layers 0.45s apart, each 1.2s); the centre glow grows. Then rest: breathe and slow turn. **If the visitor bursts before the fill ends (V2 Phase 01),** the fill completes in 0.4s in 3D; the SVG lotus shows full colour at once.
+4. **Prompt, from 2.5s (V2 Phase 01; was 5.5s):** "Scroll To Load More" fades in with a bobbing chevron as soon as the bloom has finished, while the fill plays; input counts from here, so nobody waits for the fill; a stronger pulse after 10s more; never auto-advances. Skip is visible from the first frame.
 Steps 1 to 5 below are the loading-to-hero sequence (reworked by Vedii 2026-12-10). Stage progress `p` = scroll / 250svh, written as `--reveal`.
 5. **Step 1, user scroll:** the visitor scrolls (or uses any input below) from "Scroll To Load More". Nothing changes before this.
 6. **Step 2, petal burst (`burst`), about 1s:** the petals fly outward with their own spin (inner layers up to 150ms later) onto the start of their own orbits; the stamen crown and shadow fade; the glowing pearl (sphere plus glow) fades in at the centre over 0.6s. Input locked for the burst only (1.2s).
@@ -46,7 +46,8 @@ Steps 1 to 5 below are the loading-to-hero sequence (reworked by Vedii 2026-12-1
 - **Reduced motion (`still`):** coloured SVG lotus still, prompt visible at once. Input goes straight to `reveal`: no burst, orbit, pearl, descent or sparks; a plain scroll-linked cross-fade into the hero (no transforms) and the portrait fades in at the end of the stage (0.8 to 0.98).
 - **SVG fallback** (no WebGL, no OffscreenCanvas, low power): the same five steps. The SVG petals burst and orbit; the pearl is the DOM pearl from the burst on (fades in 0.6s at the lotus centre, follows the pointer with the same spring and freeze, then the same descent and burst). No JS: no overlay, the hero and portrait are simply visible.
 
-## Hero name (2026-12-10)
+## Hero name (2026-12-10; V2 Phase 01: Bodoni Moda, solid, photo on hover only)
+- **V2 Phase 01:** the drift below runs only while the name is hovered on a fine pointer (the photo fill is hover-only). The entrance line rise stays.
 - **Entrance (part of step 4, scroll-linked from `--reveal`):** each line rises out of its own mask: "BEDANTIKA" over 0.6 to 0.7 of the stage, "MONDAL" over 0.64 to 0.74 (translateY 105% to 0). The photo inside settles from scale 1.15 to 1 over 0.6 to 0.8. Reversible with the scroll; Skip jumps to the end.
 - **Idle:** the photo drifts very slowly inside the letters (left to right and back, 40s per pass, ease-in-out, looping): a registered custom property animated in CSS, feeding `background-position`.
 - **Pointer parallax:** not built (it was optional); the drift alone carries the motion.
@@ -59,7 +60,7 @@ The page is one continuous scroll. Scroll-linked effects use Motion `useScroll` 
 - **Scroll progress:** a fixed 2px Petal Dust line at the very top of the viewport, above the header. `scaleX` = page `scrollYProgress`, origin left. Hidden with reduced motion and without JS.
 - **Selected Work chapters:** each project is its own tall section (at least one viewport high).
   - The project number ("01") and title stick: in a left column on desktop (`md` and up), and in a slim band under the header on mobile. They stay put while you scroll through that project.
-  - The details flow beside or under the title: tagline, Problem, What I built, My contribution, Stack, Result, the screenshot placeholder, then the GitHub and Live buttons. Each item reveals as it scrolls into view: `useScroll({ target: item, offset: ["start 90%", "start 60%"] })` → opacity 0 → 1 and translateY 24px → 0. The screenshot rises 32px.
+  - The details flow beside or under the title: tagline, Problem, What I built, My contribution, Stack, Result, the screenshot placeholder, then the GitHub and Live buttons. Each item that starts below the fold plays a one-shot entrance when 10% of it is in view (IntersectionObserver): opacity 0 → 1 and translateY 24px → 0 over 600ms, cubic-bezier(0.22, 1, 0.36, 1). The screenshot rises 32px. **V2 Phase 01: text never fades with the scroll** (the old scroll-linked fade followed the scroll both ways); once shown it stays.
   - Details never sit inside a pinned, fixed-height panel, so long text can't be clipped on small screens.
   - **Implementation (Phase 4):** `ScrollReveal` and `ScrollProgress` call Motion `useScroll` and write `opacity` / `transform` straight onto the element in a `scrollYProgress.on("change")` handler, instead of using `<motion.div>`. Same effect, but the full motion component would add about 36 KB gzip; this way Phase 4 adds about 5 KB. `lib/useMotionAllowed.ts` gates everything: styles are applied only after hydration and only without reduced motion. `.scroll-reveal:focus-within` forces full visibility when a link inside gets keyboard focus.
   - Keyboard: tabbing to a button scrolls it into view, which reveals it.
@@ -71,7 +72,9 @@ The page is one continuous scroll. Scroll-linked effects use Motion `useScroll` 
   - Reduced motion, no JS and before hydration: no marker, a small static open lotus at each chapter node, full vine, every chapter at full strength, year = chapter 1, counter "3 chapters".
 - **Implementation (dividers):** `ScrollVar` (client) writes its own scroll progress into the CSS variable `--p`; CSS in `globals.css` ("Scroll-drawn line art") maps it to `stroke-dashoffset` (`.draw-path`, with `pathLength=1`), `opacity` (`.draw-dot`) and petal `rotate` (`.lotus-petal`). When `--p` is unset (no JS, reduced motion, before hydration) CSS treats it as 1: fully drawn, lotuses open. The story vine uses the same CSS classes but its own handler in `StoryTimeline`.
 - **Backdrop parallax (2026-12-10):** corner lotuses, vine frames and work washes drift with the scroll by at most ±12px (`translateY` only), with a CSS scroll-driven animation (`animation-timeline: view()`), so no JS and no main-thread work; browsers without it show them still. Off under reduced motion. The grain is fixed and never moves.
-- **Reveal:** text blocks fade in with 16px rise, once, when 20% visible. No re-trigger on scroll up.
+- **Reveal:** text blocks fade in with a rise, once (entrance only, never scroll-linked). No re-trigger on scroll up.
+- **Hero text (V2 Phase 01):** the label, tagline, intro and actions enter once, when the landing stage passes 0.66 (or on Skip): 600ms fade and 16px rise. Scrolling back does not fade them. The name keeps its scroll-linked line rise inside the stage (heading, not body text).
+- **Navigation (V2 Phase 01):** the active-section underline moves instantly (no slide); the scrolled backdrop appears with a 150ms colour fade. Both are skipped under reduced motion (instant).
 
 ## Interaction
 - Buttons and links: colour and underline transitions, 150ms ease-out.
@@ -136,6 +139,7 @@ Implement with one shared hook in `lib/` (reduced motion via Motion's `useReduce
   - Interactive pearl (2026-12-10): lazy 112.4 KB brotli (worker 111.0, host 1.4), under 120 KB; first-load 163.8 KB. Frames 60fps (p95 16.8ms) while moving the pointer at 390 and 1440px. Lighthouse mobile 97, 97, 94 against 91, 95, 95 for the previous commit in an interleaved A/B (noise about ±3).
 - Five-step reveal (2026-12-10; site pearl removed, step 4 added): first-load 190.5 KB gzip / 164.4 KB brotli, 1.1 KB smaller than with the site pearl (191.6 / 165.5) and 0.7 / 0.6 KB larger than before it (189.8 / 163.8). Lighthouse mobile ×3: light 96/99/97, dark 98/96/99; a11y 100, CLS 0, TBT 58–184ms.
 - Theme bloom (2026-12-10): JS +0.5 KB gzip net (the 200ms colour ease is gone), CSS block about 0.9 KB gzip (the two petal masks). Frames at 390px in Chromium: p95 16.8ms, one 33 to 50ms frame at the snapshot. Lighthouse mobile ×3: 98/99/99, a11y 100, CLS 0, TBT 50–106ms.
+- V2 Phase 01 (2026-12-10): Lighthouse mobile ×3: 99/99/99, a11y 100, best practices 100, SEO 100, CLS 0, TBT 59–103ms, LCP 2.0s. Fonts 210 KB.
 - Fonts: Cormorant woff2 is 116.6 KB (both styles). Lora is managed by `next/font/google`. Target total font weight under ~250 KB; measure in Phase 6.
 
 ## Open motion questions

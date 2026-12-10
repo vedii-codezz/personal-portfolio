@@ -1,5 +1,5 @@
 import localFont from "next/font/local";
-import { Lora } from "next/font/google";
+import { Bodoni_Moda, Lora } from "next/font/google";
 
 // Headings. Latin-subset woff2 made from the OFL originals in fonts/cormorant-garamond/source/
 // (which are not part of the build). See docs/Design.md, "Typography".
@@ -20,6 +20,14 @@ export const cormorant = localFont({
   display: "swap",
   fallback: ["Georgia", "serif"],
   adjustFontFallback: "Times New Roman",
+});
+
+// The hero name only (V2 Phase 01). One weight, latin: about 30 KB, within the 250 KB font budget.
+export const bodoni = Bodoni_Moda({
+  subsets: ["latin"],
+  weight: "600",
+  variable: "--font-bodoni",
+  display: "swap",
 });
 
 // Body. next/font/google downloads and self-hosts the files at build time: no runtime CDN request.

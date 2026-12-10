@@ -358,7 +358,8 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
     const breathe = Math.sin((t - 5.5) * ((Math.PI * 2) / 6)) * 0.035 * settle * (1 - burst);
     let fillSum = 0;
     layerMats.forEach(({ uniforms }, li) => {
-      uniforms.uFill.value = fillOf(t, li);
+      // a burst before the fill has ended completes it in 0.4s (the prompt comes at 2.5s, mid-fill)
+      uniforms.uFill.value = Math.max(fillOf(t, li), bt < 0 ? 0 : ease(bt / 0.4));
       fillSum += uniforms.uFill.value;
     });
     crownMat.opacity = 1 - ease(Math.max(bt, 0) / 0.5);

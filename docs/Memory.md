@@ -2,6 +2,24 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-10: V2 Phase 01 (Vedii's handbook)
+- **Asked:** handbook Phase 01 (hero order and copy, Bodoni Moda name, readability, portrait halo, navigation, project order and fields, no dev markers in production). Vedii's overrides: the palette stays strict (handbook Ivory → Rose, Champagne → Tan, Burgundy → Maroon); the loader stays but accepts input once the bloom ends; Motion, not GSAP; nothing invented.
+- **Docs updated before code:** Design (palette mapping, contrast table without grain, typography, hero layout, navigation, buttons, backdrops), Motion (loader prompt, one-shot reveals, hero text, nav), Rules (fonts, readability), Content (hero copy, order, fields, Luma), Phases, Architecture.
+- **Decisions:**
+  - **Name in mixed case, not caps.** The handbook mock-up shows caps, but "BEDANTIKA" in Bodoni Moda at 64px is about 430px wide and doesn't fit a 360px screen. "Bedantika" fits exactly: 306px in a 306px column at 360, and 120px at 1440. Weight 600, latin, 15 KB. Total fonts are 210 KB, so Bodoni stays (no fallback to Cormorant needed).
+  - The loader prompt comes at 2.5s (when the bloom ends); input counts from then. A burst during the fill completes it in 0.4s in 3D (worker: `max(fill, ease(burst / 0.4))`). The SVG lotus shows full colour at once, because the fill animation is dropped when the burst starts. Skip and reduced motion are unchanged.
+  - **Readability:** the parchment grain is removed completely (component, CSS, `paper-*` tokens, and its rows in the colour check). The hero's corner lotus is removed too: its box reached under the CTA column at desktop widths, and the alpona halo is now the hero's motif. The photo-in-the-letters name became an optional hover treatment (fine pointers, motion allowed), as the handbook suggests; the name is solid `fg` by default.
+  - **No text fades with the scroll:** `ScrollReveal` is now a one-shot IntersectionObserver entrance (600ms, only for blocks starting below the fold; it dropped Motion's `useScroll`). The hero text (label, tagline, intro, actions) is latched by `html[data-hero-text]` (set at stage 0.66 or on Skip). The name keeps its scroll-linked line rise in the stage (heading).
+  - **Hero:** label (12 to 14px caps, muted), name, tagline (Cormorant italic, 28 to 36px), intro (body, muted), then the solid primary "Explore my work" and the underlined link "Get in touch". On desktop the portrait sits 4rem lower, with a 1px `deco` offset frame and a 16-petal alpona halo (35%, 1.25×). The halo and frame are siblings of `.intro-portrait > div`, so the pearl burst's selector and mask are unchanged. The hero clips sideways (`overflow-x: clip`) so the halo never makes phones scroll sideways.
+  - **Body text** is `clamp(18px … 22px)` site-wide (22px at 1440). Buttons are radius sm everywhere, not pills, for one consistent style.
+  - **Nav:** lotus mark (a link to the top), active underline via IntersectionObserver (a thin band at 45% of the viewport), and a solid `bg` with a hairline after 8px of scroll (transparent at the top). Link gaps shrink below 400px so the four links and the toggle fit at 360 with 44px targets. No hamburger.
+  - **Projects:** the order is Aptly, Veyra, Luma, Nikot-e-Metro, Finora. The new fields are null except Finora `teamOrSolo: "team"` (already stated by Vedii). Luma: `built` is now exactly the README's "Current implementation"; the planned features moved to `planned`, shown as "Planned, not built yet". The README's note that live tests haven't run was added.
+  - Dev markers: production already hid them (`Todo`, `FieldText`); confirmed 0 occurrences of "TODO", "ask Vedii" and "draft from README" in the production HTML.
+- **Checks** (production build, Chromium): 1440, 390 and 360px in both themes, with no sideways overflow. Prompt visible about 2.7s after the lotus is ready (fade included), and a wheel at 1.5s is ignored. Early burst at about 2.7s: full colour. The slow scroll through the stage plays the pearl burst; at the end the portrait shows at opacity 1 with mask `none`, and the hero text stays at 1 after scrolling back. Nav: transparent at the top, solid when scrolled; the active link is correct for Work, Story, Stack and Contact. Reveals stay at 1 after scrolling back. Tab order: skip link, lotus mark, Work, Story, Stack, Contact, theme toggle, Explore my work, Get in touch, then each project's GitHub and Live, all with the focus outline. Reduced motion: `still`, SVG, prompt at once, no text transform. Hover photo works on fine pointers. Contrast table re-run (lint). Lighthouse in `Motion.md`.
+- **Screenshots:** `.playwright-mcp/v2-hero-strip.png` (1440 dark, 1440 light, 390 dark, 390 light), plus the four single files.
+- **Not checked:** Safari and Firefox for the new hero; real phones.
+- **Open questions:** the name in mixed case (caps don't fit 64px on phones); is the hover photo worth keeping? Should the 22px body size apply site-wide (it does now), or to the hero only? Luma's new text and every new field still need Vedii's confirmation.
+
 ## 2026-12-10: Hero name with the photo in the letters
 - **Asked:** "BEDANTIKA MONDAL" in caps, heavy, with Vedii's landscape photo inside the letters in black and white, an entrance where lines rise out of masks while the photo settles from 1.15, a slow idle drift, optional pointer parallax, portrait beside it, GSAP.
 - **Vedii decided (2026-12-10):** no GSAP (Motion + CSS instead; GSAP isn't installed and would be a new dependency). The photo is a palette duotone, not grey: dark theme Rust to Rose, light theme Maroon to Tan, switched with the theme; no lotus-only colours.
@@ -564,6 +582,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-10: Commit "feat: V2 Phase 01 essential fixes" (waiting for Vedii's review).
 - 2026-12-10: Commit "feat: hero name with the landscape photo in the letters".
 - 2026-12-10: Commit "feat: lotus-bloom theme transition" (waiting for Vedii's review).
 - 2026-12-09: Commit "feat: glowing pearl at the lotus orbit centre" (pushed after Vedii's OK on the 3-frame strip).

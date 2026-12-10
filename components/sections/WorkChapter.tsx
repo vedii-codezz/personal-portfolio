@@ -47,11 +47,11 @@ export function WorkChapter({ project, index }: { project: Project; index: numbe
             )}
           </ScrollReveal>
 
-          {project.status && (
+          {project.planned && (
             <ScrollReveal>
               <p className="rounded-md border border-line bg-surface px-5 py-4">
-                <span className="font-semibold text-fg">Status: </span>
-                <FieldText field={project.status} />
+                <span className="font-semibold text-fg">Planned, not built yet: </span>
+                <FieldText field={project.planned} />
               </p>
             </ScrollReveal>
           )}

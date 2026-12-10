@@ -5,7 +5,7 @@
 - Server components by default. Add `"use client"` only where state, effects or Motion need it.
 - Content in `content/`, not hardcoded in components.
 - Five colours only, in both themes: Rose, Rust, Tan, Maroon, Gold (Design.md, updated 2026-12-10; Olive removed). Four lotus-only colours (Shade, Deep, Wine, Blush) for the lotus and backdrop drawings, never text. No white, black or grey; tints only as `color-mix()` or opacity of the five. Components use only the semantic tokens (`bg`, `surface`, `fg`, `muted`, `accent`, `line`, `deco`, `deco-2`, `lotus-*`). No raw hex outside `app/globals.css` (exceptions checked by the script: `lib/palette.ts`, `app/icon.svg`). `npm run lint` runs `scripts/check-colors.mjs`.
-- Fonts: Cormorant Garamond (600 to 700) only for headings. Lora for everything else: body 18px, weight 400, line-height 1.7. No text below 16px.
+- Fonts: Bodoni Moda (600) for the hero name only (V2 Phase 01); Cormorant Garamond (600 to 700, italic for the hero tagline) for headings; Lora for everything else: body 18 to 22px (clamp), weight 400, line-height 1.7. No text below 16px except `text-label` (12 to 14px caps labels, `muted`). Total font files on the page under 250 KB.
 - Font loading: `next/font/local` for our own files, and Google-hosted OFL fonts via `next/font/google`, which self-hosts them at build time. No CDN `<link>`s or runtime font requests. Ship woff2 subsets, never raw TTF/OTF.
 - Headings are plain Cormorant Garamond 600. Letter ornaments and the hero flourish are **deferred, revisit after launch**: don't use `OrnamentedHeading` or the ornament SVGs on the site. If revisited, they stay our own artwork, never copied from the reference image or another font.
 - Keep the diff small. Do not refactor unrelated code in a feature change.
@@ -52,13 +52,19 @@
 - The DOM pearl and burst animate transform and opacity only; the portrait's forming mask is the one exception (a radial mask on one image for 0.9s), and it is `none` once the reveal is done.
 - The portrait's space is reserved from the start (CLS 0) and it always ends fully visible with its alt text; without JS or under reduced motion it never depends on the burst.
 
+## Readability (V2 Phase 01, 2026-12-10)
+- No texture or decorative backdrop behind the name or any text (the parchment grain is gone; backdrops stay in margins and behind visuals).
+- Body text never fades with the scroll: entrance animations only, once.
+- Body text 4.5:1 or better in both themes, enforced by `npm run lint`.
+- Dev markers ("TODO: ask Vedii", "draft from README, confirm") render only in `npm run dev`; production builds never show them (checked on the built HTML).
+
 ## Theme bloom (2026-12-10)
 - The theme is applied once per click, inside the View Transition callback; the inline no-flash script, the `localStorage` save and the theme-color update stay as they are.
 - Never leave the page half-themed: every path (View Transition, lotus-veil fallback, error) ends with the new theme applied.
 - No dependency; under 3 KB gzip. Animate only mask, clip-path and opacity. Reduced motion: instant.
 
 ## Hero name photo (2026-12-10)
-- The heading is real text (`<h1>`, accessible name "Bedantika Mondal"); the photo is only its background. It must stay readable when the photo is missing (solid `fg` underneath) and without `background-clip: text`.
+- The heading is real text (`<h1>`, accessible name "Bedantika Mondal"); the photo is only its background, and since V2 Phase 01 only on hover (fine pointers). It must stay readable when the photo is missing (solid `fg` underneath) and without `background-clip: text`.
 - The photo's colours are the duotone stops in Design.md; images under 50 KB each, pre-rendered (no runtime filter), and no metadata in any image file.
 
 ## SEO (required)

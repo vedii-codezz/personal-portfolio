@@ -155,6 +155,11 @@ Split into two steps on 2026-12-09.
 - "BEDANTIKA MONDAL" in caps, heavy, Vedii's landscape photo as a palette duotone inside the letters (dark: Rust to Rose; light: Maroon to Tan), portrait beside it. Entrance: lines rise out of masks while the photo settles from 1.15 to 1 (tied to the reveal); slow idle drift. Motion + CSS only (GSAP declined, 2026-12-10). Reduced motion: final state.
 - **Done when:** lint, `tsc --noEmit` and build pass; 1440, 820 and 390px and reduced motion checked; the photo is visible in the letters and nothing overflows.
 
+## V2 Phase 01: essential fixes (Vedii's handbook, asked 2026-12-10)
+- Overrides from Vedii: palette stays the five plus lotus-only (handbook Ivory → Rose, Champagne → Tan, Burgundy → Maroon); the scroll-gated loader stays, with input accepted once the bloom ends (2.5s) and the fill fast-forwarded; Motion, not GSAP; nothing invented, honest team attribution.
+- Tasks: hero order and copy, CTAs (solid primary, underlined link), asymmetry and offset frame; Bodoni Moda name (64 to 120px), Cormorant italic tagline, body 20 to 24px desktop, labels 12 to 14px; no texture behind text, no scroll-linked text fades; portrait halo and simpler frame, pearl burst unchanged; nav lotus mark, active-section indicator, scrolled solid backdrop; project order Aptly, Veyra, Luma, Nikot-e-Metro, Finora with null new fields; no dev markers in production.
+- **Done when:** contrast table both themes; Lighthouse mobile ×3 (a11y 100, CLS 0, performance 95+); keyboard tab order; hero at 390 and 1440px in both themes; lint and build.
+
 ## Phase 7: Deploy (launch checks run with Phase 6; the custom domain and final smoke test wait for Vedii)
 - **Goal:** Live on Vercel.
 - **Tasks:**

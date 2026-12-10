@@ -6,7 +6,7 @@
 | Framework | Next.js (App Router) | Static-first pages, server components by default |
 | Language | TypeScript | Strict mode |
 | Styling | Tailwind CSS v4 | Tokens in a CSS `@theme` block from `Design.md` (no `tailwind.config.ts`) |
-| Fonts | `next/font/local` + `next/font/google` | Cormorant Garamond (headings) from Latin-subset woff2 in `fonts/`; Lora (body) self-hosted by `next/font/google` at build time. Built into Next, no extra dependency |
+| Fonts | `next/font/local` + `next/font/google` | Bodoni Moda (hero name, V2), Cormorant Garamond (headings) from Latin-subset woff2 in `fonts/`; Lora (body) self-hosted by `next/font/google` at build time. Built into Next, no extra dependency |
 | Animation | CSS, plus Motion (framer-motion) where JS timing is needed | Loading page states are CSS keyed on `html[data-intro]` and `html[data-lotus]`; the hero reveal maps the CSS variable `--reveal` (from Motion `useScroll`, written by `Preloader`). Motion (`useScroll`, `useTransform`) drives the scroll-linked parts from Phase 4: project reveals, scroll progress, alpona strokes and the vine |
 | 3D | `three` 0.187 (r187) + `@types/three` (dev) (Phase 8, approved 2026-12-09) | Only for the loading-page lotus. Runs in a Web Worker (OffscreenCanvas), loaded lazily, never in first-load JS |
 | Hosting | Vercel | Preview deploys per branch, production from `main` |
@@ -33,7 +33,8 @@ personal-portfolio/
 │   └── opengraph-image.tsx  # 1200x630 lotus + name, next/og, static at build
 ├── components/
 │   ├── ui/                  # Button, Link, Tag, Container, SectionHeading, Todo (dev-only placeholder tag)
-│   ├── SiteHeader.tsx       # skip link + sticky anchor nav
+│   ├── SiteHeader.tsx       # skip link + sticky anchor nav, lotus mark
+│   ├── HeaderState.tsx      # client: scrolled backdrop and active-section link (IntersectionObserver)
 │   ├── SiteFooter.tsx       # lotus mark, year, social links, back to top
 │   ├── motion/              # Preloader (+ intro-script.ts), ScrollProgress, ScrollReveal, ScrollVar, StoryTimeline
 │   ├── sections/            # Hero, SelectedWork + WorkChapter, MinorWorks, FunProject, MyStory, TechStack, Contact

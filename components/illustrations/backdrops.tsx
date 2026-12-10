@@ -94,17 +94,6 @@ function VineCorner({ className }: { className: string }) {
   );
 }
 
-/** Parchment grain over the page background (behind content): two token-tinted layers masked by a tiny
- *  tiling turbulence (globals.css, ".paper-grain"). Peak alpha --paper-alpha, checked by the lint. */
-export function PaperGrain() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
-      <div className="paper-grain paper-grain-a absolute inset-0" />
-      <div className="paper-grain paper-grain-b absolute inset-0" />
-    </div>
-  );
-}
-
 /** Vine border for a section (`relative isolate`): four corners; the edges join them from `lg` up. */
 export function VineFrame() {
   return (

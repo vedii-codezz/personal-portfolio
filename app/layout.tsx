@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { BackdropDefs, PaperGrain } from "@/components/illustrations/backdrops";
+import { BackdropDefs } from "@/components/illustrations/backdrops";
 import { THEME_SCRIPT } from "@/components/theme/theme-script";
 import { PALETTE } from "@/lib/palette";
 import { site } from "@/content/site";
-import { cormorant, lora } from "./fonts";
+import { bodoni, cormorant, lora } from "./fonts";
 import "./globals.css";
 
 const title = `${site.fullName} · creative developer`;
@@ -31,13 +31,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // suppressHydrationWarning: the theme and intro scripts set data-theme and data-intro on <html> before React hydrates.
     <html
       lang="en"
-      className={`${cormorant.variable} ${lora.variable}`}
+      className={`${bodoni.variable} ${cormorant.variable} ${lora.variable}`}
       suppressHydrationWarning
     >
       <body>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <BackdropDefs />
-        <PaperGrain />
         {children}
       </body>
     </html>

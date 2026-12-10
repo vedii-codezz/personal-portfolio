@@ -1,4 +1,4 @@
-// Projects, in page order. Source of truth: docs/Content.md.
+// Projects, in page order (Vedii, 2026-12-10: Aptly, Veyra, Luma, Nikot-e-Metro, Finora). Source of truth: docs/Content.md.
 // Field: null = TODO: ask Vedii. draft: true = drafted from the repo README, to confirm with Vedii.
 
 export type Field = { text: string; draft?: true } | null;
@@ -17,61 +17,23 @@ export type Project = Links & {
   contribution: Field;
   stack: Field;
   result: Field;
-  /** Shown when a project is unfinished: what is planned, not built. */
-  status?: Field;
+  /** Shown when a project is unfinished: what is planned, not built (from its README). */
+  planned?: Field;
+  // V2 Phase 01 fields for the Phase 02 gallery, not shown yet. null = TODO: ask Vedii; never invented.
+  oneLine: Field;
+  category: Field;
+  role: Field;
+  status: "shipped" | "prototype" | null;
+  teamOrSolo: "team" | "solo" | null;
+  /** A real screenshot or cover image path; never a made-up interface. */
+  cover: string | null;
+  /** A real demo video path or URL. */
+  demo: string | null;
 };
 
 export type MinorProject = Links & { slug: string; title: string; summary: Field; stack: Field };
 
 export const projects: Project[] = [
-  {
-    slug: "finora",
-    title: "Finora",
-    area: { text: "AI / multi-agent systems" },
-    tagline: { text: "Team project, Build with Gemma buildathon, 2nd runner-up." },
-    github: "https://github.com/Adhirajsingh2507/Error-404-Not-Found",
-    live: "https://vibeforge-cyan.vercel.app/",
-    problem: {
-      text: "Finance apps show charts and leave the thinking to the user, and a single-prompt AI finance app can get the arithmetic wrong.",
-      draft: true,
-    },
-    built: {
-      text: "An AI “personal CFO”: a multi-agent system that answers money questions with deterministic calculations, a rule-based judge that checks every recommendation, and a visible trace of which agents ran.",
-      draft: true,
-    },
-    builtLabel: "What the team built",
-    contribution: {
-      text: "The demo video and the pitch speech. I did not work on the engineering; the code is the team’s.",
-    },
-    stack: {
-      text: "FastAPI, Python, multi-agent orchestrator, Groq-hosted LLM, three.js, Vercel serverless, GitHub Actions (team’s stack).",
-      draft: true,
-    },
-    result: { text: "2nd runner-up, Build with Gemma buildathon." },
-  },
-  {
-    slug: "veyra",
-    title: "Veyra",
-    area: null,
-    tagline: { text: "Budget analysis." },
-    github: "https://github.com/vedii-codezz/budget-analysis-veyra",
-    live: "https://budget-analysis-veyra.vercel.app/",
-    problem: {
-      text: "Raw transaction lists make it hard to see spending patterns, budget pressure and cash flow.",
-      draft: true,
-    },
-    built: {
-      text: "An interactive budget-analysis site that turns one ledger into a cash-flow view, category budgets, savings tracking, a health score and insights, told as a scroll-driven story.",
-      draft: true,
-    },
-    builtLabel: "What I built",
-    contribution: null,
-    stack: {
-      text: "Next.js (App Router, TypeScript), Tailwind CSS, Zustand, GSAP and ScrollTrigger, Framer Motion, Lenis.",
-      draft: true,
-    },
-    result: null,
-  },
   {
     slug: "aptly",
     title: "Aptly",
@@ -97,6 +59,79 @@ export const projects: Project[] = [
       draft: true,
     },
     result: null,
+    oneLine: null,
+    category: null,
+    role: null,
+    status: null,
+    teamOrSolo: null,
+    cover: null,
+    demo: null,
+  },
+  {
+    slug: "veyra",
+    title: "Veyra",
+    area: null,
+    tagline: { text: "Budget analysis." },
+    github: "https://github.com/vedii-codezz/budget-analysis-veyra",
+    live: "https://budget-analysis-veyra.vercel.app/",
+    problem: {
+      text: "Raw transaction lists make it hard to see spending patterns, budget pressure and cash flow.",
+      draft: true,
+    },
+    built: {
+      text: "An interactive budget-analysis site that turns one ledger into a cash-flow view, category budgets, savings tracking, a health score and insights, told as a scroll-driven story.",
+      draft: true,
+    },
+    builtLabel: "What I built",
+    contribution: null,
+    stack: {
+      text: "Next.js (App Router, TypeScript), Tailwind CSS, Zustand, GSAP and ScrollTrigger, Framer Motion, Lenis.",
+      draft: true,
+    },
+    result: null,
+    oneLine: null,
+    category: null,
+    role: null,
+    status: null,
+    teamOrSolo: null,
+    cover: null,
+    demo: null,
+  },
+  {
+    slug: "luma",
+    title: "Luma",
+    area: null,
+    tagline: { text: "A study workspace, in progress.", draft: true },
+    github: "https://github.com/vedii-codezz/luma",
+    live: "https://luma-rust-beta.vercel.app/",
+    problem: {
+      text: "Students need one place to keep study material and find the gaps in what they know.",
+      draft: true,
+    },
+    // Shipped, per the README's "Current implementation".
+    built: {
+      text: "Email sign-up, login and password recovery with Supabase; subjects you can create, rename, describe and delete; private PDF upload, download and deletion. A public demo shows the tutor, quiz and progress screens with sample data only.",
+      draft: true,
+    },
+    builtLabel: "What I built",
+    // The README states these are not implemented; never present them as working.
+    planned: {
+      text: "AI tutoring with Gemini, RAG over notes, PDF text extraction, AI-generated quizzes and computed mastery. The README also says live sign-in, database security and storage tests have not been run yet.",
+      draft: true,
+    },
+    contribution: null,
+    stack: {
+      text: "Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion, Supabase.",
+      draft: true,
+    },
+    result: null,
+    oneLine: null,
+    category: null,
+    role: null,
+    status: null,
+    teamOrSolo: null,
+    cover: null,
+    demo: null,
   },
   {
     slug: "nikot-e-metro",
@@ -111,34 +146,45 @@ export const projects: Project[] = [
     contribution: null,
     stack: null,
     result: null,
+    oneLine: null,
+    category: null,
+    role: null,
+    status: null,
+    teamOrSolo: null,
+    cover: null,
+    demo: null,
   },
   {
-    slug: "luma",
-    title: "Luma",
-    area: null,
-    tagline: { text: "A study workspace, in progress.", draft: true },
-    github: "https://github.com/vedii-codezz/luma",
-    live: "https://luma-rust-beta.vercel.app/",
+    slug: "finora",
+    title: "Finora",
+    area: { text: "AI / multi-agent systems" },
+    tagline: { text: "Team project, Build with Gemma buildathon, 2nd runner-up." },
+    github: "https://github.com/Adhirajsingh2507/Error-404-Not-Found",
+    live: "https://vibeforge-cyan.vercel.app/",
     problem: {
-      text: "Students need one place to keep study material and find the gaps in what they know.",
+      text: "Finance apps show charts and leave the thinking to the user, and a single-prompt AI finance app can get the arithmetic wrong.",
       draft: true,
     },
     built: {
-      text: "A study workspace with email sign-in (Supabase), subjects you can create and edit, and private PDF uploads. A public demo shows the planned tutor, quiz and progress screens with sample data.",
+      text: "An AI “personal CFO”: a multi-agent system that answers money questions with deterministic calculations, a rule-based judge that checks every recommendation, and a visible trace of which agents ran.",
       draft: true,
     },
-    builtLabel: "What I built",
-    // The README states these are not implemented; never present them as working.
-    status: {
-      text: "AI tutoring, RAG over notes, PDF extraction, AI quizzes and mastery tracking are planned, not built yet.",
-      draft: true,
+    builtLabel: "What the team built",
+    contribution: {
+      text: "The demo video and the pitch speech. I did not work on the engineering; the code is the team’s.",
     },
-    contribution: null,
     stack: {
-      text: "Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion, Supabase.",
+      text: "FastAPI, Python, multi-agent orchestrator, Groq-hosted LLM, three.js, Vercel serverless, GitHub Actions (team’s stack).",
       draft: true,
     },
-    result: null,
+    result: { text: "2nd runner-up, Build with Gemma buildathon." },
+    oneLine: null,
+    category: null,
+    role: null,
+    status: null,
+    teamOrSolo: "team", // Vedii: the code is the team's
+    cover: null,
+    demo: null,
   },
 ];
 

@@ -9,7 +9,7 @@ const variants = {
 type Variant = keyof typeof variants;
 
 const base =
-  "inline-flex min-h-11 items-center justify-center rounded-full px-6 py-3.5 font-body text-body leading-none font-semibold transition-colors duration-150 ease-out";
+  "inline-flex min-h-11 items-center justify-center rounded-sm px-6 py-3.5 font-body text-body leading-none font-semibold transition-colors duration-150 ease-out";
 
 /** Renders an <a> when given href (CTAs), otherwise a <button>. */
 export function Button(

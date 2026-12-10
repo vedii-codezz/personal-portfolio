@@ -3,9 +3,10 @@
 export const site = {
   fullName: "Bedantika Mondal", // hero heading and metadata
   name: "Vedii", // friendly name everywhere else
-  nameLine: "Vedii · creative developer",
+  nameLine: "Vedii · creative developer", // Open Graph image only
+  label: "Creative developer · AI/ML", // hero label, shown in caps (V2 Phase 01)
   tagline: "Built to think. Made to feel.",
-  role: "CSE student specializing in AI/ML.",
+  intro: "Creating intelligent systems and expressive digital experiences.",
   // Draft, confirm (docs/Content.md). Under 160 characters.
   description:
     "I'm Vedii (Bedantika Mondal), a CSE student in AI/ML. I build creative frontends and AI tools, like Aptly and Veyra. Built to think. Made to feel.",
