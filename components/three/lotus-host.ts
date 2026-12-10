@@ -61,8 +61,8 @@ export function mountLotus(stage: HTMLElement, on: { ready(): void; fail(): void
   const room = () => Math.min(1, Math.max(0.6, Math.min(innerWidth, innerHeight) / Math.max(1, stage.clientWidth) / 1.75));
   send({ type: "init", canvas: offscreen, size: size(), zoom: zoom(), room: room(), dpr: devicePixelRatio, colours }, [offscreen]);
 
-  let home: Extract<FromWorker, { type: "home" }> | undefined;
-  worker.onmessage = ({ data }: MessageEvent<FromWorker>) => (data.type === "home" ? (home = data) : data.type === "ready" ? on.ready() : fail());
+  let at: Extract<FromWorker, { type: "pearl" }> | undefined; // the pearl on the canvas, posted every frame
+  worker.onmessage = ({ data }: MessageEvent<FromWorker>) => (data.type === "pearl" ? (at = data) : data.type === "ready" ? on.ready() : fail());
   worker.onerror = fail;
 
   // Theme change: repaint live.
@@ -81,7 +81,11 @@ export function mountLotus(stage: HTMLElement, on: { ready(): void; fail(): void
     send({ type: "pointer", x: ((x - r.left) / r.width) * 2 - 1, y: 1 - ((y - r.top) / r.height) * 2, r: (0.35 * Math.min(innerWidth, innerHeight)) / (r.width / 2), active, hold });
   }
 
-  const ro = new ResizeObserver(() => size() && send({ type: "size", size: size(), zoom: zoom(), room: room() }));
+  let box = canvas.getBoundingClientRect(); // the canvas is fixed in the overlay: only a resize moves it
+  const ro = new ResizeObserver(() => {
+    box = canvas.getBoundingClientRect();
+    if (size()) send({ type: "size", size: size(), zoom: zoom(), room: room() });
+  });
   ro.observe(stage);
   ro.observe(canvas);
   // Hidden tab or faded-out lotus: stop rendering (the worker's clock keeps real time).
@@ -95,11 +99,8 @@ export function mountLotus(stage: HTMLElement, on: { ready(): void; fail(): void
       wanted = run;
       update();
     },
-    // the pearl's rest point on screen and its core diameter, for the site pearl's handoff
-    pearl: () => {
-      const r = canvas.getBoundingClientRect();
-      return home && r.width ? { x: r.left + home.x, y: r.top + home.y, d: home.d } : undefined;
-    },
+    // the pearl's screen centre and core diameter (no layout read), for the DOM pearl that descends to the portrait
+    pearl: () => (at && box.width ? { x: box.left + at.x, y: box.top + at.y, d: at.d } : undefined),
     dispose,
   };
 }

@@ -1,4 +1,3 @@
-import { PearlAnchor } from "@/components/ui/PearlAnchor";
 import { CornerLotus, VineFrame } from "@/components/illustrations/backdrops";
 import { LOTUS } from "@/components/illustrations/lotus";
 import { Container } from "@/components/ui/Container";
@@ -33,7 +32,6 @@ export function Contact() {
             {user}
             <wbr />@{domain}
           </a>
-          <PearlAnchor className="ml-[calc(1.5rem+var(--pearl)/2)] inline-block size-0 align-middle" />
         </p>
         <ul className="mt-6 flex flex-wrap gap-x-10 gap-y-2">
           <li>

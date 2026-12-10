@@ -167,21 +167,21 @@ Our own procedural lotus, after two reference images Vedii gave (a pearl-white l
   - A colour front rises from base to tip, outer layers first; one soft darker midrib streak; a fresnel brightening toward the sheen at grazing angles. No dark edge shading.
 - **No outlines (2026-12-09):** no rim, edge or outline lines on the petals, in 3D or SVG.
 - **3D material:** `MeshStandardMaterial`, opaque (opacity 1, depth write on, so no sorting seams between overlapping petals), satin roughness 0.6, no hard speculars, smooth vertex normals, 24×12 segments. Hemisphere, key and a gentle rim light, plus the warm centre light. Antialiasing on, devicePixelRatio capped at 2. No environment map.
-- **Pearl (detailed 2026-12-09; Gold since 2026-12-10):** the visual anchor the petals orbit, at the centre, about the size of the centre bud. A smooth sphere (radius 0.11, 32×24 segments) in `--lotus-pearl` (Gold), lit from inside by a soft `--lotus-glow` emissive; around it a radial glow sprite from `--lotus-pearl` to `--lotus-glow` to transparent, drawn in code. No outline, no hard edge. Very slow 4s pulse. Interactive from the burst to the orbit's last third (follows the pointer within 35% of the shorter side, glows brighter near it, hold tightens the orbits; docs/Motion.md); exactly centred again before the name rises. Every petal's ellipse is centred on it (each with its own lag); petals pass in front of and behind it, nearer ones larger and brighter, farther ones smaller and softer.
+- **Pearl (detailed 2026-12-09; Gold since 2026-12-10):** the visual anchor the petals orbit, at the centre, about the size of the centre bud. A smooth sphere (radius 0.11, 32×24 segments) in `--lotus-pearl` (Gold), lit from inside by a soft `--lotus-glow` emissive; around it a radial glow sprite from `--lotus-pearl` to `--lotus-glow` to transparent, drawn in code. No outline, no hard edge. Very slow 4s pulse. Interactive from the burst to 0.48 of the stage (follows the pointer within 35% of the shorter side, glows brighter near it, hold tightens the orbits; docs/Motion.md), then it stays where the cursor left it and hands over to the DOM pearl that descends to the portrait. Every petal's ellipse is centred on it (each with its own lag); petals pass in front of and behind it, nearer ones larger and brighter, farther ones smaller and softer.
 - **Orbit:** each petal on its own ellipse (semi-major about 1.3 to 2.3 lotus radii, flattened 35 to 70%, own tilt and phase): a soft halo or galaxy around the pearl. The 3D canvas covers the whole viewport square during the orbit so petals are never cut at a box edge.
-- **SVG fallback (never shown to capable browsers; no strokes since 2026-12-09: smooth gradient fills only, the burst cloud turns around a pearl circle as its orbit):** the same five layers in a three-quarter side view, each petal a teardrop path with a linear gradient (`--lotus-base` to `--lotus-tip`) (no strokes); the halo is the same CSS element as in 3D.
+- **SVG fallback (never shown to capable browsers; no strokes since 2026-12-09: smooth gradient fills only, the burst cloud orbits the lotus centre, where the DOM pearl sits):** the same five layers in a three-quarter side view, each petal a teardrop path with a linear gradient (`--lotus-base` to `--lotus-tip`) (no strokes); the halo is the same CSS element as in 3D.
 - **Prompt:** "Scroll To Load More" in Cormorant Garamond italic, `accent` at 1.5rem (24px: large text, 4.37 light / 4.47 dark); Skip in `fg`, with a small chevron below. A real button.
 - **One accent per screen:** the overlay is its own screen; the lotus is the accent.
 
-## Site pearl (added 2026-12-10)
-A small companion that echoes the loading-page pearl (behaviour in `Motion.md`). No outline, no hard edge.
-- **Size:** core 22px (16px below `md`); glow 2× the core.
-- **Look:** a round core (radial gradient, a lighter highlight toward the top left) inside a soft radial glow fading to transparent; slow 4s pulse of the glow.
-- **Colour tokens:** `--pearl-core`, `--pearl-glow` (decoration only, never text).
-  - Dark: core Gold (#D39237), glow the loading pearl's glow (Gold 70% + Rose).
-  - Light: core Gold 60% + Tan, glow Rust 55% + Gold, so it reads on Rose.
-- **Placement:** anchors sit in gutters and empty space, never over text, buttons or links; the glow fades to nothing before it reaches text. Where an anchor would collide at some width, it's hidden there and so is the pearl.
-- **Trail:** 7 dots (4px down to 2px) in `--pearl-core`, only during a hop.
+## Pearl descent and portrait burst (step 4, 2026-12-10)
+The loading pearl carries the visitor from the lotus to the portrait (timing in `Motion.md`). No outline, no hard edge.
+- **DOM pearl:** a round core (radial gradient, lighter toward the top left) in a soft radial glow 3× its size, fading to transparent; 4s glow pulse. It takes over the 3D pearl's screen size (about 47px at 1440, 40px at 390) and keeps it; the glow grows 25% on the way down.
+- **Colour tokens** (decoration only, never text): `--pearl-core`, `--pearl-glow`, `--pearl-spark`.
+  - Dark (on Maroon): core Gold #D39237, glow the loading pearl's glow (Gold 70% + Rose).
+  - Light (on Rose): core Gold 60% + Tan (warmer), glow and halo Rust 55% + Gold.
+- **Burst:** a soft flash (radial `--pearl-glow` to transparent, about 3× the pearl), one thin ring (1.5px border) and 12 sparks (10×3px, along their path), both in `--pearl-spark` (light: the Rust-Gold glow mix, so they read on Rose; dark: Gold). All decorative, `aria-hidden`, inside the loading overlay, removed at `done`.
+- **Portrait forming:** a soft radial mask (opaque from the centre to `--pm`, fading over the next 25%) centred on the burst point grows past the box while the portrait fades in. At `done` the mask is `none`: the portrait ends fully visible and unmasked, its space reserved throughout (no layout shift).
+- No pearl anywhere after the hero reveal.
 
 ## Backdrops (added 2026-12-10)
 Original artwork in our own SVG, after the mood of hand-painted Indian lotus illustration (a warm parchment page, a lotus-and-vine frame, corner lotuses on stems, soft watercolour lotuses). Nothing copied or traced. All decorative: `aria-hidden`, `pointer-events: none`, behind content, never under text beyond the grain's alpha, each SVG under 20 KB, no image files, both theme colourways from tokens.

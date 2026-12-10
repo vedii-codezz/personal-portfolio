@@ -37,7 +37,7 @@ export type ToWorker =
   | { type: "run"; run: boolean }
   | { type: "burst" }
   | { type: "dispose" };
-export type FromWorker = { type: "ready" } | { type: "fail" } | { type: "home"; x: number; y: number; d: number }; // home: the pearl's rest point and core diameter, canvas CSS px
+export type FromWorker = { type: "ready" } | { type: "fail" } | { type: "pearl"; x: number; y: number; d: number }; // pearl: its screen centre and core diameter, canvas CSS px
 
 const scope = self as unknown as Worker & { close(): void };
 const send = (msg: FromWorker) => scope.postMessage(msg);
@@ -155,14 +155,7 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
     camera.updateProjectionMatrix();
   };
   setZoom(zoom);
-  // The site pearl takes over at this point (components/motion/SitePearl.tsx); the pearl is there from 0.8 of the stage.
-  const tellHome = (s: number) => {
-    camera.updateMatrixWorld();
-    const c = CENTRE.clone().project(camera);
-    const e = CENTRE.clone().setX(0.11).project(camera); // the sphere's radius, to the right
-    send({ type: "home", x: ((c.x + 1) / 2) * s, y: ((1 - c.y) / 2) * s, d: Math.abs(e.x - c.x) * s });
-  };
-  tellHome(size);
+  let cssSize = size;
   // Soft light: no hard speculars (satin roughness), a gentle rim from behind. Colours: paint() below.
   const hemi = new HemisphereLight(0, 0, 1.15);
   const key = new DirectionalLight(0, 1.9);
@@ -328,6 +321,7 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
   const aim = new Vector3();
   const look = new Vector3();
   const home = new Vector3();
+  const frozen = CENTRE.clone(); // the follow target, frozen at 0.48
   const centreSpin = new Vector3();
   let near = 0;
   let held = 0;
@@ -370,16 +364,17 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
     crownMat.opacity = 1 - ease(Math.max(bt, 0) / 0.5);
     crown.visible = crownMat.opacity > 0;
     crown.scale.setScalar(Math.max(0.001, bloomOf(t, 3)));
-    // in with the burst (0.6s), out over the last third of the orbit
-    const pearlIn = bt < 0 ? 0 : ease(bt / 0.6) * (1 - smooth(0.67, 0.95, progress));
+    // in with the burst (0.6s); out 0.5 to 0.56 while the DOM pearl takes over on the same spot (pearl-burst.ts)
+    const pearlIn = bt < 0 ? 0 : ease(bt / 0.6) * (1 - smooth(0.5, 0.56, progress));
     const pulse = 1 + 0.06 * Math.sin((t * Math.PI * 2) / 4); // very slow, 4s
 
-    // follow: live from the burst; fades out 0.6 to 0.67; offsets blend to exactly zero by 0.8
+    // follow: live from the burst until 0.48 of the stage; then the target freezes where the cursor left it
     const dt = prev < 0 ? 0 : Math.min(0.05, (time - prev) / 1000);
     prev = time;
-    const live = bt < 0 ? 0 : 1 - smooth(0.6, 0.67, progress);
+    const live = bt >= 0 && progress < 0.48 ? 1 : 0;
     const on = ptr.active && live > 0;
-    target.copy(CENTRE);
+    if (live) target.copy(CENTRE);
+    else target.copy(frozen);
     if (on) {
       home.copy(CENTRE).project(camera); // the rest point in NDC
       let dx = ptr.x - home.x;
@@ -388,11 +383,11 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
       [dx, dy] = [dx * k, dy * k];
       toPlane(home.x + dx, home.y + dy, target);
     }
+    if (live) frozen.copy(target);
     // damped spring, about 0.7 critical: smooth, slightly springy
     pearlVel.addScaledVector(target.sub(pearlPos), 60 * dt).multiplyScalar(Math.max(0, 1 - 11 * dt));
     pearlPos.addScaledVector(pearlVel, dt);
-    const homeK = 1 - smooth(0.67, 0.8, progress);
-    pearlAt.copy(pearlPos).sub(CENTRE).multiplyScalar(homeK).add(CENTRE);
+    pearlAt.copy(pearlPos);
     const nearTo = on ? live * (1 - smooth(0.15, 1.2, toPlane(ptr.x, ptr.y, aim).distanceTo(pearlAt))) : 0;
     near += (nearTo - near) * (1 - Math.exp(-6 * dt));
     held += ((on && ptr.hold ? live : 0) - held) * (1 - Math.exp(-7 * dt));
@@ -418,7 +413,7 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
       rest.set(0, 0, 0.08 - p.layer * 0.015);
       // this petal's own lagging pearl (the swirl), into spin space
       p.centre.lerp(pearlPos, 1 - Math.exp(-p.follow * dt));
-      centreSpin.copy(p.centre).sub(CENTRE).multiplyScalar(homeK).add(CENTRE).applyAxisAngle(Y, -spinA);
+      centreSpin.copy(p.centre).applyAxisAngle(Y, -spinA);
       if (k > 0) {
         // the ellipse in spin space, around the pearl, then into this petal's arm space
         const theta = p.phase + p.speed * (progress * TURNS * Math.PI * 2 + drift);
@@ -432,6 +427,12 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
     }
     spin.rotation.y = spinA;
     r.render(scene, camera);
+    if (bt >= 0 && progress < 0.75) {
+      // where the pearl is on screen, for the DOM pearl that descends to the portrait
+      home.copy(pearlAt).project(camera);
+      aim.copy(pearlAt).setX(pearlAt.x + 0.11).project(camera); // the sphere's radius, to the right
+      send({ type: "pearl", x: ((home.x + 1) / 2) * cssSize, y: ((1 - home.y) / 2) * cssSize, d: Math.abs(aim.x - home.x) * cssSize });
+    }
   };
   r.setAnimationLoop(frame);
 
@@ -443,7 +444,7 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
     } else if (msg.type === "size") {
       r.setSize(msg.size, msg.size, false);
       setZoom(msg.zoom);
-      tellHome(msg.size);
+      cssSize = msg.size;
       orbitScale = msg.room;
     } else if (msg.type === "progress") progress = msg.p;
     else if (msg.type === "colours") paint(msg.colours);

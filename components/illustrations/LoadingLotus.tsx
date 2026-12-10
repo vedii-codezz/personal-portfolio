@@ -50,12 +50,6 @@ export function LoadingLotus() {
           {stop(0.8, "tip")}
           {stop(1, "sheen")}
         </linearGradient>
-        <radialGradient id="lotus-pearl-glow">
-          {stop(0, "pearl")}
-          {stop(0.25, "glow", 0.85)}
-          {stop(0.55, "glow", 0.4)}
-          {stop(1, "glow", 0)}
-        </radialGradient>
         <radialGradient id="lotus-glow">
           {stop(0, "pearl", 0.8)}
           {stop(1, "pearl", 0)}
@@ -86,10 +80,6 @@ export function LoadingLotus() {
             })}
           </g>
         ))}
-      </g>
-      {/* the pearl: appears with the burst; the petals orbit it. The group follows the pointer (pearl-follow-svg.ts) */}
-      <g className="lotus-pearl-follow">
-        <circle className="lotus-pearl" cx="0" cy="0" r="34" fill="url(#lotus-pearl-glow)" />
       </g>
     </svg>
   );

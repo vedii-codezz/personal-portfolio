@@ -47,10 +47,10 @@
 - Never shifts layout: the lotus box is sized in CSS. The canvas and SVG are decorative and `aria-hidden`; Skip and the prompt are real buttons.
 - Palette only: colours are read from the theme's CSS variables, no raw hex in components.
 
-## Site pearl (2026-12-10)
-- Plain DOM and CSS, no three.js and no dependency; one rAF loop, transform and opacity only, no layout reads in the loop (cached anchors).
-- Decorative: `aria-hidden`, `pointer-events: none`, never focusable, below the header and the loading overlay. Never covers text, buttons or links; hidden where an anchor doesn't fit. Without JS it doesn't render.
-- Budget: the component under 4 KB gzip; first-load JS grows by at most about 2 KB.
+## Pearl and portrait burst (2026-12-10)
+- The pearl exists only on the loading page and step 4 of the reveal (Motion.md). After the burst every pearl and burst element is removed from the DOM, with its listeners: no pearl anywhere else on the site.
+- The DOM pearl and burst animate transform and opacity only; the portrait's forming mask is the one exception (a radial mask on one image for 0.9s), and it is `none` once the reveal is done.
+- The portrait's space is reserved from the start (CLS 0) and it always ends fully visible with its alt text; without JS or under reduced motion it never depends on the burst.
 
 ## SEO (required)
 - Unique `<title>` and meta description. Open Graph and Twitter card tags.

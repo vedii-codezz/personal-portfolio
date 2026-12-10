@@ -1,4 +1,3 @@
-import { PearlAnchor } from "@/components/ui/PearlAnchor";
 import { PenguMark } from "@/components/illustrations/PenguMark";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Button } from "@/components/ui/Button";
@@ -17,7 +16,6 @@ export function FunProject() {
           <p className="text-meta text-muted">Fun project</p>
           <h2 id="fun-title" className="font-heading text-h2 font-semibold text-fg">
             {funProject.title}
-            <PearlAnchor />
           </h2>
           <p className="text-lead text-muted italic">{funProject.line}</p>
           <div className="flex flex-wrap gap-4 pt-2">

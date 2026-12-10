@@ -2,6 +2,37 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-10: Five-step reveal; site pearl removed
+- **Asked:** remove the site-wide pearl completely; make the loading-to-hero sequence exactly five steps: 1 user scroll, 2 petal burst, 3 petals orbit the pearl (unchanged), 4 the pearl descends from where the cursor left it to the portrait along a soft curve and bursts (flash, one ring, 10 to 14 sparks) while the portrait forms from the burst point, 5 normal scroll with no pearl. Reversible inside the stage, a hard flick never skips step 4, reduced motion is a plain fade, SVG fallback does the same steps, no JS shows the portrait.
+- **Docs updated before code:** Motion (steps 1 to 5 replace the old steps 5 and 6; Site pearl section removed), Design (Pearl descent and portrait burst replaces Site pearl), Rules, Architecture, Phases, CLAUDE (a short "Loading-to-hero sequence" section).
+- **Removed:** `SitePearl.tsx`, `pearl-follow-svg.ts`, `PearlAnchor.tsx`, every `data-pearl-anchor`, the site-pearl CSS, the SVG lotus's pearl circle and its gradient, the worker's `home` message, the 0.67 to 0.8 "pearl back to centre" blend. The section files are byte-identical to before the site pearl (b1b257a).
+- **Decisions:**
+  - Step 4 is one DOM pearl (`components/motion/pearl-burst.ts`) for both renderers, so the SVG fallback gets the same descent and burst. In 3D the worker posts the pearl's screen position and core size every frame until 0.75 (the host keeps a cached canvas rect, so reading it costs no layout); the DOM pearl takes over on that spot 0.5 to 0.56 while the 3D pearl fades. It takes over **before** the petals fade (0.52 to 0.68) because the petals and the 3D pearl share one canvas, faded as a whole in CSS. In SVG the DOM pearl is the pearl from the burst on, with the same spring and clamp (this replaces `pearl-follow-svg.ts`).
+  - "From where the cursor left it": at 0.48 the follow target freezes instead of returning to the centre; the spring settles there. Idle and leave still return it to the centre during step 3, as before.
+  - The descent is scroll-linked (0.72 to 0.9) but speed-limited (2.5× its length per second), and the burst fires only when the pearl has arrived and p ≥ 0.92. A hard flick therefore still shows the descent (about 0.4s at 390) and the burst; the end hold waits for the burst to finish (`settled`, 1.1s) before `done`.
+  - Burst and portrait forming are CSS on `html[data-burst]`: one-shot keyframes for the flash, ring and 12 sparks (restarted by `display`), transitions for the pearl pop and the portrait (opacity, plus a radial mask whose radius is a registered `--pm`). Removing the attribute reverses the transitions: the portrait closes back into the point and the pearl re-forms; the sparks don't replay backwards.
+  - Phones: the pinned hero is taller than the screen at 390, so the portrait's centre is below the fold during the stage. The pearl lands at the centre of the box's visible part (y 676 at 390×844); the mask grows from there.
+  - Step 5 (`done`): `finish()` removes the DOM pearl and burst, disposes the worker, stops the pointer tracker, unsubscribes scroll and removes every loading-page listener, fixes `--reveal` at 1 and hides the overlay. Scrolling back up later shows the pinned hero with the portrait; the lotus does not come back (before, it replayed the stage in reverse after `done`). Skip and header links use the same `finish()`.
+  - Colours: `--pearl-core`, `--pearl-glow`, `--pearl-spark` (light: Gold 60% + Tan core, Rust 55% + Gold halo, sparks and ring in the halo colour because the tan-gold core barely shows on Rose; dark: Gold core and sparks, the loading glow). The first sparks (6×3px in the core colour) were invisible on Rose and barely visible on Maroon: now 10×3px in `--pearl-spark`.
+  - The mask first used an ease-out (59% after 100ms), so "forming from the point" was hardly visible; now 1s ease-in-out.
+- **Checks** (production build, Playwright):
+  - 1440 light, slow: the pearl is left at (461, 297) by the cursor, takes over at the 3D pearl's size (2.33× its 20px), descends to the portrait centre (1030, 474), swells (3.38×), bursts; portrait opacity 1; at `done` no `.pb`, no canvas, mask `none`; scrolling back to 0.5 shows the portrait, no pearl.
+  - 390 dark, slow: lands at (188, 676), the visible part's centre; the same end state.
+  - 1440 dark, reverse: burst at 0.95; back to 0.85: burst off, portrait 0, pearl on the curve (991, 446); back to 0.3: DOM pearl hidden, 3D pearl back; down to 0.95: bursts again; then `done`.
+  - 390 light, hard flick 0.3 → 1: the pearl passes (118, 319), (156, 477), (194, 614), (190, 668) to (188, 676) in about 0.35s, bursts, `done`, portrait 1.
+  - Resize 1440 → 390 mid-descent: re-measured, lands at the new box (188, 676).
+  - SVG (no `transferControlToOffscreen`), 1440 slow and 390 reverse: the same results.
+  - Reduced motion (390): `still`, SVG lotus, no `.pb`, no burst; portrait 0 at 0.5, 0.28 at 0.85, 0.56 at 0.9, 1 at the end; no mask.
+  - No JS: no overlay, portrait opacity 1, no mask, alt "Portrait of Bedantika Mondal".
+  - Reload after Skip: `play` again, 3D, scroll 0. No page errors in any run.
+  - Lighthouse and first-load JS: in `Motion.md` budgets.
+  - One run failed on the first try (the pearl barely moved and `done` never came): that page was in the background, where animation frames are throttled. Two reruns with the page in front passed. The same applies to a real hidden tab: step 4 waits until the tab is visible again.
+- **Strip:** `.playwright-mcp/five-step-strip-1440.png` (dark: burst, orbit, descending, swelling, burst peak, formed); `.playwright-mcp/burst-peak-both.png` (burst peak, light and dark).
+- **Not measured this time:** frame timings (not asked) and the lazy 3D chunk (the worker change is a few lines).
+- **Open questions:** the lotus no longer replays if the visitor scrolls back up after the reveal; is that right? On phones the burst happens at the visible part of the portrait, not its true centre; fine?
+
+**Superseded:** the "Site pearl" entry below (commit 6b527ae) was removed by this change.
+
 ## 2026-12-10: Site pearl
 - **Asked:** a small DOM/CSS pearl (no three.js) that takes over from the loading pearl and hops between section anchors along a spiral, with a trail, long-section drift, a desktop cursor lean, a reduced-motion cross-fade; under 4 KB gzip, first-load +2 KB at most.
 - **Docs updated before code:** Motion (Site pearl, reduced motion, budgets), Design (Site pearl: size, tokens), Rules (Site pearl), Architecture (`SitePearl`, `PearlAnchor`), Phases.

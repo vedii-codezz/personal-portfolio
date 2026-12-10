@@ -2,8 +2,7 @@
 
 import { useScroll } from "motion/react";
 import { useEffect, useRef, type ReactNode } from "react";
-import { followPearlSvg } from "./pearl-follow-svg";
-import { handoff } from "./SitePearl";
+import { startPearlBurst } from "./pearl-burst";
 
 type Pt = { x: number; y: number; d: number };
 type Host = { burst(): void; progress(p: number): void; run(on: boolean): void; pearl(): Pt | undefined; dispose(): void };
@@ -15,7 +14,8 @@ const HOLD_MS = 400; // the reveal's end holds until scrolling has been still th
 // The loading page (docs/Motion.md). CSS runs the visuals from html[data-intro] and html[data-lotus]
 // (states: components/motion/intro-script.ts). This component loads the 3D lotus, handles input,
 // locks it through the burst, writes the landing stage's scroll progress (--reveal, and the orbit's
-// progress in the worker) and holds the stage's end so no flick skips the hero.
+// progress in the worker), runs step 4 (pearl-burst.ts: the pearl descends to the portrait and bursts it
+// into view), holds the stage's end until that has played, then removes all of it ("done").
 export function Preloader({ children }: { children: ReactNode }) {
   const overlay = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -40,13 +40,12 @@ export function Preloader({ children }: { children: ReactNode }) {
     // 3D lotus: load at once (the ring is showing); SVG if it fails or isn't ready in time.
     let host: Host | undefined;
     let cancelled = false;
-    let stopSvgPearl: (() => void) | undefined; // the SVG lotus's interactive pearl
+    let pearl: ReturnType<typeof startPearlBurst> | undefined; // step 4, from the burst until "done"
     const toSvg = () => {
       if (html.dataset.lotus === "wait") html.dataset.lotus = "svg";
       if (html.dataset.lotus !== "3d") {
         host?.dispose();
         host = undefined;
-        if (start === "play") stopSvgPearl ??= followPearlSvg();
       }
     };
     if (html.dataset.lotus === "svg") toSvg();
@@ -66,13 +65,6 @@ export function Preloader({ children }: { children: ReactNode }) {
         })
         .catch(toSvg);
 
-    // Where the site pearl takes over: the 3D pearl's rest point, or the SVG pearl's box (core about 30% of it).
-    handoff.at = () => {
-      if (host) return host.pearl();
-      const r = document.querySelector(".lotus-pearl-follow")?.getBoundingClientRect();
-      return r?.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, d: r.width * 0.3 } : undefined;
-    };
-
     // Input: counts once the prompt appears (at once under reduced motion).
     let enabled = start === "still";
     let timer = 0;
@@ -87,14 +79,16 @@ export function Preloader({ children }: { children: ReactNode }) {
       if (start === "still") return reveal(); // no burst or orbit
       html.dataset.intro = "burst";
       host?.burst();
+      if (overlay.current) pearl = startPearlBurst(overlay.current, () => host?.pearl());
       timer = window.setTimeout(reveal, BURST_MS);
     };
     const skip = () => {
       enabled = false;
       window.clearTimeout(timer);
-      html.dataset.intro = "done";
       page.forEach((el) => (el.inert = false));
-      scrollTo({ top: revealEnd(), behavior: "instant" });
+      const end = revealEnd();
+      finish();
+      scrollTo({ top: end, behavior: "instant" });
       document.getElementById("hero-title")?.focus({ preventScroll: true });
     };
     actions.current = { go, skip };
@@ -125,8 +119,7 @@ export function Preloader({ children }: { children: ReactNode }) {
     };
     const onStart = (e: AnimationEvent) => e.animationName === "prompt-in" && (enabled = true);
     // A header link means the visitor chose where to go: end the reveal's hold.
-    const onClick = (e: MouseEvent) =>
-      state() === "reveal" && (e.target as Element).closest?.('a[href^="#"]') && (html.dataset.intro = "done");
+    const onClick = (e: MouseEvent) => state() === "reveal" && (e.target as Element).closest?.('a[href^="#"]') && finish();
 
     // Stage progress (CSS and orbit), the end hold, and pausing the 3D once the lotus layer has faded.
     // Input at the end makes no scroll events, so wheel, touch and keys restart the hold too.
@@ -135,12 +128,30 @@ export function Preloader({ children }: { children: ReactNode }) {
     function hold() {
       if (state() !== "reveal") return;
       window.clearTimeout(quiet);
-      if (window.scrollY >= revealEnd() - 1) quiet = window.setTimeout(() => state() === "reveal" && (html.dataset.intro = "done"), HOLD_MS);
+      if (window.scrollY >= revealEnd() - 1) quiet = window.setTimeout(end, HOLD_MS);
+    }
+    // the end: only once the portrait burst has played (a hard flick still sees step 4)
+    function end() {
+      if (state() !== "reveal") return;
+      if (pearl && !pearl.settled()) quiet = window.setTimeout(end, 100);
+      else finish();
+    }
+    // Step 5: the pearl, its burst, the 3D worker and every loading-page listener go; the hero stays fully shown.
+    function finish() {
+      html.dataset.intro = "done";
+      html.style.setProperty("--reveal", "1");
+      pearl?.stop();
+      pearl = undefined;
+      host?.dispose();
+      host = undefined;
+      offScroll();
+      listeners.forEach(([type, fn, opt]) => window.removeEventListener(type, fn, opt));
     }
     const onScroll = (y: number) => {
       const p = Math.min(1, Math.max(0, y / revealEnd()));
       html.style.setProperty("--reveal", p.toFixed(4));
       host?.progress(p);
+      pearl?.progress(p);
       hold();
       const run = p < 1;
       if (run !== running) host?.run((running = run));
@@ -167,8 +178,7 @@ export function Preloader({ children }: { children: ReactNode }) {
       listeners.forEach(([type, fn, opt]) => window.removeEventListener(type, fn, opt));
       page.forEach((el) => (el.inert = false));
       host?.dispose();
-      stopSvgPearl?.();
-      handoff.at = undefined;
+      pearl?.stop();
     };
   }, [scrollY]);
 

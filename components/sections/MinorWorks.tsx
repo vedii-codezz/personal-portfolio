@@ -1,4 +1,3 @@
-import { PearlAnchor } from "@/components/ui/PearlAnchor";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Container } from "@/components/ui/Container";
 import { FieldText } from "@/components/ui/FieldText";
@@ -11,10 +10,7 @@ export function MinorWorks() {
   return (
     <section id="minor" aria-labelledby="minor-title" className="py-24 md:py-32">
       <Container>
-        <SectionHeading id="minor-title">
-          Minor Project Works
-          <PearlAnchor />
-        </SectionHeading>
+        <SectionHeading id="minor-title">Minor Project Works</SectionHeading>
         <ul className="mt-12 border-t border-line">
           {minorProjects.map((p) => (
             <li key={p.slug} className="border-b border-line">

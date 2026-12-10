@@ -10,9 +10,8 @@ export function trackPearlPointer(changed: () => void) {
   const s: PearlPointer = { x: 0, y: 0, active: false, hold: false };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return { s, stop: () => {} };
   const html = document.documentElement;
-  // from the burst on, while the landing stage shows (it can be scrolled back to after "done"); past the
-  // stage it goes quiet, so moving over the rest of the page sends nothing. The worker/SVG fade it in the last third.
-  const live = () => ["burst", "reveal", "done"].includes(html.dataset.intro ?? "") && (parseFloat(html.style.getPropertyValue("--reveal")) || 0) < 1;
+  // from the burst until the stage ends ("done" stops the tracker); the follow itself ends at 0.48 of the stage
+  const live = () => ["burst", "reveal"].includes(html.dataset.intro ?? "");
   let idle = 0;
   let holding = 0;
   let downX = 0;
