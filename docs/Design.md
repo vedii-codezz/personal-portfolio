@@ -69,7 +69,9 @@ Mixes are `color-mix(in srgb, …)`, so the numbers are exact. "On grain" is the
 
 ### Theme
 - Default follows `prefers-color-scheme`. A sun/moon toggle in the nav saves the choice in `localStorage` (`theme`). An inline script sets `html[data-theme]` before first paint (no flash) and keeps `<meta name="theme-color">` in step. Without JS, the CSS media query picks the theme.
-- A theme change transitions background and text colour over 200ms; instant under reduced motion.
+- **Theme change: lotus-bloom reveal (2026-12-10, replaces the 200ms colour ease).** The new theme opens outward from the toggle's centre in the shape of a lotus (timing in `Motion.md`); the old theme stays visible until the bloom covers it.
+  - **Shape (our own drawing, `--bloom-mask` in `globals.css`):** two rings of 8 petals, the outer ring offset half a step. Each petal is one of two slightly different hand-drawn shapes, with its own small rotation and size, so the edge is irregular and organic, not a geometric star. A soft disc fills the centre; a trailing circle fills the gaps between petals at the end, so the page is always fully covered. No filter (an `feTurbulence` mask would be re-rasterised at up to about 4000px every frame).
+  - **Ripple:** one thin 2px ring just ahead of the petal tips, fading out. Colour `--ripple`, read from the theme being covered: on Rose a Rust ring (Rust 55%), on Maroon a Gold ring (Gold 40%). Decoration only.
 
 ## Typography
 

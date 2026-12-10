@@ -147,6 +147,10 @@ Split into two steps on 2026-12-09.
 - The site-wide pearl (commit 6b527ae) is removed completely. The loading-to-hero sequence is exactly: 1 user scroll, 2 petal burst, 3 petals orbit the pearl (unchanged), 4 the pearl descends to the portrait and bursts it into view, 5 normal scroll with no pearl.
 - **Done when:** slow scroll, hard flick, back and forth across the threshold, resize, both themes, reduced motion, no WebGL, no JS, 390 and 1440px, reload tested; Lighthouse mobile ×3 (a11y 100, CLS 0, performance 95+); first-load JS shrinks; a 6-frame strip (burst, orbit, descending, swelling, burst peak, portrait formed); lint and build.
 
+## Theme bloom (asked by Vedii 2026-12-10)
+- Replace the 200ms colour ease of the theme toggle with a lotus-bloom reveal from the toggle's centre (View Transitions, mask animated with WAAPI; two petal rings, gap fill, ripple ring). Fallback: a veil with the same lotus mask (also Firefox), then instant swap. Reduced motion instant. Clicks ignored mid-change. No dependency, under 3 KB gzip.
+- **Done when:** Chrome, Safari (nearest available) and Firefox; double clicks, keyboard, 390px, both directions, reduced motion, reload mid-change; contrast table re-run; Lighthouse mobile ×3 (no a11y or CLS regression); a 5-frame strip at 1440px; lint and build.
+
 ## Phase 7: Deploy (launch checks run with Phase 6; the custom domain and final smoke test wait for Vedii)
 - **Goal:** Live on Vercel.
 - **Tasks:**

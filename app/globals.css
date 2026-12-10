@@ -94,6 +94,7 @@
   --pearl-core: color-mix(in srgb, var(--color-gold) 60%, var(--color-tan));
   --pearl-glow: color-mix(in srgb, var(--color-rust) 55%, var(--color-gold));
   --pearl-spark: var(--pearl-glow); /* sparks and ring: the rust-gold halo, so they read on Rose */
+  --ripple: color-mix(in srgb, var(--color-rust) 55%, transparent); /* theme-bloom ring over this theme */
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -126,6 +127,7 @@
   --pearl-core: var(--color-gold);
   --pearl-glow: var(--lotus-glow);
   --pearl-spark: var(--color-gold);
+  --ripple: color-mix(in srgb, var(--color-gold) 40%, transparent);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
@@ -159,14 +161,47 @@
   }
 }
 
-/* Theme change: background and text colour ease over 200ms (set briefly by ThemeToggle; not under reduced motion) */
+/* Theme bloom (ThemeToggle; docs/Motion.md). While html[data-theme-switching] is set, no CSS transition runs, so
+   every token flips at once inside the bloom. The masks are alpha only: inner petal ring, outer ring (offset half a
+   step; two hand-drawn petal shapes, each petal its own turn and size), then a circle that closes the gaps.
+   ThemeToggle animates their mask-size and mask-position from the toggle's centre. */
 html[data-theme-switching],
 html[data-theme-switching] *,
 html[data-theme-switching] *::before,
 html[data-theme-switching] *::after {
-  transition:
-    background-color 200ms ease-out,
-    color 200ms ease-out !important;
+  transition: none !important;
+}
+:root {
+  --bloom-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cdefs%3E%3Cpath id='p' d='M0 0C-20-12-14-38 0-48C14-38 20-12 0 0Z'/%3E%3Cpath id='q' d='M0 0C-17-10-16-36 1-47C13-40 22-15 0 0Z'/%3E%3C/defs%3E%3Ccircle r='13'/%3E%3Cuse href='%23p' transform='rotate(3) scale(0.8)'/%3E%3Cuse href='%23q' transform='rotate(47) scale(0.76)'/%3E%3Cuse href='%23p' transform='rotate(88) scale(0.82)'/%3E%3Cuse href='%23q' transform='rotate(136) scale(0.77)'/%3E%3Cuse href='%23p' transform='rotate(181) scale(0.8)'/%3E%3Cuse href='%23q' transform='rotate(223) scale(0.75)'/%3E%3Cuse href='%23p' transform='rotate(271) scale(0.81)'/%3E%3Cuse href='%23q' transform='rotate(316) scale(0.78)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cdefs%3E%3Cpath id='p' d='M0 0C-20-12-14-38 0-48C14-38 20-12 0 0Z'/%3E%3Cpath id='q' d='M0 0C-17-10-16-36 1-47C13-40 22-15 0 0Z'/%3E%3C/defs%3E%3Cuse href='%23q' transform='rotate(24) scale(1)'/%3E%3Cuse href='%23p' transform='rotate(69) scale(0.95)'/%3E%3Cuse href='%23q' transform='rotate(111) scale(1.02)'/%3E%3Cuse href='%23p' transform='rotate(159) scale(0.96)'/%3E%3Cuse href='%23q' transform='rotate(203) scale(0.99)'/%3E%3Cuse href='%23p' transform='rotate(246) scale(0.94)'/%3E%3Cuse href='%23q' transform='rotate(294) scale(1.03)'/%3E%3Cuse href='%23p' transform='rotate(337) scale(0.97)'/%3E%3C/svg%3E"),
+    radial-gradient(closest-side, var(--fg) 97%, transparent);
+  --ripple-mask: radial-gradient(closest-side, transparent calc(100% - 3px), var(--fg) calc(100% - 2px), var(--fg) calc(100% - 1px), transparent);
+}
+html[data-theme-switching]::view-transition-old(root),
+html[data-theme-switching]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-theme-switching]::view-transition-new(root),
+.theme-veil {
+  mask: var(--bloom-mask);
+  mask-repeat: no-repeat;
+  mask-size: 0 0;
+}
+html[data-theme-switching]::view-transition-new(theme-ripple) {
+  animation: none;
+  mask: var(--ripple-mask) no-repeat;
+  mask-size: 0 0;
+}
+.theme-ripple,
+.theme-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+.theme-ripple {
+  view-transition-name: theme-ripple;
 }
 
 @layer base {

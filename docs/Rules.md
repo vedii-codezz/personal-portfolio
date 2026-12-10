@@ -52,6 +52,11 @@
 - The DOM pearl and burst animate transform and opacity only; the portrait's forming mask is the one exception (a radial mask on one image for 0.9s), and it is `none` once the reveal is done.
 - The portrait's space is reserved from the start (CLS 0) and it always ends fully visible with its alt text; without JS or under reduced motion it never depends on the burst.
 
+## Theme bloom (2026-12-10)
+- The theme is applied once per click, inside the View Transition callback; the inline no-flash script, the `localStorage` save and the theme-color update stay as they are.
+- Never leave the page half-themed: every path (View Transition, lotus-veil fallback, error) ends with the new theme applied.
+- No dependency; under 3 KB gzip. Animate only mask, clip-path and opacity. Reduced motion: instant.
+
 ## SEO (required)
 - Unique `<title>` and meta description. Open Graph and Twitter card tags.
 - No structured data (JSON-LD): Vedii wants only the invisible link-preview basics, title and description (2026-12-09).

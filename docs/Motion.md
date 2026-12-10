@@ -69,12 +69,20 @@ The page is one continuous scroll. Scroll-linked effects use Motion `useScroll` 
 ## Interaction
 - Buttons and links: colour and underline transitions, 150ms ease-out.
 - Work cards: top rule grows from left, 200ms.
+- **Theme toggle: lotus bloom (2026-12-10).** Click, Enter or Space on the toggle: the new theme blooms out from the button's centre (also from the keyboard) over 1s.
+  - **Sequence:** the inner ring of petals opens first (0 to 0.8s), the outer ring 120ms after it (0.12 to 0.92s), then a circle behind the petals closes the gaps (0.3 to 1s) until the viewport is covered. Each layer eases in and out (cubic), so the bloom speeds up as it opens and settles. Same bloom both directions.
+  - **Ripple:** a 2px ring 12px ahead of the petal tips; fades in over 80ms, out by 0.9s.
+  - **How:** `document.startViewTransition(() => apply theme)`; the theme is applied once, inside the callback (the theme-color meta and the stored choice as before). On `ready`, the Web Animations API animates `mask-size` and `mask-position` of `::view-transition-new(root)` (three mask layers: inner ring, outer ring, circle; 31 sampled keyframes, linear between them). `::view-transition-old(root)` and `-new` have no UA animation and `mix-blend-mode: normal`. The ripple is a fixed element with its own `view-transition-name` (`theme-ripple`), so it sits above the bloom; its pseudo's mask is animated the same way. It is removed when the transition finishes. CSS transitions are switched off during the change, so no token passes through a half-state inside the bloom. The 3D lotus canvas and the backdrops keep running (the new state is live).
+  - **Fallback (no View Transitions, and Firefox):** a fixed veil in the new background colour blooms open with the same lotus mask keyframes and the same ripple, then the theme swaps under it and the veil goes (the content appears at the end, not progressively). If anything throws, an instant swap. The theme is always applied, whatever fails. Firefox has View Transitions but (tested 2026-12-10) draws `::view-transition-new(root)` without its mask or clip-path, so it is sent to the veil by a user-agent check (a `shortcut:` comment in `ThemeToggle.tsx`).
+  - **Clicks during a change** are ignored. **Reduced motion:** instant swap, no bloom, no ripple. A system theme change (no stored choice) swaps instantly.
+  - Only `mask-size`, `mask-position` and opacity animate.
 - No hover-only information. Everything reachable by keyboard shows the same state on focus.
 
 ## Timing and easing
 | Type | Duration | Easing |
 |---|---|---|
 | Micro (hover, focus) | 150ms | ease-out |
+| Theme bloom | 1s (inner ring, outer ring +120ms, gap fill) | cubic ease-in-out per layer |
 | Reveal | 500 to 700ms | cubic-bezier(0.22, 1, 0.36, 1) |
 | Stroke draw | scroll-linked or 1200 to 1800ms | ease-in-out |
 | Loading page | bloom 2.5s, fill 3s, burst about 1s, then a scroll-linked orbit, pearl descent and a 0.9s portrait burst | ease-out; orbit linear with scroll; descent ease-in-out |
@@ -83,6 +91,7 @@ Do not animate: layout properties (width, height, top, left), box-shadow, or fil
 
 ## Reduced motion
 When `prefers-reduced-motion: reduce`:
+- Theme toggle: instant swap, no bloom or ripple.
 - Loading page (`still`): the coloured SVG lotus still, with the prompt and Skip; no burst, orbit, pearl or portrait burst; the hero reveal is a plain scroll-linked cross-fade and the portrait fades in at the end of the stage. three.js is never loaded.
 - Stroke draws render fully drawn (static): alpona dividers, the vine and the lotuses.
 - Backdrops are still (no parallax).
@@ -118,6 +127,7 @@ Implement with one shared hook in `lib/` (reduced motion via Motion's `useReduce
   - Gold palette and backdrops (2026-12-10): Lighthouse mobile ×3 light 93/97/96, dark 97/95/97 (medians 96, 97), CLS 0, TBT 145–250ms (the long task is React hydration). Frames 60fps (p95 16.7–16.8ms) in the intro and scrolling, at 390 and 1440px, both themes. Backdrop SVGs each under 4 KB.
   - Interactive pearl (2026-12-10): lazy 112.4 KB brotli (worker 111.0, host 1.4), under 120 KB; first-load 163.8 KB. Frames 60fps (p95 16.8ms) while moving the pointer at 390 and 1440px. Lighthouse mobile 97, 97, 94 against 91, 95, 95 for the previous commit in an interleaved A/B (noise about ±3).
 - Five-step reveal (2026-12-10; site pearl removed, step 4 added): first-load 190.5 KB gzip / 164.4 KB brotli, 1.1 KB smaller than with the site pearl (191.6 / 165.5) and 0.7 / 0.6 KB larger than before it (189.8 / 163.8). Lighthouse mobile ×3: light 96/99/97, dark 98/96/99; a11y 100, CLS 0, TBT 58–184ms.
+- Theme bloom (2026-12-10): JS +0.5 KB gzip net (the 200ms colour ease is gone), CSS block about 0.9 KB gzip (the two petal masks). Frames at 390px in Chromium: p95 16.8ms, one 33 to 50ms frame at the snapshot. Lighthouse mobile ×3: 98/99/99, a11y 100, CLS 0, TBT 50–106ms.
 - Fonts: Cormorant woff2 is 116.6 KB (both styles). Lora is managed by `next/font/google`. Target total font weight under ~250 KB; measure in Phase 6.
 
 ## Open motion questions

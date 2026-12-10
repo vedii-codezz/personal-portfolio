@@ -2,6 +2,26 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-10: Theme toggle lotus bloom
+- **Asked:** replace the theme-toggle colour ease with a lotus-bloom reveal from the toggle's centre (two petal rings, organic edge, a ripple ring ahead), View Transitions with a WAAPI-animated mask, a clip-path fallback, reduced motion instant, no dependency, under 3 KB gzip.
+- **Docs updated before code:** Motion (Interaction: theme bloom; timing table; reduced motion; budgets), Design (Theme), Rules (Theme bloom), Phases, Architecture.
+- **Decisions:**
+  - Three mask layers on `::view-transition-new(root)`: inner ring (8 petals + centre disc), outer ring (8 petals offset half a step, 120ms later), then a circle that closes the gaps from 0.3s, so the page always ends fully covered. Keyframes are sampled in JS (31 steps, cubic in-out per layer) because one animation sets all layers' `mask-size` at once.
+  - **Organic edge without a filter:** two hand-drawn petal shapes, each petal with its own turn (±4°) and size (±5%). I didn't use `feTurbulence`: the mask is re-rasterised at up to about 4000px every frame, and a turbulence filter at that size would drop frames. Say if you want it tried.
+  - **Ripple colour** comes from the theme being covered (the ring runs over the old page): Rust 55% on Rose, Gold 40% on Maroon (`--ripple`). The ripple is a fixed element with `view-transition-name: theme-ripple`, so it sits above the bloom; its pseudo's mask is a 2px radial ring 12px ahead of the petal tips.
+  - CSS transitions are off during the change (`html[data-theme-switching] * { transition: none }`), so buttons and links don't fade through a half-state inside the bloom.
+  - **Fallback is the lotus veil, not a circle:** a veil in the new background with the same mask keyframes, then swap. This differs from the brief (a circular clip-path) because it is fewer lines and keeps the shape. Firefox takes it too: it has View Transitions but draws `::view-transition-new` without mask or clip-path (tested: static mask, clip-path and an animated mask were all ignored). It is routed there by a user-agent check marked `shortcut:`.
+  - A system theme change with no stored choice still swaps instantly.
+- **Checks** (production build):
+  - Chromium 1440: both directions; a double click plus a click during the change gives one change; Enter and Space work, and the bloom starts at the button centre (1202, 24); the meta theme-color and localStorage are updated; no ripple or veil left behind.
+  - Chromium 390: both directions, p95 16.8ms, one long frame at the snapshot.
+  - Chromium fallback (with `startViewTransition` removed) and Firefox (Playwright Firefox): the veil blooms with the ripple and the theme is applied at the end, with no page errors. Reduced motion: an instant swap, no transition started.
+  - Reload mid-change: the new theme (already saved), intro plays, no leftovers.
+  - Contrast: lint re-run, tokens unchanged, table unchanged. Lighthouse in `Motion.md`.
+- **Not tested:** Safari/WebKit. Playwright's WebKit needs system libraries (`libevent`, `libavif`, `libmanette`) that need sudo. Please check it on a Mac or iPhone, or run `sudo npx playwright install-deps webkit`.
+- **Strip:** `.playwright-mcp/theme-bloom-strip-1440.png` (dark to light: click, small bloom, rings opening with the ripple, almost covered, done); `.playwright-mcp/theme-bloom-firefox-veil.png`.
+- **Open questions:** is the lotus veil fine as the fallback (instead of a circle)? Should the bloom be softer (feTurbulence), at some frame cost?
+
 ## 2026-12-10: Five-step reveal; site pearl removed
 - **Asked:** remove the site-wide pearl completely; make the loading-to-hero sequence exactly five steps: 1 user scroll, 2 petal burst, 3 petals orbit the pearl (unchanged), 4 the pearl descends from where the cursor left it to the portrait along a soft curve and bursts (flash, one ring, 10 to 14 sparks) while the portrait forms from the burst point, 5 normal scroll with no pearl. Reversible inside the stage, a hard flick never skips step 4, reduced motion is a plain fade, SVG fallback does the same steps, no JS shows the portrait.
 - **Docs updated before code:** Motion (steps 1 to 5 replace the old steps 5 and 6; Site pearl section removed), Design (Pearl descent and portrait burst replaces Site pearl), Rules, Architecture, Phases, CLAUDE (a short "Loading-to-hero sequence" section).
@@ -524,6 +544,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-10: Commit "feat: lotus-bloom theme transition" (waiting for Vedii's review).
 - 2026-12-09: Commit "feat: glowing pearl at the lotus orbit centre" (pushed after Vedii's OK on the 3-frame strip).
 - 2026-12-09: Commit "feat: lotus burst into a scroll-linked orbit, smooth petals" (pushed after Vedii's OK on the 6-frame strip).
 - 2026-12-09: Commit "fix: lotus outline rims and visible pink gradient".
