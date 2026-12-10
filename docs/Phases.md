@@ -151,6 +151,10 @@ Split into two steps on 2026-12-09.
 - Replace the 200ms colour ease of the theme toggle with a lotus-bloom reveal from the toggle's centre (View Transitions, mask animated with WAAPI; two petal rings, gap fill, ripple ring). Fallback: a veil with the same lotus mask (also Firefox), then instant swap. Reduced motion instant. Clicks ignored mid-change. No dependency, under 3 KB gzip.
 - **Done when:** Chrome, Safari (nearest available) and Firefox; double clicks, keyboard, 390px, both directions, reduced motion, reload mid-change; contrast table re-run; Lighthouse mobile ×3 (no a11y or CLS regression); a 5-frame strip at 1440px; lint and build.
 
+## Hero name: photo in the letters (asked by Vedii 2026-12-10)
+- "BEDANTIKA MONDAL" in caps, heavy, Vedii's landscape photo as a palette duotone inside the letters (dark: Rust to Rose; light: Maroon to Tan), portrait beside it. Entrance: lines rise out of masks while the photo settles from 1.15 to 1 (tied to the reveal); slow idle drift. Motion + CSS only (GSAP declined, 2026-12-10). Reduced motion: final state.
+- **Done when:** lint, `tsc --noEmit` and build pass; 1440, 820 and 390px and reduced motion checked; the photo is visible in the letters and nothing overflows.
+
 ## Phase 7: Deploy (launch checks run with Phase 6; the custom domain and final smoke test wait for Vedii)
 - **Goal:** Live on Vercel.
 - **Tasks:**

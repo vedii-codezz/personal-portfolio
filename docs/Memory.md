@@ -2,6 +2,26 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-10: Hero name with the photo in the letters
+- **Asked:** "BEDANTIKA MONDAL" in caps, heavy, with Vedii's landscape photo inside the letters in black and white, an entrance where lines rise out of masks while the photo settles from 1.15, a slow idle drift, optional pointer parallax, portrait beside it, GSAP.
+- **Vedii decided (2026-12-10):** no GSAP (Motion + CSS instead; GSAP isn't installed and would be a new dependency). The photo is a palette duotone, not grey: dark theme Rust to Rose, light theme Maroon to Tan, switched with the theme; no lotus-only colours.
+- **Brief vs repo:** the hero is `components/sections/Hero.tsx`; Next is 16.5.1; the classes `.hero-composition`, `.headline-mask`, `.portrait-frame`, `TextScramble` and the `portfolio:ready` flow don't exist. The entrance is tied to the existing reveal (`--reveal`, step 4). There's no `typecheck` script, so `npx tsc --noEmit` was run instead.
+- **Docs updated before code:** Design (Hero name), Motion (Hero name, reduced motion), Rules (Hero name photo), Content, Phases.
+- **Decisions:**
+  - **Pre-rendered duotones with `background-clip: text`** (`landscape-dark.webp`, `landscape-light.webp`, 1600×900, about 27 KB each, statically imported for the hashed URL and the blur placeholder). Rejected: a CSS filter (it can't apply to only the clipped image), an SVG `<text>` mask (no responsive line wrapping), and a filter on the whole `<h1>` (recomputed every frame of the drift). The source `public/images/landscape.jpg` was re-saved without metadata (the original had iPhone, Instagram and a date; no GPS).
+  - Layers under each line: photo, blur placeholder, then `fg` as `background-color`, so the name is never invisible while loading or if the photo fails. Without `background-clip: text`, plain `fg`.
+  - Each line is its own `background-clip: text` span inside an `overflow: hidden` mask. The photo is 115% of the column wide; the first line shows the skyline lights (`--band: 38%`), the second the light shirt (70%).
+  - Size `clamp(3rem, 17cqi, 9rem)` in a container (the name column): "BEDANTIKA" measures 5.74em, so it fills 98% of the column at every width. The hero stacks below 1024px (was 768px), so tablets get the big name above the portrait.
+  - Entrance: line 1 rises over 0.6 to 0.7, line 2 over 0.64 to 0.74, and the photo zooms 1.15 to 1 over 0.6 to 0.8. Reversible; Skip jumps to the end. The name keeps its old opacity fade; its 16px rise was replaced by the mask rise.
+  - Drift: a registered `--drift` (15% to 85%, 40s, alternate) feeding `background-position`, which is a documented exception to "transform and opacity only". Pointer parallax is not built (optional).
+- **Checks** (dev server and production build, Chromium):
+  - 1440, 820 and 390px, both themes: no horizontal overflow; BEDANTIKA ends 14, 18 and 8px inside its column. Font size 97, 120 and 56px.
+  - Entrance: at reveal 0.64, line 1 was 55px down and line 2 still hidden; at 1 both were at 0.
+  - Reduced motion: no animation, no transform, size 115%, final positions.
+  - `tsc --noEmit`, lint and build pass.
+- **Not checked:** Safari and Firefox rendering of the clipped name (Chromium only this time); Lighthouse.
+- **Open questions:** dark-theme legibility. Rust shadows on Maroon are about 1.5:1, so dark parts of the photo make letter edges weak (the B, D and M on the left). Options: brighten the midtones of the dark duotone (same end stops), or move the bands. The original `LandscapeImage.JPG` is still in the project root (untracked) for Vedii to delete.
+
 ## 2026-12-10: Theme toggle lotus bloom
 - **Asked:** replace the theme-toggle colour ease with a lotus-bloom reveal from the toggle's centre (two petal rings, organic edge, a ripple ring ahead), View Transitions with a WAAPI-animated mask, a clip-path fallback, reduced motion instant, no dependency, under 3 KB gzip.
 - **Docs updated before code:** Motion (Interaction: theme bloom; timing table; reduced motion; budgets), Design (Theme), Rules (Theme bloom), Phases, Architecture.
@@ -544,6 +564,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-10: Commit "feat: hero name with the landscape photo in the letters".
 - 2026-12-10: Commit "feat: lotus-bloom theme transition" (waiting for Vedii's review).
 - 2026-12-09: Commit "feat: glowing pearl at the lotus orbit centre" (pushed after Vedii's OK on the 3-frame strip).
 - 2026-12-09: Commit "feat: lotus burst into a scroll-linked orbit, smooth petals" (pushed after Vedii's OK on the 6-frame strip).

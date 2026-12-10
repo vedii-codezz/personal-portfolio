@@ -241,6 +241,69 @@ html[data-theme="dark"] .theme-icon-sun {
   display: block;
 }
 
+/* Hero name: the landscape duotone inside the letters (docs/Design.md, "Hero name"). The photo URLs come from
+   Hero.tsx (--photo-dark, --photo-light); each line shows its own band. fg underneath, and plain fg text where
+   background-clip: text is unsupported. Rise and zoom are in the landing-stage rules; the drift is below. */
+.hero-name {
+  --zoom: 1;
+  font-size: clamp(3rem, 17cqi, 9rem); /* "BEDANTIKA" is 5.74em wide: 17cqi fills 98% of the column */
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  color: var(--color-fg);
+}
+.hero-line,
+.hero-line > span {
+  display: block;
+}
+.hero-line {
+  overflow: hidden; /* the mask each line rises out of */
+  padding-block: 0.04em;
+}
+@property --drift {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .hero-line > span {
+    color: transparent;
+    background-color: var(--color-fg);
+    background-image: var(--photo-light);
+    background-repeat: no-repeat;
+    background-size: calc(var(--zoom) * 115%) auto;
+    background-position: var(--drift) var(--band);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .hero-line:first-child > span {
+    --band: 38%; /* the skyline lights */
+  }
+  .hero-line:last-child > span {
+    --band: 70%; /* the light shirt */
+  }
+  :root[data-theme="dark"] .hero-line > span {
+    background-image: var(--photo-dark);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .hero-line > span {
+      background-image: var(--photo-dark);
+    }
+  }
+}
+@keyframes hero-drift {
+  from {
+    --drift: 15%;
+  }
+  to {
+    --drift: 85%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-line > span {
+    animation: hero-drift 40s ease-in-out infinite alternate;
+  }
+}
+
 /* ------------------------------------------------------------------
    Backdrops (components/illustrations/backdrops.tsx; docs/Design.md)
    ------------------------------------------------------------------ */
@@ -502,8 +565,18 @@ html:is([data-intro="reveal"], [data-intro="done"]) {
     & .lotus-crown {
       opacity: 0;
     }
-    & :is(.intro-name, .intro-text) {
+    & .intro-text {
       transform: translateY(calc((1 - var(--k)) * 16px));
+    }
+    /* hero name: each line rises out of its mask; the photo inside settles from 1.15 */
+    & .hero-name {
+      --zoom: calc(1.15 - 0.15 * clamp(0, (var(--reveal, 1) - 0.6) / 0.2, 1));
+    }
+    & .hero-line:first-child > span {
+      transform: translateY(calc((1 - clamp(0, (var(--reveal, 1) - 0.6) / 0.1, 1)) * 105%));
+    }
+    & .hero-line:last-child > span {
+      transform: translateY(calc((1 - clamp(0, (var(--reveal, 1) - 0.64) / 0.1, 1)) * 105%));
     }
   }
   /* step 4: the portrait stays hidden until the pearl bursts, then forms from the burst point (--px, --py):

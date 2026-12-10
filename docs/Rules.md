@@ -57,6 +57,10 @@
 - Never leave the page half-themed: every path (View Transition, lotus-veil fallback, error) ends with the new theme applied.
 - No dependency; under 3 KB gzip. Animate only mask, clip-path and opacity. Reduced motion: instant.
 
+## Hero name photo (2026-12-10)
+- The heading is real text (`<h1>`, accessible name "Bedantika Mondal"); the photo is only its background. It must stay readable when the photo is missing (solid `fg` underneath) and without `background-clip: text`.
+- The photo's colours are the duotone stops in Design.md; images under 50 KB each, pre-rendered (no runtime filter), and no metadata in any image file.
+
 ## SEO (required)
 - Unique `<title>` and meta description. Open Graph and Twitter card tags.
 - No structured data (JSON-LD): Vedii wants only the invisible link-preview basics, title and description (2026-12-09).

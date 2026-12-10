@@ -1,8 +1,17 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import { CornerLotus } from "@/components/illustrations/backdrops";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { site } from "@/content/site";
+import photoDark from "@/public/images/landscape-dark.webp";
+import photoLight from "@/public/images/landscape-light.webp";
+
+// The two duotones of Vedii's landscape photo fill the name (docs/Design.md, "Hero name"); the blur placeholder
+// sits under each until it loads, and solid fg under both.
+const photo = (img: typeof photoDark) => `url(${img.src}), url(${img.blurDataURL})`;
+const nameStyle = { "--photo-dark": photo(photoDark), "--photo-light": photo(photoLight) } as CSSProperties;
+const [firstName, ...rest] = site.fullName.split(" ");
 
 // The loading page reveals this by scroll: .intro-wrap adds 150svh of scroll while .intro-stage is pinned,
 // and the intro-* parts fade in from --reveal (app/globals.css, "Loading page"). They stay at opacity 1
@@ -16,11 +25,16 @@ export function Hero() {
             <CornerLotus className="w-full" />
           </div>
         </div>
-        <Container className="grid items-center gap-12 md:grid-cols-12 md:gap-16">
-          <div className="md:col-span-7">
+        <Container className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="@container lg:col-span-7">
             {/* tabIndex -1: the loading page moves focus here when it closes */}
-            <h1 id="hero-title" tabIndex={-1} className="intro-name font-heading text-hero font-semibold text-fg outline-none">
-              {site.fullName}
+            <h1 id="hero-title" tabIndex={-1} style={nameStyle} className="hero-name intro-name font-heading font-bold uppercase outline-none">
+              <span className="hero-line">
+                <span>{firstName}</span>
+              </span>{" "}
+              <span className="hero-line">
+                <span>{rest.join(" ")}</span>
+              </span>
             </h1>
             <div className="intro-text mt-6 space-y-4">
               <p className="text-lead text-muted italic">{site.nameLine}</p>
@@ -34,15 +48,15 @@ export function Hero() {
               </div>
             </div>
           </div>
-          <div className="intro-portrait md:col-span-5">
+          <div className="intro-portrait lg:col-span-5">
             {/* The file is uncropped 9:16; the 4:5 frame shows face and shoulders via object-position. */}
-            <div className="mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-md border border-line bg-surface md:max-w-none">
+            <div className="mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-md border border-line bg-surface lg:max-w-none">
               <Image
                 src="/images/profile.jpg"
                 alt="Portrait of Bedantika Mondal"
                 width={675}
                 height={1200}
-                sizes="(min-width: 768px) 430px, 384px"
+                sizes="(min-width: 1024px) 430px, 384px"
                 preload
                 className="h-full w-full object-cover object-[50%_18%]"
               />

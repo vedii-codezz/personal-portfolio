@@ -46,6 +46,13 @@ Steps 1 to 5 below are the loading-to-hero sequence (reworked by Vedii 2026-12-1
 - **Reduced motion (`still`):** coloured SVG lotus still, prompt visible at once. Input goes straight to `reveal`: no burst, orbit, pearl, descent or sparks; a plain scroll-linked cross-fade into the hero (no transforms) and the portrait fades in at the end of the stage (0.8 to 0.98).
 - **SVG fallback** (no WebGL, no OffscreenCanvas, low power): the same five steps. The SVG petals burst and orbit; the pearl is the DOM pearl from the burst on (fades in 0.6s at the lotus centre, follows the pointer with the same spring and freeze, then the same descent and burst). No JS: no overlay, the hero and portrait are simply visible.
 
+## Hero name (2026-12-10)
+- **Entrance (part of step 4, scroll-linked from `--reveal`):** each line rises out of its own mask: "BEDANTIKA" over 0.6 to 0.7 of the stage, "MONDAL" over 0.64 to 0.74 (translateY 105% to 0). The photo inside settles from scale 1.15 to 1 over 0.6 to 0.8. Reversible with the scroll; Skip jumps to the end.
+- **Idle:** the photo drifts very slowly inside the letters (left to right and back, 40s per pass, ease-in-out, looping): a registered custom property animated in CSS, feeding `background-position`.
+- **Pointer parallax:** not built (it was optional); the drift alone carries the motion.
+- **Exception to "transform and opacity only":** the drift and the scale animate `background-position` and `background-size` of the two name lines (a repaint of the two text lines, no layout).
+- **Reduced motion:** no rise, drift or scale; the final state at once. No JS: the final state.
+
 ## Scroll behaviour
 The page is one continuous scroll. Scroll-linked effects use Motion `useScroll` / `useTransform` and animate only transform and opacity (plus `pathLength` for line drawings). They follow the scroll in both directions: nothing is gated behind a click.
 
@@ -91,6 +98,7 @@ Do not animate: layout properties (width, height, top, left), box-shadow, or fil
 
 ## Reduced motion
 When `prefers-reduced-motion: reduce`:
+- Hero name: the photo-filled name in its final state, no rise, scale or drift.
 - Theme toggle: instant swap, no bloom or ripple.
 - Loading page (`still`): the coloured SVG lotus still, with the prompt and Skip; no burst, orbit, pearl or portrait burst; the hero reveal is a plain scroll-linked cross-fade and the portrait fades in at the end of the stage. three.js is never loaded.
 - Stroke draws render fully drawn (static): alpona dividers, the vine and the lotuses.

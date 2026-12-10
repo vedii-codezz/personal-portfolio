@@ -104,7 +104,7 @@ Mixes are `color-mix(in srgb, …)`, so the numbers are exact. "On grain" is the
 ### Scale (base 16px; tokens in `app/globals.css`)
 | Token | Font | Size / line-height | Weight |
 |---|---|---|---|
-| `text-hero` | Cormorant | clamp(3rem, 8vw, 6rem) / 1.0 | 600 |
+| `text-hero` | Cormorant | clamp(3rem, 8vw, 6rem) / 1.0 | 600 (the hero name itself: see "Hero name: photo in the letters") |
 | `text-h2` | Cormorant | clamp(2.25rem, 4.5vw, 3.5rem) / 1.1 | 600 |
 | `text-h3` | Cormorant | 1.75rem / 1.2 | 600 |
 | `text-lead` | Lora | 1.375rem / 1.6 | 400 |
@@ -184,6 +184,13 @@ The loading pearl carries the visitor from the lotus to the portrait (timing in 
 - **Burst:** a soft flash (radial `--pearl-glow` to transparent, about 3× the pearl), one thin ring (1.5px border) and 12 sparks (10×3px, along their path), both in `--pearl-spark` (light: the Rust-Gold glow mix, so they read on Rose; dark: Gold). All decorative, `aria-hidden`, inside the loading overlay, removed at `done`.
 - **Portrait forming:** a soft radial mask (opaque from the centre to `--pm`, fading over the next 25%) centred on the burst point grows past the box while the portrait fades in. At `done` the mask is `none`: the portrait ends fully visible and unmasked, its space reserved throughout (no layout shift).
 - No pearl anywhere after the hero reveal.
+
+## Hero name: photo in the letters (2026-12-10)
+- "BEDANTIKA MONDAL" in caps (CSS `uppercase`; the text stays "Bedantika Mondal" for the accessible name), Cormorant Garamond 700, two lines (first name, last name), line-height 0.9. Sized to its column with container units (`clamp(3rem, 17cqi, 9rem)`; "BEDANTIKA" is 5.74em wide, so it fills 98% of the column), so "BEDANTIKA" never overflows; at 1024px and up the name sits left and the portrait right, below that the name stacks above the portrait.
+- **Fill:** Vedii's landscape photo (night skyline), pre-rendered as a palette duotone, fills the letters with `background-clip: text` (each line shows its own band of the photo). Stops (Vedii, 2026-12-10), switched with the theme: dark theme Rust (shadows) to Rose (highlights); light theme Maroon to Tan. Never the lotus-only colours, never true grey. The colour portrait beside it stays untouched: monochrome type and colour portrait read as a pair.
+- **Why pre-rendered:** a CSS filter can't apply to just the clipped image, an SVG `<text>` mask can't wrap lines responsively, and a filter on the whole heading would be recomputed every frame of the drift. Two WebP files (`public/images/landscape-dark.webp`, `-light.webp`, 1600×900, about 27 KB each) render the same in Chrome, Safari and Firefox. The source is `public/images/landscape.jpg`, saved with no metadata.
+- **Fallbacks:** a `background-color` of `fg` sits under the photo, so the name is solid `fg` until the photo loads (the tiny blur placeholder shows first) or if it fails. Without `background-clip: text` support, the name is plain `fg` text.
+- **Legibility:** the dark-theme shadows (Rust) are close to Maroon, so each line is aimed at a bright band of the photo: the first at the skyline lights (`--band: 38%`), the second at the light shirt (70%). Checked on screenshots in both themes.
 
 ## Backdrops (added 2026-12-10)
 Original artwork in our own SVG, after the mood of hand-painted Indian lotus illustration (a warm parchment page, a lotus-and-vine frame, corner lotuses on stems, soft watercolour lotuses). Nothing copied or traced. All decorative: `aria-hidden`, `pointer-events: none`, behind content, never under text beyond the grain's alpha, each SVG under 20 KB, no image files, both theme colourways from tokens.

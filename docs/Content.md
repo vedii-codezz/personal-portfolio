@@ -30,7 +30,7 @@ No click-to-reveal, carousels, tabs, flip cards or modals: everything is readabl
 - **Scroll progress:** thin Petal Dust line at the very top (see `Motion.md`)
 
 ## Hero
-- **Heading:** Bedantika Mondal (Cormorant Garamond 600, `text-hero`)
+- **Heading:** Bedantika Mondal, shown as "BEDANTIKA MONDAL" (CSS caps, Cormorant Garamond 700, photo in the letters; Design.md)
 - **Line under it:** Vedii · creative developer
 - **Tagline (lead):** Built to think. Made to feel.
 - **Role line:** CSE student specializing in AI/ML.
