@@ -99,3 +99,12 @@
 - The active project is derived only from the scroll progress; chapter buttons and deep links scroll, they never set a separate state. No scroll hijacking, no forced snap.
 - Case-study text comes only from the README or Vedii's fields; an unknown field shows nothing in production. Team work keeps its "What the team built" label; Luma's planned features stay labelled planned.
 - The case study is a native modal `<dialog>` (focus moves in, Escape closes, focus returns, background inert). This is the one exception to "no modals" in `Architecture.md`.
+
+## Remaining sections (V2 Phase 03)
+- Every animation must communicate, orient or reveal (Bloom, Grow, Unfold, Drift). No autoplay loops and no constant motion: the Itera demo plays once and stops offscreen; Pengu loads only on request.
+- Creative Lab miniatures are demos, not claims: generated swatches may use any colour (OKLCH, made in the browser, never text); the site chrome stays on the palette. The Itera sort is our own small example. Pengu runs from its own live URL in a sandboxed iframe (`allow-scripts allow-same-origin`, `referrerpolicy="no-referrer"`), never copied.
+- Contact actions (email, Copy email, GitHub, LinkedIn) are never hidden, delayed or animated.
+- My Story facts, dates, scores, certificates and links are exactly as in Content.md.
+- "Used in:" is derived from `content/work.ts` by whole-word matches only; nothing hand-picked.
+- No percentage bars, skill levels or ratings anywhere.
+- `/type-specimen` stays out of production (`page.dev.tsx`, checked on the build output).

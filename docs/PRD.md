@@ -9,7 +9,7 @@ A single-page personal portfolio for Bedantika Mondal (Vedii), a creative develo
 3. **Hackathon judges**: need to understand what was built, the problem, and the result, fast.
 
 ## Goals
-1. Make the strongest work (5 selected projects, plus 2 minor projects and 1 fun one) easy to find and understand, each with a GitHub and a live link.
+1. Make the strongest work (5 selected projects, plus 3 Creative Lab projects) easy to find and understand, each with a GitHub and a live link.
 2. Tell a short, warm story of how Vedii got here (Education, Gemma buildathon, Hackrit).
 3. Feel distinctive without being loud. Editorial, calm, memorable.
 4. Load fast, work on mobile, and be readable by screen readers and search engines.
@@ -18,7 +18,7 @@ A single-page personal portfolio for Bedantika Mondal (Vedii), a creative develo
 - No blog, CMS or login in v1.
 - No terminal or cyberpunk styling.
 - No 3D carousels. WebGL only for the single lightweight 3D lotus on the loading page (Phase 8, approved 2026-12-09), under the 3D rules in `Rules.md`. No other 3D.
-- No tabs, carousels, click-to-reveal, accordions, flip cards or modals. The only clicks are links and buttons.
+- No tabs, carousels, click-to-reveal, accordions or flip cards. One modal: the Selected Work case study. The clicks are links and buttons (Creative Lab demo buttons only play demos).
 - No contact form.
 - Light and dark themes (added 2026-12-09) from one five-colour palette; default follows the system, a nav toggle overrides it and is remembered.
 - No GSAP: Motion (framer-motion) is the only animation library.
@@ -30,12 +30,11 @@ One page, in this order, each a full-height scroll chapter, linked from the stic
 1. **Loading page** (Phase 8, reworked again 2026-12-09): on every load, a pink overlay with a tiny pulsing ring; the 3D lotus appears as a bud, blooms, fills with colour and rests, then "Scroll To Load More". The first input bursts the petals around a small glowing pearl. Then a pinned landing stage: scrolling spins the petals along their own elliptical orbits, then the orbits widen and fade and the hero fades up (portrait last); Selected Work starts only after it. Skip from the first frame. The SVG lotus is only the fallback (no WebGL, no OffscreenCanvas, low-power, reduced motion). See `Motion.md`.
 2. **Hero**: "Bedantika Mondal", the line "Vedii · creative developer", the tagline, the role line, portrait, CTAs (View work, Contact).
 3. **Selected Work** (V2 Phase 02): 5 projects, in order Aptly, Veyra, Luma, Nikot-e-Metro, Finora, as a pinned cinematic gallery on desktop (real screenshot beside title, outcome, contribution and GitHub/Live; scroll switches projects; chapter buttons; a case-study panel) and as stacked cards on mobile, touch and reduced motion.
-4. **Minor Project Works**: a quieter section with Chroma Lab and Itera.
-5. **Fun**: Pengu, a short playful section with a link.
-6. **My Story**: 3 chapters on one long vine that draws as you scroll, one lotus per chapter.
-7. **Tech Stack**: 19 items in 4 labelled groups, all visible at once.
-8. **Contact**: "Have something in mind? Let's make it real." Email, GitHub, LinkedIn. No form.
-9. **Footer**: minimal, with back-to-top.
+4. **The Creative Lab** (V2 Phase 03): Chroma Lab, Itera and Pengu as cards with real miniatures (a palette generator, a sorting example, the real pet on request) and GitHub/Live links.
+5. **My Story**: 3 chapters with a sticky year on desktop and a golden vine that grows as you scroll, one bud per chapter.
+6. **Tech Stack**: 19 items in 4 editorial cards with line icons and "Used in" project names, all visible at once.
+7. **Contact**: "Have something in mind? Let's make it real." Email with a copy button, GitHub, LinkedIn. No form.
+8. **Footer**: minimal, with back-to-top.
 
 ## Success criteria
 - A recruiter reaches the contact links in 1 click from the hero. (Resume criterion returns with the resume.)

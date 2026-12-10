@@ -2,6 +2,76 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-10: V2 Phase 03, remaining sections (handbook pages 10 to 12)
+- **Asked:** The Creative Lab (replacing Minor Project Works), My Story simplified with a sticky year and a growing golden vine, Tech Stack as four cards with icons and "Used in", Contact copy-email, back-to-top and a final lotus bloom, hero recede and a golden line into Selected Work, `/type-specimen` out of production, no dev text in production. Same overrides; motion words Bloom, Grow, Unfold, Drift.
+- **Docs updated before code:** Content, Design, Motion (motion words, Lab, Story, Stack, Contact, transitions, reduced motion), Rules, PRD, Architecture, Phases.
+- **Built:**
+  - `CreativeLab` with `lab/ChromaMini`, `lab/IteraMini` and `lab/PenguMini`. Fun and Minor were merged into it; `MinorWorks`, `FunProject` and `PenguMark` were removed.
+  - `CopyEmail`.
+  - `StoryTimeline` rewritten.
+  - `StackMotif` now holds four line icons.
+  - `ScrollReveal` is now attribute-based: `data-reveal` plus the `rv-*` CSS classes.
+  - `usedIn()` in `content/stack.ts`, with a self-check of the matcher.
+  - Generic deep links after the loader, in `Preloader.finish()`.
+  - `.hero-recede`, `.work-line`, `.needs-js`.
+- **Pengu: the real pet in an iframe.** pengu-three-omega.vercel.app sends no X-Frame-Options or frame-ancestors (checked 2026-12-10). So "Meet Pengu" (or a tap on the poster) loads it in `<iframe sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer">`. No CSS fallback reaction was needed. The poster is a real capture of the live page (480×300 WebP, 1.6 KB, no metadata).
+- **Decisions:**
+  - "Used in" is whole-word matching only. Results:
+    - Languages → Finora, Itera
+    - Creative development → Aptly, Veyra, Luma, Chroma Lab
+    - AI/ML and backend → Aptly, Finora
+    - Tools and deployment → Aptly, Finora
+    - Not counted: Itera's "Motion" as "Framer Motion", and Finora's "multi-agent orchestrator" as "Multi-Agent Systems".
+  - Group labels renamed to the handbook's names: "Frontend and creative" → "Creative development", "Tools, data and deployment" → "Tools and deployment". The 19 items are unchanged.
+  - My Story:
+    - Every fact, date, score, certificate and link is unchanged.
+    - Removed: the sliding marker, the mobile sticky band and the dimming.
+    - The active milestone switches at its midpoint.
+    - Without the sticky column (mobile, reduced motion, no JS), each milestone shows its own year.
+  - **Bug fixed:** the loader's `html[data-intro=done] .lotus-petal` rule also caught the `LotusBud` petals, which then lost their rotation. LotusBud now uses its own `.bud-petal` class.
+  - Itera is our own 8-bar bubble sort, labelled as an example (about 10s). Chroma swatches are OKLCH demo colours made in the browser.
+  - The case-study dialogs (`ProjectCard`) stay the only modal.
+  - "Back to top" goes to `#main` (focus moves to the page start), and `#main` got the scroll margin, so it lands at 0.
+  - `/type-specimen`: already dev-only (`page.dev.tsx`); confirmed absent from the build routes and the HTML.
+- **Checks** (production, Chromium):
+  - **Keyboard:** 48 stops from the hero to the footer, in logical order. Each has the focus outline, is scrolled into view, and none is hidden. Tab leaves the page at the end (no trap). The case-study dialog closes on Escape and focus returns. The Pengu iframe takes focus when loaded.
+  - **Reduced motion:**
+    - No `data-reveal`; the Itera sort shows the sorted state (Play disabled, Replay available).
+    - Inline years, no sticky year, vine drawn.
+    - No work-line or recede animation; swatch transition 0s.
+  - **No JS:** all 3 Lab cards with their links, the poster, 19 chips, 4 "Used in" lines, the contact links. No `.needs-js` control shows, and no element has opacity 0.
+  - **Theme toggle mid-animation** (Stack draw, Contact frame and bloom, Itera mid-sort): each ends in its final state, and Itera keeps sorting.
+  - **Screens:** 390 and 1440 in both themes (screenshots below).
+  - **Deep links:** on a fresh load and after Skip, `#work`, `#story`, `#stack` and `#contact` land at 64px (1440 and 390). `#work-3` activates project 3. The nav links land at 64.
+  - **Interactions:**
+    - Itera plays in view and stops offscreen, ending sorted.
+    - Chroma changes the palette.
+    - Copy email shows "Copied" and the status "Email copied", then "Copy email" after 2s. The clipboard contents themselves couldn't be read back in this headless browser, even for a direct write.
+  - **Contrast:** the table is unchanged and enforced by lint (both themes, every body pair at least 4.5:1, light accent at least 3:1 as large text). New pairs:
+    - Inline year: `accent` at `text-h2` (large).
+    - "Used in" and the stack line: `muted` on `surface` (5.30 / 5.46).
+    - Itera bars: `deco` on `bg` (4.37 / 6.03, UI at least 3:1).
+    - The golden line is decoration.
+  - **Lighthouse mobile ×3:** light 98/99/99 and dark 99/99/99. Accessibility, best practices and SEO 100 in all six runs. CLS 0, TBT 39–73ms, LCP 2.2s.
+  - **First-load JS:** 168.1 KB brotli (166.8 before, +1.3 KB).
+  - **Fonts:** 210 KB (5 files) for the page. Opening a case study adds Lora's math and symbol subsets (46.5 KB) for the "→" arrows in the architecture text (Phase 02 content), which brings it to 256.5 KB, over the 250 KB budget. It was seen once without a dialog and couldn't be reproduced.
+  - **Frames at 390** (wheel scrolling over Lab, Story, Stack, Contact): p50 16.7ms, p95 16.8ms, 0 to 5 frames over 20ms per run.
+  - **Production HTML:** 0 "TODO", "ask Vedii", "draft from README", "from Vedii, confirm" or "type-specimen".
+- **Screenshots:** `.playwright-mcp/`:
+  - `v3-sheet-1440-dark.png` (Lab, Story, Stack, Contact, footer)
+  - `v3-sheet-1440-light.png`
+  - `v3-sheet-390-both.png` (dark top, light bottom)
+  - `v3-lab-pengu-live.png`
+  - `v3-hero-to-work.png` (recede and golden line)
+  - `v3-reduced-motion-story.png`
+- **Not checked:** Safari and Firefox (scroll-driven animations are missing in Firefox, so no recede or line growth there, which is the intended fallback), real phones and touch tapping, screen readers, and the clipboard contents.
+- **Open questions for Vedii:**
+  - The font budget when a case study is open: change the "→" in the architecture text to words, or accept it.
+  - Optional Pengu one-liner.
+  - Confirm the Chroma Lab and Itera summaries and stacks (drafts).
+  - Are the UI labels fine ("Generate palette", "Play"/"Pause", "Replay", "Meet Pengu", "Running from its live site.", "Copy email"/"Copied")?
+  - Plus every Phase 02 question (the list below in LAUNCH.md).
+
 ## 2026-12-10: V2 Phase 02, project exhibition (handbook Option B)
 - **Asked:** replace Selected Work with the pinned cinematic gallery, with real screenshots, a stacked-card fallback, a case-study panel and honest copy. Same overrides: strict palette, Motion not GSAP, no new dependencies, nothing invented.
 - **Real screenshots** (Playwright, public landing pages only, no logins, 2026-12-10; 1440×900 cover and 390×844 mobile, WebP, 11 to 42 KB, no metadata): **Aptly, Veyra, Luma, Finora.** **Nikot-e-Metro: placeholder "Screenshot coming".** Its live page is a labelled street map of one city, and the Rules forbid showing a location, so the capture was taken and not published. Luma's and Finora's captures show their own sample data (Luma's demo workspace; Finora's sample user "Robin"); the alt text says so.
@@ -614,6 +684,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-10: Commit "feat: V2 Phase 03 creative lab, story, stack, contact" (waiting for Vedii's review).
 - 2026-12-10: Commit "feat: V2 Phase 02 pinned project gallery" (waiting for Vedii's review).
 - 2026-12-10: Commit "feat: V2 Phase 01 essential fixes" (waiting for Vedii's review).
 - 2026-12-10: Commit "feat: hero name with the landscape photo in the letters".

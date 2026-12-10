@@ -23,7 +23,7 @@ export function Hero() {
   return (
     <div className="intro-wrap">
       <section aria-labelledby="hero-title" className="intro-stage relative isolate flex min-h-[calc(100svh-3rem)] items-center overflow-x-clip py-20 lg:py-28">
-        <Container className="grid items-center gap-16 lg:grid-cols-12">
+        <Container className="hero-recede grid items-center gap-16 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <p className="intro-text text-label font-semibold tracking-[0.14em] text-muted uppercase">{site.label}</p>
             {/* tabIndex -1: the loading page moves focus here when it closes */}

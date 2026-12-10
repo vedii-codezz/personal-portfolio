@@ -375,7 +375,8 @@ html[data-theme="dark"] .theme-icon-sun {
 
 /* Anchor jumps land below the sticky header. On the targets, not html's scroll-padding: with that,
    Chrome scrolled the page up ~450px whenever a header control got keyboard focus (V2 Phase 02). */
-main [id] {
+main [id],
+#main {
   scroll-margin-top: 4rem;
 }
 
@@ -813,10 +814,140 @@ html:is([data-intro="reveal"], [data-intro="done"]) {
   }
 }
 
-/* A focused link inside a half-revealed block must be fully visible (beats Motion's inline style). */
-.scroll-reveal:focus-within {
-  opacity: 1 !important;
-  transform: none !important;
+/* ------------------------------------------------------------------
+   Entrance reveals (ScrollReveal; docs/Motion.md "Reveal", V2 Phase 03). data-reveal="wait" hides, "in" plays
+   once; nothing is set without JS, with reduced motion or for blocks already in view. A block holding keyboard
+   focus shows at once. Steps: --i × 80ms.
+   ------------------------------------------------------------------ */
+[data-reveal="wait"]:not(:focus-within) {
+  & .rv-rise,
+  &.rv-rise {
+    opacity: 0;
+    transform: translateY(var(--rise, 20px));
+  }
+  & .rv-unfold {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(12px);
+  }
+  & .rv-draw {
+    stroke-dashoffset: 1;
+  }
+  & .rv-bloom {
+    transform: scale(0.85);
+  }
+  & .rv-bloom .bud-petal {
+    --p: 0;
+  }
+  & .rv-frame {
+    clip-path: inset(0 100% 100% 0);
+  }
+}
+.rv-draw {
+  stroke-dasharray: 1;
+}
+[data-reveal="in"] {
+  --rv-ease: cubic-bezier(0.215, 0.61, 0.355, 1);
+  & .rv-rise,
+  &.rv-rise {
+    transition:
+      opacity var(--dur, 0.4s) var(--rv-ease) calc(var(--i, 0) * 80ms),
+      transform var(--dur, 0.4s) var(--rv-ease) calc(var(--i, 0) * 80ms);
+  }
+  & .rv-unfold {
+    clip-path: inset(0);
+    transition:
+      clip-path 0.45s var(--rv-ease) calc(var(--i, 0) * 80ms),
+      transform 0.45s var(--rv-ease) calc(var(--i, 0) * 80ms);
+  }
+  & .rv-draw {
+    transition: stroke-dashoffset 0.5s ease-in-out calc(var(--i, 0) * 80ms);
+  }
+  & .rv-bloom,
+  & .rv-bloom .bud-petal {
+    transition: transform 0.9s var(--rv-ease);
+  }
+  & .rv-frame {
+    clip-path: inset(0);
+    transition: clip-path 0.7s var(--rv-ease);
+  }
+}
+
+/* Controls that need JS are hidden without it (the intro script sets html[data-intro] whenever JS runs) */
+html:not([data-intro]) .needs-js {
+  display: none;
+}
+
+/* ------------------------------------------------------------------
+   The Creative Lab, My Story, transitions (V2 Phase 03; docs/Design.md, docs/Motion.md)
+   ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  /* demo swatches (Chroma Lab): colour change, a documented exception to transform and opacity */
+  .chroma-swatch {
+    transition: background-color 250ms ease-out;
+  }
+  .itera-bar {
+    transition: transform 250ms cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+  .story-odo {
+    transition: transform 350ms cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+  .story[data-live] .bud-petal {
+    transition: transform 500ms cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+}
+.story-odo {
+  transform: translateY(calc(var(--n, 0) * -1 * var(--h, 1em)));
+}
+/* My Story buds: closed until their milestone is active (only when JS drives them) */
+.story[data-live] li:not([data-open]) .bud-petal {
+  --p: 0;
+}
+/* the sticky year: desktop with motion only; elsewhere each milestone shows its own year */
+.story-year {
+  display: none;
+}
+@media (min-width: 48rem) {
+  .story[data-live] .story-year {
+    display: block;
+  }
+  .story[data-live] .story-year-inline {
+    display: none;
+  }
+}
+
+/* Golden line into Selected Work: grows from the left as it scrolls in (CSS scroll-driven; drawn without support) */
+.work-line {
+  height: 2px;
+  background: var(--color-gold);
+  transform-origin: left;
+}
+:root[data-theme="dark"] .work-line {
+  height: 1px;
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* Hero recede: as the hero leaves after the loading page (or without JS), it scales back a little. Transform only. */
+@keyframes hero-recede {
+  to {
+    transform: translateY(-4%) scale(0.95);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .work-line {
+      animation: grow-x linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+    html:is(:not([data-intro]), [data-intro="done"]) .hero-recede {
+      animation: hero-recede linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
 }
 
 /* ------------------------------------------------------------------
@@ -844,7 +975,7 @@ html:is([data-intro="reveal"], [data-intro="done"]) {
   stroke-dashoffset: calc(1 - clamp(0, (var(--p, 1) - 0.3) / 0.7, 1));
 }
 
-.lotus-petal {
+.bud-petal {
   transform-box: fill-box;
   transform-origin: 50% 100%;
   transform: rotate(calc(var(--a) * (0.12 + 0.88 * var(--p, 1))));

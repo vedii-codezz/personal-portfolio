@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-/** Original five-petal lotus. Petals fan open with --p (globals.css .lotus-petal); unset --p = fully open. */
+/** Original five-petal lotus. Petals fan open with --p (globals.css .bud-petal); unset --p = fully open. */
 const petal = (h: number, w: number) => `M0 0C${-w} ${-h * 0.25} ${-w} ${-h * 0.7} 0 ${-h}C${w} ${-h * 0.7} ${w} ${-h * 0.25} 0 0Z`;
 
 // outer petals first so the centre petal sits on top
@@ -20,7 +20,7 @@ export function LotusBud({ className = "" }: { className?: string }) {
           <path
             key={p.a}
             d={petal(p.h, p.w)}
-            className={`lotus-petal ${p.a === 0 ? "fill-deco-2" : "fill-bg"}`}
+            className={`bud-petal ${p.a === 0 ? "fill-deco-2" : "fill-bg"}`}
             style={{ "--a": `${p.a}deg` } as CSSProperties}
           />
         ))}

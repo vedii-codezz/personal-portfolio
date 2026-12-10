@@ -1,6 +1,12 @@
 # Motion
 
-Motion is a supporting element, not decoration. Every animation must help the reader understand order or focus. Use Motion (framer-motion) for component animation and plain SVG stroke-dash for the alpona and lotus line drawings.
+Motion is a supporting element, not decoration. Every animation must communicate, orient or reveal. Use Motion (framer-motion) for component animation and plain SVG stroke-dash for the alpona and lotus line drawings.
+
+## Motion words (V2 handbook, 2026-12-10)
+- **Bloom:** opening and gentle scaling: the loader petals, the My Story buds, the final Contact lotus.
+- **Grow:** lines and vines: SVG paths, progress bars, the My Story vine, the golden line into Selected Work, the Tech Stack icons.
+- **Unfold:** masked reveals and layering: the hero name, the project media and titles, the Creative Lab cards.
+- **Drift:** ambient only, never constant distraction: the backdrop parallax.
 
 ## Loading page (Phase 8; burst then orbit since 2026-12-09)
 - **Plays on every load and reload.** The inline script (`components/motion/intro-script.ts`) runs before first paint: `history.scrollRestoration = "manual"`, scroll to 0, and sets:
@@ -63,6 +69,7 @@ The page is one continuous scroll. Scroll-linked effects use Motion `useScroll` 
   - **Scroll-linked (no easing):** the progress bar `scaleX(p)`; the active screenshot's parallax, `translateY` from +12px to −12px across its own fifth of the scroll.
   - **On each project change (CSS transitions, so a new change retargets any running one from where it is; nothing queues):** outgoing title slides to −105% (or +105% when scrolling back) inside its mask while the incoming comes from the other side, 0.55s; incoming screenshot `clip-path: inset(0 0 100% 0)` → `inset(0)` in 0.7s, on top, while the outgoing fades 1 → 0 in 0.6s; screenshot scale 1.04 → 1 over 0.8s; odometer digits roll in 0.35s (screen readers get "Project 2 of 5: Veyra" once per change); stage tint cross-fades 0.5s; the alpona ring turns 10° per project, 0.7s. The incoming info text (outcome, meta, actions, details) rises 24px and fades in 0.45s with a 0.06s stagger, and the outgoing hides in 0.2s. Easing for all: power3 out, `cubic-bezier(0.215, 0.61, 0.355, 1)`.
   - **Pointer (fine pointers only):** the screenshot frame tilts up to 2° towards the pointer and scales to 1.02; it returns in 0.25s on leave. Nothing needs hover.
+  - **Deep links to any section (V2 Phase 03):** on a fresh load, `#story`, `#stack`, `#contact` (any id except `#work-N`, which the gallery handles) are scrolled to once the loader sets `done`.
   - **Chapter buttons** scroll smoothly to that project's position (its fifth of `p`), so the active project follows the scroll like any other; there is no second state. A deep link `#work-3` scrolls to project 3's position in pinned mode, and to the card in the fallback: on a hash change at once, and on a fresh load once the loader has finished (`data-intro` becomes `done`; the loader still plays on every reload).
   - **Mode** is re-decided 200ms after any resize and on media-query changes (reduced motion is part of the query). If any card's info column doesn't fit the stage, the gallery stays with the stacked cards. Windows under 820px tall clamp each detail row to one line.
   - **Demo loop:** a project's `demo` video plays only while it is active (pinned) and pauses otherwise; in the fallback it has controls and never autoplays.
@@ -71,14 +78,25 @@ The page is one continuous scroll. Scroll-linked effects use Motion `useScroll` 
   - **Implementation (Phase 4):** `ScrollReveal` and `ScrollProgress` call Motion `useScroll` and write `opacity` / `transform` straight onto the element in a `scrollYProgress.on("change")` handler, instead of using `<motion.div>`. Same effect, but the full motion component would add about 36 KB gzip; this way Phase 4 adds about 5 KB. `lib/useMotionAllowed.ts` gates everything: styles are applied only after hydration and only without reduced motion. `.scroll-reveal:focus-within` forces full visibility when a link inside gets keyboard focus.
   - Keyboard: tabbing to a button scrolls it into view, which reveals it.
 - **Alpona dividers:** between the main sections, two mirrored `deco` arms (waves ending in curls, with dots) and a small `deco` lotus at the centre draw from 0% to 100% as the divider moves from 95% to 55% of the viewport height. The lotus draws first, then the arms grow outward. Scroll-linked, not time-based. The footer has one static alpona line with the preloader lotus at its centre.
-- **My Story timeline (Phase 5 step A):** one client component (`StoryTimeline`) runs a single `useScroll` on the chapter list (offset "start 55%" to "end 55%"), with the 55% line of the viewport as the "reading line".
-  - The vine spine (`deco`, stretched SVG, `pathLength=1`) draws via `stroke-dashoffset` = 1 − progress, so its tip sits on the reading line.
-  - The lotus marker moves with `translateY` to the reading line, clamped to the list. Within the active chapter it opens from bud to bloom over the first 20% of the chapter and closes over the last 20% (it stays open in the last chapter). Petals use `rotate` via `--p`.
-  - The active chapter is the last one whose top has passed the reading line. It sets the big year and date range (opacity cross-fade, 300ms), the "01 / 03" counter, and the dimming of the other chapters (an instant colour swap to `muted`; colour is never animated). The progress bar under the counter is `scaleX` = progress.
-  - Reduced motion, no JS and before hydration: no marker, a small static open lotus at each chapter node, full vine, every chapter at full strength, year = chapter 1, counter "3 chapters".
+- **My Story (V2 Phase 03; replaces the Phase 5 timeline):** `StoryTimeline` runs one `useScroll` on the milestone list (offset "start 55%" to "end 55%").
+  - **Grow:** the vine (`pathLength=1`) draws with `stroke-dashoffset` = 1 − progress, scrubbed (no easing), so its tip sits on the 55% reading line. Mobile: the straight line draws the same way.
+  - **Active milestone:** the last one whose vertical midpoint has passed the reading line (the first one before that). The year changes when a milestone's midpoint passes the line.
+  - **Year (desktop):** an odometer: the column of years slides by one line in 0.35s (power3 out); the date range swaps the same way. "01 / 03" updates at once; the bar under it is `scaleX` = progress.
+  - **Bloom:** each milestone's bud opens (petal rotation, 0.5s) when the milestone becomes active and stays open; it closes again when scrolling back above it.
+  - **Reveal:** each milestone rises 20px and fades in over 0.4s, once, when 10% of it enters the viewport.
+  - **Reduced motion, no JS:** vine fully drawn, buds open, every milestone visible, each with its own year; no sticky year, no transitions.
+- **The Creative Lab (V2 Phase 03):**
+  - **Unfold:** the three cards open from the top (`clip-path: inset(0 0 100% 0)` → `inset(0)`) while rising 12px, 0.45s, 0.08s apart, once on entry.
+  - **Chroma Lab:** "Generate palette" (click, Enter, Space; on fine pointers also hovering the strip, once per entry, and focusing the button) makes a new palette; each swatch's `background-color` changes over 0.25s (a documented exception to transform and opacity: five small boxes). Reduced motion: instant.
+  - **Itera:** a bubble sort of eight bars, one step every 0.24s (a comparison, plus the swap when there is one; about 11s in all); swapped bars move with `transform` (0.25s). It plays once, when 60% of the miniature is visible, and pauses whenever it leaves the viewport (resuming when it returns, unless paused by the visitor). Pause and Play toggle; Replay restarts from the unsorted order. It never loops. Reduced motion and no JS: the sorted end state; Replay plays the steps without transitions.
+  - **Pengu:** nothing moves until "Meet Pengu"; then the real pet (its own page) runs in the iframe. No autoplay before that.
+- **Tech Stack (V2 Phase 03):** on first entry the cards rise 16px and fade (0.4s, 0.08s apart), each icon's strokes draw in over 0.5s (**Grow**), and the chips rise 8px and fade, 0.08s apart after their card. Once only. Reduced motion and no JS: all drawn and visible.
+- **Contact (V2 Phase 03):** on first entry the vine frame wipes in from the top-left corner (`clip-path`, 0.7s), the heading rises 24px and fades (0.5s), and the lotus blooms (petals open and it scales 0.85 → 1, 0.9s). The email, Copy email, GitHub and LinkedIn are never animated or hidden: usable from the first frame. "Copied" shows for 2s. Reduced motion and no JS: final state.
+- **Hero recede (V2 Phase 03):** after the loading page (`done`) or without JS, as the hero scrolls out its content scales to 0.95 and moves up 4% (CSS scroll-driven, `animation-timeline: view()`, exit range). Transform only, no fade. Browsers without scroll-driven animations and reduced motion: no recede.
+- **Golden line into Selected Work (V2 Phase 03, Grow):** `scaleX` 0 → 1 from the left while it enters the viewport (CSS scroll-driven, entry range). Without support or with reduced motion: drawn.
 - **Implementation (dividers):** `ScrollVar` (client) writes its own scroll progress into the CSS variable `--p`; CSS in `globals.css` ("Scroll-drawn line art") maps it to `stroke-dashoffset` (`.draw-path`, with `pathLength=1`), `opacity` (`.draw-dot`) and petal `rotate` (`.lotus-petal`). When `--p` is unset (no JS, reduced motion, before hydration) CSS treats it as 1: fully drawn, lotuses open. The story vine uses the same CSS classes but its own handler in `StoryTimeline`.
 - **Backdrop parallax (2026-12-10):** corner lotuses, vine frames and work washes drift with the scroll by at most ±12px (`translateY` only), with a CSS scroll-driven animation (`animation-timeline: view()`), so no JS and no main-thread work; browsers without it show them still. Off under reduced motion. The grain is fixed and never moves.
-- **Reveal:** text blocks fade in with a rise, once (entrance only, never scroll-linked). No re-trigger on scroll up.
+- **Reveal:** text blocks fade in with a rise, once (entrance only, never scroll-linked). No re-trigger on scroll up. `ScrollReveal` (V2 Phase 03) only sets `data-reveal` (`wait`, then `in`) on its block; CSS classes do the rest: `rv-rise`, `rv-unfold`, `rv-draw`, `rv-bloom`, `rv-frame`, each with an optional `--i` for 0.08s steps. A block already in view when the page hydrates is left alone; a block holding keyboard focus is shown at once.
 - **Hero text (V2 Phase 01):** the label, tagline, intro and actions enter once, when the landing stage passes 0.66 (or on Skip): 600ms fade and 16px rise. Scrolling back does not fade them. The name keeps its scroll-linked line rise inside the stage (heading, not body text).
 - **Navigation (V2 Phase 01):** the active-section underline moves instantly (no slide); the scrolled backdrop appears with a 150ms colour fade. Both are skipped under reduced motion (instant).
 
@@ -111,7 +129,8 @@ When `prefers-reduced-motion: reduce`:
 - Loading page (`still`): the coloured SVG lotus still, with the prompt and Skip; no burst, orbit, pearl or portrait burst; the hero reveal is a plain scroll-linked cross-fade and the portrait fades in at the end of the stage. three.js is never loaded.
 - Stroke draws render fully drawn (static): alpona dividers, the vine and the lotuses.
 - Backdrops are still (no parallax).
-- No vine animation. All three chapters visible at once and at full strength; year shows chapter 1; counter reads "3 chapters".
+- My Story: vine drawn, buds open, every milestone visible with its own year; no sticky year or counter.
+- Creative Lab: no unfold; swatches change instantly; Itera shows the sorted state (Replay steps without transitions). Tech Stack and Contact: final state, no draws or rises. No hero recede, golden line drawn.
 - Selected Work: the stacked cards in normal flow (no pin, parallax, tilt or transitions); every detail, screenshot and button visible.
 - No scroll-progress line.
 - No looping or autoplay motion anywhere.
@@ -144,6 +163,7 @@ Implement with one shared hook in `lib/` (reduced motion via Motion's `useReduce
   - Interactive pearl (2026-12-10): lazy 112.4 KB brotli (worker 111.0, host 1.4), under 120 KB; first-load 163.8 KB. Frames 60fps (p95 16.8ms) while moving the pointer at 390 and 1440px. Lighthouse mobile 97, 97, 94 against 91, 95, 95 for the previous commit in an interleaved A/B (noise about ±3).
 - Five-step reveal (2026-12-10; site pearl removed, step 4 added): first-load 190.5 KB gzip / 164.4 KB brotli, 1.1 KB smaller than with the site pearl (191.6 / 165.5) and 0.7 / 0.6 KB larger than before it (189.8 / 163.8). Lighthouse mobile ×3: light 96/99/97, dark 98/96/99; a11y 100, CLS 0, TBT 58–184ms.
 - Theme bloom (2026-12-10): JS +0.5 KB gzip net (the 200ms colour ease is gone), CSS block about 0.9 KB gzip (the two petal masks). Frames at 390px in Chromium: p95 16.8ms, one 33 to 50ms frame at the snapshot. Lighthouse mobile ×3: 98/99/99, a11y 100, CLS 0, TBT 50–106ms.
+- V2 Phase 03: see Memory.md (2026-12-10 entry) for Lighthouse, JS, fonts and frames.
 - V2 Phase 02 gallery (2026-12-10): first-load JS 166.8 KB brotli (165.2 before, +1.6 KB). Lighthouse mobile ×3: 98/99/99, a11y 100, best practices 100, SEO 100, CLS 0, TBT 30–108ms, LCP 2.2s (was 2.0s). Frames while wheel-scrolling the pinned gallery match a plain section scrolled the same way (p95 21.6–21.9ms against 21.7–22ms at 1440; about 21ms at 390, where the gallery is stacked; idle 16.7ms; the absolute numbers are inflated by Playwright's wheel injection). The parallax variable is written on the active screenshot only (on the root it restyled all five cards each frame and cost about 4ms at p95).
 - V2 Phase 01 (2026-12-10): Lighthouse mobile ×3: 99/99/99, a11y 100, best practices 100, SEO 100, CLS 0, TBT 59–103ms, LCP 2.0s. Fonts 210 KB.
 - Fonts: Cormorant woff2 is 116.6 KB (both styles). Lora is managed by `next/font/google`. Target total font weight under ~250 KB; measure in Phase 6.

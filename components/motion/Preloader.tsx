@@ -147,6 +147,10 @@ export function Preloader({ children }: { children: ReactNode }) {
       host = undefined;
       offScroll();
       listeners.forEach(([type, fn, opt]) => window.removeEventListener(type, fn, opt));
+      // A deep link on a fresh load (#story, #contact …) waited behind the loader; #work-N is WorkGallery's.
+      const id = decodeURIComponent(location.hash.slice(1));
+      const target = id && !/^work-\d$/.test(id) ? document.getElementById(id) : null;
+      if (target) requestAnimationFrame(() => target.scrollIntoView({ behavior: "instant" }));
     }
     const onScroll = (y: number) => {
       const p = Math.min(1, Math.max(0, y / revealEnd()));

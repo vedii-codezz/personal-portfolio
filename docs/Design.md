@@ -213,7 +213,7 @@ The loading pearl carries the visitor from the lotus to the portrait (timing in 
 Original artwork in our own SVG, after the mood of hand-painted Indian lotus illustration (a warm parchment page, a lotus-and-vine frame, corner lotuses on stems, soft watercolour lotuses). Nothing copied or traced. All decorative: `aria-hidden`, `pointer-events: none`, behind content, never under text beyond the grain's alpha, each SVG under 20 KB, no image files, both theme colourways from tokens.
 
 - **Parchment grain: removed (V2 Phase 01, 2026-12-10).** No texture may sit behind text.
-- **Vine frame:** a thin hand-drawn vine with small lotus blossoms and curling tendrils, `deco` vine and `deco-2` blossoms (light: Rust and Gold; dark: Gold and Tan). Full frame on desktop (`md` and up: four corner pieces joined by repeating vine edges), corner pieces only on mobile. On My Story and Contact.
+- **Vine frame (the golden border):** a thin hand-drawn vine with small lotus blossoms and curling tendrils, `deco` vine and `deco-2` blossoms (light: Rust and Gold; dark: Gold and Tan). Full frame on desktop (`md` and up: four corner pieces joined by repeating vine edges), corner pieces only on mobile. On My Story and Contact (on Contact it wipes in once, V2 Phase 03).
 - **Corner lotuses:** one large painterly lotus on a curved stem entering from the top-right of Contact (the hero's bottom-left one was removed in V2 Phase 01: its box reached under the hero text). Lotus colours with a gold seed pod, leaves in Rust and Tan (no green, no hands), and an `feTurbulence` + `feDisplacementMap` on the edges plus a soft blur wash for a watercolour look.
 - **Work wash: removed (V2 Phase 02).** The project screenshots are the focal point; florals stay in framing only (one alpona accent in the gallery).
 - **Shared defs:** gradients, filters and patterns live once in an always-rendered hidden SVG in the layout (never `display: none`, so references keep working while sections are hidden during the intro).
@@ -308,3 +308,31 @@ Stroke-draw on `stroke-dashoffset` (details and timing in `Motion.md`):
 - **Fallback cards:** media on top (full width), info below; on `lg` without pin (reduced motion): media 7 columns, info 5. All content and actions visible, nothing clamped, every control focusable, 44px targets, no hover dependency.
 - **Placeholder (no real capture):** the same 16:10 frame on `surface` with a dashed `line` border and the text "Screenshot coming" (`muted`), and screen-reader text saying no screenshot is available yet.
 - **Case study panel:** a native modal `<dialog>`, max 48rem wide, `bg` with a 1px `line` border, radius md, backdrop `color-mix(fg 45%, transparent)`. Heading = project title; sections as `h3` (`text-h3`); the desktop and mobile screenshots at the end; a "Close" button top-right (44px).
+
+## V2 Phase 03: remaining sections (handbook pages 10 to 12, 2026-12-10)
+Same overrides: the five colours plus the lotus-only four, Motion not GSAP, no dependencies, nothing invented.
+
+### Transition into Selected Work
+- The alpona divider between the hero and Selected Work is replaced by one thin golden line at the top of Selected Work: 1px on dark, 2px on light (Gold on Rose is decoration only, 1.24:1), the container width, growing from the left as it scrolls in (Motion.md).
+
+### The Creative Lab (replaces Minor Project Works and Fun)
+- Heading "The Creative Lab" (`SectionHeading`). Three cards in one row from `lg` (one column below), each an `article`: the miniature on top (a 16:10 visual and a control row under it, radius md, 1px `line` border, `bg` inside), then title (`text-h3`), summary (body), stack (`text-meta`, `muted`), and GitHub (link) and Live (link), always visible. The cards are `surface` with a 1px `line` border, radius md.
+- **Chroma Lab:** five equal swatches filling the miniature, with "Generate palette" (secondary button) under the strip. Swatch colours are demo content: OKLCH values made in the browser (not site colours, never text). The first palette (server) is a fixed OKLCH ramp.
+- **Itera:** eight bars on the miniature's floor (`deco`; the two being compared `fg`), with Pause (Play when paused) and Replay (secondary buttons, 44px). A screen-reader status says Sorting, Paused or Sorted.
+- **Pengu:** a real screenshot of the live page as the poster, with "Meet Pengu" (secondary button) in the row under it, like the other two cards; a tap or click on the poster does the same. Once pressed the poster is replaced by the live page in a sandboxed iframe of the same 16:10 size, and the row reads "Running from its live site."
+- Buttons that need JS exist only after hydration or are hidden without JS; the cards, text and links never depend on JS.
+
+### My Story (simplified)
+- Kept: the oversized year (Cormorant 600, `fg`), the milestones, the golden vine border (`VineFrame`).
+- Removed: the sliding lotus marker, the mobile sticky band and the dimming of inactive chapters (everything reads at full strength).
+- Body text: subtitles, bullets and links at the site's body size (`text-body`, 18 to 22px); titles `text-h3`.
+- **Desktop (motion allowed):** the left column is sticky (label, heading, the big year as an odometer, the date range, "01 / 03" and a short progress bar). The right column has the vine (wavy, `deco`: Gold on dark, Rust on light) and one lotus bud per milestone (`deco` strokes, `deco-2` centre petal: gold on light, tan on dark).
+- **Mobile, reduced motion and no JS:** one column. Each milestone shows its own year (Cormorant 600, `text-h2`, `accent`) above the date range; no sticky year. On mobile the vine is a straight 1px `deco` line on the left.
+
+### Tech Stack ("Tools I reach for.")
+- Four editorial cards (2 columns from `md`, 4 from `xl`; one below `md`): `surface`, 1px `line` border, radius md, padding 2rem. Each has its own Alpona-inspired line icon (48px, `deco`, 1.5px round strokes): Languages: two petal-curved chevrons around a bindu; Creative development: an unrolling curl with a leaf; AI/ML and backend: three bindu nodes joined by petal arcs; Tools and deployment: a lotus bud on a stem rising from a base line. Then the card title (`text-h3`), the chips (`Tag`), and "Used in: …" (`text-meta`, `muted`) when there is a match. No bars, percentages or levels.
+
+### Contact and footer
+- Kept: the heading, the vine frame (the golden border), the large serif email, GitHub and LinkedIn as large text links.
+- Added: "Copy email" (secondary button) beside the email; it reads "Copied" for 2s. The lotus above the heading is a five-petal `LotusBud` (64 to 80px) that blooms once.
+- Footer: "Back to top" with an up-arrow icon, a 44px link, focus outline as everywhere.

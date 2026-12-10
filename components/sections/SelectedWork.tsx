@@ -9,6 +9,8 @@ export function SelectedWork() {
   return (
     <section id="work" aria-labelledby="work-title" className="pt-16 md:pt-24">
       <Container className="pb-4">
+        {/* the golden line that introduces Selected Work; grows in as it scrolls into view (globals.css) */}
+        <div aria-hidden="true" className="work-line mb-12" />
         <SectionHeading id="work-title">Selected Work</SectionHeading>
       </Container>
       <WorkGallery titles={projects.map((p) => p.title)}>

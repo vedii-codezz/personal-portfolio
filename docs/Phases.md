@@ -165,6 +165,11 @@ Split into two steps on 2026-12-09.
 - Tasks: real Playwright screenshots of each public live page (1440×900 cover and 390×844, WebP under 120 KB) or a labelled "Screenshot coming" placeholder; optional demo loop support; the pinned gallery (Option B) with one scroll progress as the source of truth, progress bar, odometer, chapter buttons, "View all projects", transitions per `Motion.md`; stacked-card fallback (mobile, touch, reduced motion, no JS); case-study `<dialog>`; honest Finora and Luma copy.
 - **Done when:** pin start and release in both directions; progress and active index agree; flick, trackpad and wheel; resize; theme switch; deep link `#work-3`; keyboard only; reduced motion; 390px fallback; Lighthouse mobile ×3 (a11y 100, CLS 0, performance 95+); frame timing at 390 and 1440px; first-load JS change; a 6-frame strip of one transition; lint and build.
 
+## V2 Phase 03: remaining sections (Vedii's handbook pages 10 to 12, asked 2026-12-10)
+- Same overrides (strict palette, Motion not GSAP, no new dependencies, nothing invented). Motion words: Bloom, Grow, Unfold, Drift.
+- Tasks: The Creative Lab (Chroma Lab palette generator, Itera sorting example, Pengu poster then the real pet in a sandboxed iframe) replacing Minor Project Works and Fun; My Story simplified with a sticky year odometer, a scrubbed golden vine, buds that bloom, 20px/0.4s milestone reveals, one column on mobile, facts unchanged; Tech Stack as four cards with drawn line icons, staggered chips and derived "Used in"; Contact copy-email with "Copied", visible GitHub and LinkedIn, back-to-top, a final lotus bloom, a 0.7s frame wipe and 0.5s heading rise with actions never delayed; hero recede and a golden line into Selected Work; `/type-specimen` out of production; no dev text in production.
+- **Done when:** keyboard-only run, reduced motion, no JS, theme toggle mid-animation, 390 and 1440px in both themes, deep links to Work, Story, Stack and Contact, back-to-top; contrast table both themes; Lighthouse mobile ×3 in both themes (a11y, best practices and SEO 100, CLS 0, performance not under 95); first-load JS and font weight; frame timing at 390px; list of empty fields and missing media; lint and build.
+
 ## Phase 7: Deploy (launch checks run with Phase 6; the custom domain and final smoke test wait for Vedii)
 - **Goal:** Live on Vercel.
 - **Tasks:**

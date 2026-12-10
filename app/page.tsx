@@ -4,9 +4,8 @@ import { INTRO_SCRIPT } from "@/components/motion/intro-script";
 import { Preloader } from "@/components/motion/Preloader";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { Contact } from "@/components/sections/Contact";
-import { FunProject } from "@/components/sections/FunProject";
+import { CreativeLab } from "@/components/sections/CreativeLab";
 import { Hero } from "@/components/sections/Hero";
-import { MinorWorks } from "@/components/sections/MinorWorks";
 import { MyStory } from "@/components/sections/MyStory";
 import { SelectedWork } from "@/components/sections/SelectedWork";
 import { TechStack } from "@/components/sections/TechStack";
@@ -25,12 +24,9 @@ export default function Home() {
       <SiteHeader />
       <main id="main">
         <Hero />
-        <AlponaDivider />
         <SelectedWork />
         <AlponaDivider />
-        <MinorWorks />
-        <AlponaDivider />
-        <FunProject />
+        <CreativeLab />
         <AlponaDivider />
         <MyStory />
         <AlponaDivider />

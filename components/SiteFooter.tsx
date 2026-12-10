@@ -47,8 +47,11 @@ export function SiteFooter() {
               </li>
             ))}
             <li>
-              {/* "#top" scrolls to the top of the document by HTML spec, no element needed */}
-              <a href="#top" className={linkClass}>
+              {/* #main: scrolls to the top and moves the focus start there too */}
+              <a href="#main" className={`${linkClass} gap-2 rounded-sm border border-line px-3`}>
+                <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4">
+                  <path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
                 Back to top
               </a>
             </li>

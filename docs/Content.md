@@ -21,8 +21,8 @@ Warm, specific, short. Plain words. Avoid buzzwords such as "passionate develope
 - **LinkedIn:** https://www.linkedin.com/in/bedantikamondal2007/
 
 ## Section order (one long scroll)
-Hero → Selected Work → Minor Project Works → Fun (Pengu) → My Story → Tech Stack → Contact → Footer.
-No click-to-reveal, carousels, tabs, flip cards or modals: everything is readable by scrolling. The only clicks are links and buttons.
+Hero → Selected Work → The Creative Lab (Chroma Lab, Itera, Pengu) → My Story → Tech Stack → Contact → Footer (V2 Phase 03).
+No click-to-reveal, carousels or tabs: everything is readable by scrolling. The clicks are links and buttons, plus the case-study dialog (V2 Phase 02) and the Creative Lab's demo buttons (V2 Phase 03), which only play demos and never hide content.
 
 ## Header
 - **Skip link:** Skip to content
@@ -124,36 +124,39 @@ Field status labels:
 - **Architecture (the team's):** Intent router → orchestrator (plan, act, reflect) → seven deterministic specialist agents → rule-based judge → answer plus trace, which drives the Agent Theatre view. One Vercel Python function serves the API and the single-page app. (draft from README, confirm)
 - Copy rule: never say "I built Finora". Use "the team built", and keep the contribution line explicit.
 
-## Minor Project Works
-A quieter section after Selected Work: two compact entries (title, one-line summary, stack, GitHub and Live links). No sticky chapters.
+## The Creative Lab (V2 Phase 03; replaces "Minor Project Works" and "Fun: Pengu")
+- **Heading:** The Creative Lab
+- Three cards, each with a real visual miniature, the project's title, its summary, and GitHub and Live links that are always visible.
+- UI labels (written by Claude for the controls, not claims): "Generate palette", "Pause", "Play", "Replay", "Meet Pengu", "Running from its live site.", and the screen-reader status texts "Sorting", "Paused", "Sorted".
 
 ### Chroma Lab
 - **GitHub:** https://github.com/vedii-codezz/chromalab
 - **Live:** https://chroma-lab-lovat.vercel.app/
 - **Summary:** A colour lab: start from one colour, generate OKLCH tonal scales and harmonies, check contrast, and preview the palette in sample interfaces. (draft from README, confirm)
 - **Stack:** Next.js, TypeScript, Tailwind CSS, GSAP, Zustand, Culori. (draft from README, confirm)
+- **Miniature:** a strip of five swatches and the button "Generate palette". The swatches are demo content: random OKLCH palettes, not site colours.
 
 ### Itera
 - **GitHub:** https://github.com/vedii-codezz/itera
 - **Live:** https://itera-algo-visualizer.vercel.app/
 - **Summary:** An algorithm visualizer: step through sorting, search and Kadane's algorithm with synced pseudocode and explanations, or race two sorts side by side. (draft from README, confirm)
 - **Stack:** React, Vite, JavaScript, Tailwind CSS, Motion, SVG. (draft from README, confirm)
+- **Miniature:** eight bars sorted by a bubble sort (our own small example, not Itera's code), labelled "Sorting example (bubble sort)", with Pause and Replay.
 
-## Fun: Pengu
-A short, playful section with a link. Not a rebuild of the pet on this site.
+### Pengu
 - **Line:** A virtual pet that lives on a webpage.
 - **More copy:** TODO: ask Vedii (optional one-liner)
 - **GitHub:** https://github.com/vedii-codezz/virtual-pet-pengu
 - **Live:** https://pengu-three-omega.vercel.app/
-- **Visual:** small original line drawing of a penguin (`PenguMark`); no screenshot.
-- **Label above the title:** Fun project. **Buttons:** Live (primary), GitHub (secondary).
+- **Miniature:** a real screenshot of the live page as a static poster (`public/projects/pengu/poster.webp`, 480×300, 1.6 KB, captured 2026-12-10, no metadata; alt "Pengu, a small blocky penguin, standing on its dark page"). "Meet Pengu" loads the real pet from its live URL in a sandboxed iframe (the site allows framing; checked 2026-12-10: no X-Frame-Options or frame-ancestors).
 
 ## My Story
-A scroll timeline in our own style: sticky left column (desktop) or sticky band (mobile), a vine spine with chapters beside it. No chapter cards, no "Continued" control, no clicks needed. Chapters run forward in time so the vine grows. There is no separate Certificates section: certificates are plain links inside their chapter.
+A scroll timeline in our own style (V2 Phase 03): a sticky year column on desktop, a golden vine with a bud per chapter beside the chapters; one column on mobile with each chapter's year above it. No chapter cards, no "Continued" control, no clicks needed. Chapters run forward in time so the vine grows. There is no separate Certificates section: certificates are plain links inside their chapter.
 
 - **Label:** My Story
 - **Heading:** The journey so far.
-- **Counter:** "01 / 03" while scrolling; "3 chapters" without JS or with reduced motion.
+- **Counter:** "01 / 03" while scrolling (desktop, motion allowed); otherwise each chapter shows its own year and there is no counter.
+- **V2 Phase 03:** every fact, date, score, claim, certificate and link below is unchanged.
 
 All chapter facts were supplied by Vedii (2026-12-09) and carry a dev-only "from Vedii, confirm" tag. Nothing else is claimed.
 
@@ -181,11 +184,13 @@ All chapter facts were supplied by Vedii (2026-12-09) and carry a dev-only "from
 ## Tech Stack
 - **Heading:** Tools I reach for.
 
-Exactly 19 items in 4 labelled groups, all visible at once (no flipping, no hover-to-reveal). Each group has its own small alpona motif (one family: same ring and centre dot, a different petal pattern).
+Exactly 19 items in 4 editorial cards (V2 Phase 03), all visible at once (no flipping, no hover-to-reveal, no percentages or skill levels). Each card has its own Alpona-inspired line icon.
 - **Languages (6):** Python, JavaScript, HTML5, CSS3, C, Java
-- **Frontend and creative (3):** GSAP, Framer Motion, Spline
+- **Creative development (3):** GSAP, Framer Motion, Spline
 - **AI/ML and backend (5):** Generative AI, Gemini API, Multi-Agent Systems, NumPy, FastAPI
-- **Tools, data and deployment (5):** Git, GitHub, VS Code, Vercel, Kaggle
+- **Tools and deployment (5):** Git, GitHub, VS Code, Vercel, Kaggle
+
+**"Used in:"** under each card lists the projects (selected and Creative Lab) whose `stack` field in `content/work.ts` names one of the card's items as a whole word (case-insensitive; "Gemini API" matches "Google Gemini API", "Java" doesn't match "JavaScript", "Git" doesn't match "GitHub"). Computed at build, nothing guessed; a card with no match shows no line. Today: Languages → Finora, Itera; Creative development → Aptly, Veyra, Luma, Chroma Lab; AI/ML and backend → Aptly, Finora; Tools and deployment → Aptly, Finora. ("Motion" in Itera's stack is not counted as "Framer Motion", and Finora's "multi-agent orchestrator" is not counted as "Multi-Agent Systems": not the same words.)
 
 These are Vedii's skills. They don't change this site's own stack (no GSAP here).
 
@@ -195,12 +200,13 @@ These are Vedii's skills. They don't change this site's own stack (no GSAP here)
 ## Contact
 - **Heading:** Have something in mind? Let's make it real.
 - **Email (large serif mailto link):** bedantikamondal28@gmail.com
+- **Copy button (V2 Phase 03):** "Copy email"; after a copy it reads "Copied" for 2s (announced in an `aria-live` region). If the clipboard is unavailable, it reads "Copy failed" and the mailto link still works.
 - **Then (large text links):** GitHub https://github.com/vedii-codezz · LinkedIn https://www.linkedin.com/in/bedantikamondal2007/
-- Hover: Amaranth underline. One small lotus line drawing. No contact form.
+- Hover: accent underline. A lotus that blooms once on first entry. No contact form.
 
 ## Footer
 - A thin alpona line above it, echoing the preloader lotus.
-- Lotus mark, "© {year} Bedantika Mondal" (year computed at build or revalidation), social links (Email, GitHub, LinkedIn), "Back to top".
+- Lotus mark, "© {year} Bedantika Mondal" (year computed at build or revalidation), social links (Email, GitHub, LinkedIn), and a "Back to top" link with an up arrow (to `#main`, so focus moves back to the page start).
 
 ## Link-preview metadata (invisible; nothing visible on the page)
 - **Page title:** Bedantika Mondal · creative developer
@@ -214,4 +220,4 @@ These are Vedii's skills. They don't change this site's own stack (no GSAP here)
 - **Loading page skip:** Skip (jumps to the end of the hero reveal)
 - **Theme toggle (aria-label, not visible):** "Dark theme" (pressed when dark). Labels written by Claude for accessibility; Vedii to confirm.
 - (The old "Loading" screen-reader label is gone: the prompt and Skip are the overlay's only accessible content.)
-- **Alt text rule:** every image gets alt text from this file. Project visuals are decorative illustrations (`alt=""`) or labelled placeholders.
+- **Alt text rule:** every image gets alt text from this file. Project screenshots have descriptive alt text; a missing one is a labelled placeholder.
