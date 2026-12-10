@@ -47,3 +47,7 @@ next-env.d.ts
 # certificate originals (Canva exports with hidden metadata): site copies live in public/certificates/
 /Buildaton Certificate.png
 /Hackrit Certificate.png
+
+# local-only files: Vedii's design review PDFs and the original landscape photo (never commit)
+docs/*.pdf
+LandscapeImage.JPG
