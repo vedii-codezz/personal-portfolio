@@ -91,3 +91,11 @@
 - Checked at mobile and desktop widths.
 - Keyboard pass and reduced-motion pass.
 - `docs/Memory.md` updated.
+
+## Selected Work gallery (V2 Phase 02)
+- Only real screenshots of public pages (no logins) or a labelled "Screenshot coming" placeholder. Never a made-up interface or cover. Images are WebP, under 120 KB, no metadata, with alt text and fixed dimensions; the first project's image is not lazy-loaded.
+- No screenshot may show a location (so Nikot-e-Metro's map is not published).
+- The pinned layout is an enhancement of semantic HTML cards; with no JS, touch, small screens or reduced motion, the cards are the page. Actions (GitHub, Live) are always visible, never behind an animation or hover.
+- The active project is derived only from the scroll progress; chapter buttons and deep links scroll, they never set a separate state. No scroll hijacking, no forced snap.
+- Case-study text comes only from the README or Vedii's fields; an unknown field shows nothing in production. Team work keeps its "What the team built" label; Luma's planned features stay labelled planned.
+- The case study is a native modal `<dialog>` (focus moves in, Escape closes, focus returns, background inert). This is the one exception to "no modals" in `Architecture.md`.

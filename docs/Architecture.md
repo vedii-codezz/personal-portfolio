@@ -37,7 +37,7 @@ personal-portfolio/
 │   ├── HeaderState.tsx      # client: scrolled backdrop and active-section link (IntersectionObserver)
 │   ├── SiteFooter.tsx       # lotus mark, year, social links, back to top
 │   ├── motion/              # Preloader (+ intro-script.ts), ScrollProgress, ScrollReveal, ScrollVar, StoryTimeline
-│   ├── sections/            # Hero, SelectedWork + WorkChapter, MinorWorks, FunProject, MyStory, TechStack, Contact
+│   ├── sections/            # Hero, SelectedWork + ProjectCard + WorkGallery, MinorWorks, FunProject, MyStory, TechStack, Contact
 │   ├── typography/          # OrnamentedHeading: DEFERRED, kept unused
 │   ├── illustrations/       # lotus.ts, LoadingLotus (5-layer SVG lotus of the loading page), LotusBud, AlponaDivider, StackMotif, ProjectMark, PenguMark
 │   └── three/               # lotus-host.ts (lazy, main thread), lotus.worker.ts (Web Worker, the only file importing three)
@@ -67,7 +67,7 @@ Scaffold facts (Phase 1): Next.js 16.5.1, React 19.3.1, Tailwind CSS 4.3.3, Moti
 Single route `/`. Order top to bottom:
 1. Loading page (`Preloader`: full screen, every load, Skip from the first frame; burst; then the hero's pinned landing stage: a scroll-linked petal orbit that releases into the hero; never without JS)
 2. Hero
-3. Selected Work (five tall project chapters)
+3. Selected Work (pinned gallery on desktop, stacked cards elsewhere)
 4. Minor Project Works (quieter: Chroma Lab, Itera)
 5. Fun (Pengu, short, with a link)
 6. My Story (one long vine, three lotus chapters)
@@ -75,7 +75,7 @@ Single route `/`. Order top to bottom:
 8. Contact (no form)
 9. Footer (minimal, back-to-top)
 
-**One long, continuous scroll.** The main sections are full-height chapters (`min-h-svh`); Minor, Fun and the footer may be shorter. No tabs, carousels, click-to-reveal, flip cards or modals: the only interactions are links and buttons. Navigation: a slim sticky header with anchor links to each section, plus a thin scroll-progress line at the top. No multi-page routing in v1.
+**One long, continuous scroll.** The main sections are full-height chapters (`min-h-svh`); Minor, Fun and the footer may be shorter. No tabs, carousels, click-to-reveal or flip cards; the one modal is the Selected Work case-study `<dialog>` (V2 Phase 02). Navigation: a slim sticky header with anchor links to each section, plus a thin scroll-progress line at the top. No multi-page routing in v1.
 
 Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noindex`. Shows the headings and compares body fonts. **Dev only** (Phase 6): the file is `page.dev.tsx`, and `next.config.ts` adds the `dev.tsx` page extension only outside production, so `next build` doesn't include the route.
 
@@ -90,13 +90,14 @@ Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noi
 | `lotus.worker.ts` | `lotus-host.ts` (`new Worker`) | The three.js scene on an OffscreenCanvas: five layers of smooth, opaque, cupped ovate petals (own mesh each, own orbit ellipse and tumble), no outlines, stamen crown, pearl glow sprite; software-GL and frame-time checks; timeline from `ready`: bloom, fill (shader uniform), rest; burst, then a scroll-driven orbit with idle drift; disposes geometries, materials and renderer |
 | `pearl-burst.ts` | `Preloader` (from the burst) | Step 4 (2026-12-10): the DOM pearl (handover from the 3D pearl's posted screen position, or the SVG lotus centre with its own pointer follow), the S-curve descent to the portrait (rect read at runtime), swell, `data-burst` toggle (CSS burst and portrait mask, reversible), removed at `done` |
 | `ScrollProgress` | `page.tsx` | Fixed 2px Petal Dust line, `scaleX` from Motion `useScroll()`. Hidden with reduced motion |
-| `SelectedWork` | `page.tsx` | Section heading + one `WorkChapter` per project in `content/work.ts` |
-| `WorkChapter` | `SelectedWork` | One tall project section: sticky number + title; details, visual (abstract illustration or labelled placeholder, no fake screenshots) and GitHub / Live buttons wrapped in `ScrollReveal` |
+| `SelectedWork` | `page.tsx` | Server. Section heading, `WorkGallery` around one `ProjectCard` per project, and the plain "All projects" list |
+| `ProjectCard` | `SelectedWork` | Server. One `<article id="work-N">`: real screenshot (or "Screenshot coming"), chapter marker, masked title, outcome, meta, status chip, GitHub / Live, the compact details and the case-study `<dialog>` |
+| `WorkGallery` | `SelectedWork` | Client. Decides pinned vs stacked (media query, reduced motion, fonts ready); one Motion `useScroll` → active index (synchronous DOM writes), progress bar, odometer, chapter buttons, parallax, tilt, deep links, demo play/pause, case-study open buttons |
 | `MinorWorks` | `page.tsx` | Two compact entries from `content/work.ts` (summary, stack, GitHub, Live) |
 | `FunProject` | `page.tsx` | Pengu: a line, a small illustration and links. No rebuild of the pet |
-| `ScrollReveal` | `WorkChapter`, `MinorWorks`, `FunProject` | Motion `useScroll` on its own element → opacity + translateY, written directly to the element's style (no `motion.div`). Static (fully visible) before hydration, without JS and with reduced motion |
+| `ScrollReveal` | `MinorWorks`, `FunProject` | One-shot IntersectionObserver entrance (opacity + translateY, 600ms) for blocks starting below the fold. Static (fully visible) before hydration, without JS and with reduced motion |
 | `FieldText` | Work sections | Renders a `content/work.ts` field: drafts get a dev-only "draft from README, confirm" tag, and unknown fields a dev-only TODO (omitted in production) |
-| `ProjectMark`, `PenguMark` | `WorkChapter`, `FunProject` | Original decorative line art (alpona-style petals per project; a small penguin). `aria-hidden` |
+| `PenguMark` | `FunProject` | Original decorative line art (a small penguin). `aria-hidden`. (`ProjectMark` was removed in V2 Phase 02: real screenshots replaced it) |
 | `MyStory` | `page.tsx` | Server wrapper: section, label and heading; renders `StoryTimeline` |
 | `StoryTimeline` | `MyStory` | Client: sticky year / date / counter (left column, or mobile band), vine spine, sliding `LotusBud` marker, three chapters from `content/story.ts`. One `useScroll`; static full state without JS or with reduced motion |
 | `LotusBud` | `StoryTimeline` | Original five-petal lotus; petals open with `--p` (unset = open) |
@@ -104,7 +105,7 @@ Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noi
 | `BackdropDefs` | `layout.tsx` | One hidden, always-rendered SVG with the shared backdrop gradients, filters and vine patterns (2026-12-10) |
 | `PaperGrain` | `layout.tsx` | Fixed parchment grain behind content: two token-tinted layers masked by a tiny tiling feTurbulence |
 | `VineFrame` | `MyStory`, `Contact` | Vine border: full frame from `md`, corner pieces on mobile |
-| `CornerLotus` | `Hero`, `Contact`, `WorkChapter` (as the faint wash) | Painterly lotus on a stem with watercolour edges; CSS scroll-driven parallax |
+| `CornerLotus` | `Contact` | Painterly lotus on a stem with watercolour edges; CSS scroll-driven parallax |
 | `TechStack` | `page.tsx` | 4 labelled groups from `content/stack.ts`, all visible, each with a `StackMotif` |
 | `Contact` | `page.tsx` | Heading, large serif mailto email, GitHub, LinkedIn, a lotus line drawing. No form |
 | `SiteFooter` | `page.tsx` | Static alpona line with the preloader lotus, lotus mark, © year (cached, `"use cache"`) + full name, Email / GitHub / LinkedIn, back-to-top (`#top`) |

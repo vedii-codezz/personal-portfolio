@@ -29,7 +29,7 @@ A single-page personal portfolio for Bedantika Mondal (Vedii), a creative develo
 One page, in this order, each a full-height scroll chapter, linked from the sticky header. A thin Petal Dust scroll-progress line runs along the top.
 1. **Loading page** (Phase 8, reworked again 2026-12-09): on every load, a pink overlay with a tiny pulsing ring; the 3D lotus appears as a bud, blooms, fills with colour and rests, then "Scroll To Load More". The first input bursts the petals around a small glowing pearl. Then a pinned landing stage: scrolling spins the petals along their own elliptical orbits, then the orbits widen and fade and the hero fades up (portrait last); Selected Work starts only after it. Skip from the first frame. The SVG lotus is only the fallback (no WebGL, no OffscreenCanvas, low-power, reduced motion). See `Motion.md`.
 2. **Hero**: "Bedantika Mondal", the line "Vedii · creative developer", the tagline, the role line, portrait, CTAs (View work, Contact).
-3. **Selected Work**: 5 projects, in order Finora, Veyra, Aptly, Nikot-e-Metro, Luma. Each is its own tall section: title and number stay sticky while details, a visual and GitHub/Live buttons reveal as you scroll.
+3. **Selected Work** (V2 Phase 02): 5 projects, in order Aptly, Veyra, Luma, Nikot-e-Metro, Finora, as a pinned cinematic gallery on desktop (real screenshot beside title, outcome, contribution and GitHub/Live; scroll switches projects; chapter buttons; a case-study panel) and as stacked cards on mobile, touch and reduced motion.
 4. **Minor Project Works**: a quieter section with Chroma Lab and Itera.
 5. **Fun**: Pengu, a short playful section with a link.
 6. **My Story**: 3 chapters on one long vine that draws as you scroll, one lotus per chapter.

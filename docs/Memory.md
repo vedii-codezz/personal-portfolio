@@ -2,6 +2,38 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-10: V2 Phase 02, project exhibition (handbook Option B)
+- **Asked:** replace Selected Work with the pinned cinematic gallery, with real screenshots, a stacked-card fallback, a case-study panel and honest copy. Same overrides: strict palette, Motion not GSAP, no new dependencies, nothing invented.
+- **Real screenshots** (Playwright, public landing pages only, no logins, 2026-12-10; 1440×900 cover and 390×844 mobile, WebP, 11 to 42 KB, no metadata): **Aptly, Veyra, Luma, Finora.** **Nikot-e-Metro: placeholder "Screenshot coming".** Its live page is a labelled street map of one city, and the Rules forbid showing a location, so the capture was taken and not published. Luma's and Finora's captures show their own sample data (Luma's demo workspace; Finora's sample user "Robin"); the alt text says so.
+- **Built:**
+  - `ProjectCard` (server; the card is plain HTML), `CaseStudy` (native `<dialog>`, opened by `command`/`commandfor` with a JS fallback, `closedby="any"`), `WorkGallery` (client; one `useScroll`).
+  - `AlponaRing`, shared with the hero halo.
+  - Removed: `WorkChapter`, `ProjectMark` and the work washes.
+  - `content/work.ts`: `decisions`, `architecture` and `limitations` drafted from the READMEs (Nikot has no README, so nothing). `cover` became `{ desktop, mobile, alt, mobileAlt }`. Luma's untested-live-tests note moved from `planned` to `limitations`.
+- **Decisions:**
+  - The active index is derived from `p` in the scroll callback. The cards (`data-pos`, `inert`) and, through `flushSync`, the controls update in the same frame. CSS transitions do the project changes, so a new change retargets a running one and nothing queues.
+  - Pinned mode needs ≥1024×640, hover with a fine pointer, and no reduced motion. Detail rows clamp to 2 lines (1 under 820px tall). If the info column still doesn't fit, it falls back to the cards.
+  - Gallery-card fields that are null (`oneLine`, `category`, `role`, `status`) show nothing in production. The outcome line falls back to the tagline; Finora shows "Team project".
+  - **Site-wide fix:** `html { scroll-padding-top }` made Chrome scroll the page up about 450px whenever a sticky-header control got keyboard focus (in the gallery that also changed the project). It is replaced by `main [id] { scroll-margin-top: 4rem }`, so anchor jumps still land below the header.
+  - Deep links (`#work-N`) on a fresh load wait for the loader (it plays on every reload), then jump.
+- **Checks** (production, Chromium, cache disabled):
+  - **Scroll:** the pin starts and releases cleanly in both directions (stage at 48px from p 0 to 1). Active index, chapter buttons and progress bar agree on 276 of 276 samples (wheel, small trackpad-like steps, fast deltas, both directions). After a hard flick only the last card is visible.
+  - **Controls:** the chapter buttons land on their projects. Theme switch by mouse and keyboard keeps the project.
+  - **Deep links:** `#work-3` works on a hash change and on a fresh load after Skip or after scrolling through the loader, pinned and on the 390px stacked layout.
+  - **Resize:** 900 gives stacked, 1280×720 and 1366×650 pinned, back to 1440 pinned.
+  - **Keyboard:** chapter buttons, View all projects, the active card's GitHub, Live and Read the case study, then the list. Inactive cards are inert. The dialog moves focus in, blocks scroll, closes on Escape and returns focus.
+  - **Fallbacks:** reduced motion, no JS and a touch tablet (1180px) all get the stacked cards with every action visible. 390px has no sideways overflow and every target is 44px.
+  - **Production HTML:** 0 TODO, 0 dev markers, 0 location.
+  - Lighthouse and frames are in `Motion.md`; lint and build pass.
+- **Screenshots:** `.playwright-mcp/v2-gallery-transition-strip.png` (6 frames, Veyra → Luma, animations at 0.25× speed), `v2-gallery-sheet.png` (Finora and Nikot, both themes, 1440), `v2-gallery-390-{dark,light}-finora.png`, `v2-case-study-finora-light.png`.
+- **Not checked:** Safari and Firefox (`command` falls back to JS there; the `@starting-style` entrance may be instant), real trackpads and phones, and a real demo video (none exists yet).
+- **Open questions for Vedii:**
+  - Nikot-e-Metro media (a crop without the map, or her own media) and its whole case study (no README).
+  - `oneLine`, `category`, `role`, `status` and `teamOrSolo` for every project.
+  - Confirm all "draft from README" text, including the new decisions, architecture and limitations.
+  - Veyra's and Luma's contribution.
+  - Demo loops if she records any.
+
 ## 2026-12-10: V2 Phase 01 (Vedii's handbook)
 - **Asked:** handbook Phase 01 (hero order and copy, Bodoni Moda name, readability, portrait halo, navigation, project order and fields, no dev markers in production). Vedii's overrides: the palette stays strict (handbook Ivory → Rose, Champagne → Tan, Burgundy → Maroon); the loader stays but accepts input once the bloom ends; Motion, not GSAP; nothing invented.
 - **Docs updated before code:** Design (palette mapping, contrast table without grain, typography, hero layout, navigation, buttons, backdrops), Motion (loader prompt, one-shot reveals, hero text, nav), Rules (fonts, readability), Content (hero copy, order, fields, Luma), Phases, Architecture.
@@ -582,6 +614,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Unknown facts are marked `TODO: ask Vedii`. Nothing invented.
 
 ## Changes log
+- 2026-12-10: Commit "feat: V2 Phase 02 pinned project gallery" (waiting for Vedii's review).
 - 2026-12-10: Commit "feat: V2 Phase 01 essential fixes" (waiting for Vedii's review).
 - 2026-12-10: Commit "feat: hero name with the landscape photo in the letters".
 - 2026-12-10: Commit "feat: lotus-bloom theme transition" (waiting for Vedii's review).

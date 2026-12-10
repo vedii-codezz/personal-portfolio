@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { AlponaRing } from "@/components/illustrations/AlponaRing";
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -46,7 +47,7 @@ export function Hero() {
             </div>
           </div>
           <div className="intro-portrait relative mx-auto w-full max-w-sm lg:col-span-5 lg:mt-32 lg:max-w-none">
-            <AlponaHalo />
+            <AlponaRing className="pointer-events-none absolute top-1/2 left-1/2 -z-10 aspect-square w-[125%] -translate-1/2 text-deco opacity-35" />
             <span aria-hidden="true" className="absolute inset-0 -translate-x-4 -translate-y-4 rounded-md border border-deco" />
             {/* The file is uncropped 9:16; the 4:5 frame shows face and shoulders via object-position. */}
             <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-surface">
@@ -64,27 +65,5 @@ export function Hero() {
         </Container>
       </section>
     </div>
-  );
-}
-
-/** A faint alpona ring behind the portrait: 16 petals, dots and two circles, in deco. Our own drawing. */
-function AlponaHalo() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="-100 -100 200 200"
-      className="pointer-events-none absolute top-1/2 left-1/2 -z-10 aspect-square w-[125%] -translate-1/2 text-deco opacity-35"
-    >
-      <g fill="none" stroke="currentColor" strokeWidth={0.6}>
-        <circle r={62} />
-        <circle r={99} />
-        {Array.from({ length: 16 }, (_, i) => (
-          <g key={i} transform={`rotate(${i * 22.5})`}>
-            <path d="M0-64C7-74 7-86 0-95C-7-86-7-74 0-64Z" />
-            <circle cy={-97} r={1.2} fill="currentColor" stroke="none" transform="rotate(11.25)" />
-          </g>
-        ))}
-      </g>
-    </svg>
   );
 }

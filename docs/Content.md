@@ -41,11 +41,18 @@ In this order:
 - No Resume button for now (see Resume).
 
 ## Selected Work
-Five projects, in this order (Vedii, 2026-12-10): **1 Aptly, 2 Veyra, 3 Luma, 4 Nikot-e-Metro, 5 Finora**. Each is its own tall scroll chapter (see `Motion.md`). Fields: **Area, Problem, What I built (or What the team built), My contribution, Stack, Result**, plus a visual and two buttons: **GitHub** and **Live**.
+Five projects, in this order (Vedii, 2026-12-10): **1 Aptly, 2 Veyra, 3 Luma, 4 Nikot-e-Metro, 5 Finora**. Since V2 Phase 02 they are shown as a **pinned gallery** on desktop and as stacked cards elsewhere (see `Design.md` and `Motion.md`).
 
-**Fields added in V2 Phase 01** (in `content/work.ts`, not shown yet; for the Phase 02 gallery): `oneLine`, `category`, `role`, `status` (`"shipped"` or `"prototype"`), `teamOrSolo` (`"team"` or `"solo"`), `cover`, `demo`. All `null` (TODO: ask Vedii) except Finora `teamOrSolo: "team"`, which Vedii already stated (the code is the team's). Luma's planned features moved from the old `status` text field to `planned`.
+**Gallery card (always visible):** chapter marker ("Project 01"), title, one-line outcome (`oneLine`, falling back to the tagline until Vedii fills it), category, role, "Team project" or "Solo project", a status chip (Shipped or Prototype), and two actions: **GitHub** and **Live**. Under that: **Problem, What I built (or What the team built), My contribution, Stack**, and **Results** only when there is a real result. Then the button **Read the case study**.
 
-**Visuals:** no fake product screenshots. Each chapter shows an abstract original alpona-style mark (`ProjectMark`, a different petal count per project) in a Honey Oatmilk frame, decorative, with screen-reader text "Abstract illustration, not a screenshot".
+**Case study panel:** Problem, What I built, Planned, not built yet (Luma), My contribution, Technical decisions, Architecture, Results, Limitations, Stack, then the real desktop and mobile screenshots. Only facts from the project READMEs or Vedii's own fields. An unknown field shows nothing in production (no heading, no "TODO").
+
+**Fields** (`content/work.ts`): `oneLine`, `category`, `role`, `status` (`"shipped"` or `"prototype"`), `teamOrSolo` (`"team"` or `"solo"`) and `demo` are `null` (TODO: ask Vedii) except Finora `teamOrSolo: "team"`. V2 Phase 02 adds `decisions`, `architecture` and `limitations` (drafted from the READMEs, below), and `cover` became `{ desktop, mobile, alt, mobileAlt }` or `null`.
+
+**Visuals (V2 Phase 02):** real screenshots of each project's public live page only (no logins), captured with Playwright on 2026-12-10 at 1440×900 (the 16:10 cover, also the poster for a future demo) and 390×844, saved as WebP in `public/projects/<slug>/` (`cover.webp`, `mobile.webp`, each under 120 KB, no metadata). A project without a usable capture shows an honest labelled placeholder: **"Screenshot coming"**. Never a made-up interface, never the old abstract `ProjectMark`.
+- Real captures: Aptly, Veyra, Luma, Finora.
+- Placeholder: **Nikot-e-Metro.** Its live page is a labelled street map of one city, and the Rules forbid showing a location; the capture was taken but not published. Needs Vedii's decision or her own media.
+- **Demo loop (optional):** `demo` takes a silent 6 to 10s WebM or MP4 that Vedii provides; it uses the cover as its poster and plays only while its project is active.
 
 **Unknown fields:** shown as a dashed TODO in `npm run dev`, left out entirely in production.
 
@@ -64,6 +71,9 @@ Field status labels:
 - **My contribution:** Solo build; the README credits Bedantika Mondal. (draft from README, confirm)
 - **Stack:** Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Google Gemini API, Zod, Zustand, pdf-parse, Mammoth, Vercel. (draft from README, confirm)
 - **Result:** TODO: ask Vedii
+- **Technical decisions:** Gemini only interprets messy language; a deterministic TypeScript engine decides eligibility, so mandatory rules give the same answer every time. Missing evidence stays UNKNOWN instead of becoming FAILED. (draft from README, confirm)
+- **Architecture:** Unstructured input → Gemini → structured JSON → Zod validation → normalization → deterministic core → evidence and decision → explainable report. Opportunity links are validated, fetched, extracted, structured and reviewed before analysis, with private-address and redirect checks. (draft from README, confirm)
+- **Limitations:** Dynamic or blocked job pages may need the description pasted in; universal website support is not claimed. It does not predict recruiter decisions or hiring chances. (draft from README, confirm)
 
 ### 02. Veyra
 - **Area:** TODO: ask Vedii
@@ -75,6 +85,9 @@ Field status labels:
 - **My contribution:** TODO: ask Vedii (solo or team?)
 - **Stack:** Next.js (App Router, TypeScript), Tailwind CSS, Zustand, GSAP and ScrollTrigger, Framer Motion, Lenis. (draft from README, confirm)
 - **Result:** TODO: ask Vedii
+- **Technical decisions:** The hero, the cash-flow river and the story all derive from one ledger in a pure finance module instead of separate illustrative totals. ₹3,840 of small charges were split out of bundled demo purchases, so the micro-purchase insight has real ledger rows while category totals and the ₹17,920 cash retained stay the same. (draft from README, confirm)
+- **Architecture:** Decoupled calculation modules (cash retention, burn pace, category budgets, the VEYRA SCORE), Zustand state, browser-local transaction recording, and a GSAP ScrollTrigger story with Framer Motion and Lenis. Finance assertions run with `node --test`. (draft from README, confirm)
+- **Limitations:** Runs on an August 2026 demo ledger; category caps and the retention target are demo settings, and entries you add are saved only in your browser. (draft from README, confirm)
 
 ### 03. Luma
 - **Area:** TODO: ask Vedii
@@ -83,7 +96,10 @@ Field status labels:
 - **Live:** https://luma-rust-beta.vercel.app/
 - **Problem:** Students need one place to keep study material and find the gaps in what they know. (draft from repo description, confirm)
 - **What I built (shipped, per the README's "Current implementation"):** Email sign-up, login and password recovery with Supabase; subjects you can create, rename, describe and delete; private PDF upload, download and deletion. A public demo shows the tutor, quiz and progress screens with sample data only. (draft from README, confirm)
-- **Planned, not built (shown in its own "Planned, not built yet" box; README):** AI tutoring with Gemini, RAG over notes, PDF text extraction, AI-generated quizzes and computed mastery. The README also says live sign-in, database security and storage tests have not been run yet. Never describe these as working.
+- **Planned, not built (shown in its own "Planned, not built yet" box; README):** AI tutoring with Gemini, RAG over notes, PDF text extraction, AI-generated quizzes and computed mastery. Never describe these as working.
+- **Technical decisions:** Live accounts never receive demo subjects or mastery scores; the sample workspace at /demo is kept separate. Uploaded PDFs are stored privately but not yet extracted or indexed. (draft from README, confirm)
+- **Architecture:** Next.js App Router with Supabase SSR auth and a session proxy, per-request clients, four owner-scoped tables with row-level security and composite foreign keys, a private PDF bucket, and pgTAP ownership checks. (draft from README, confirm)
+- **Limitations:** The README says live sign-in, row-level security and storage tests have not been run yet. (draft from README, confirm)
 - **My contribution:** TODO: ask Vedii
 - **Stack:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion, Supabase. (draft from README, confirm)
 - **Result:** TODO: ask Vedii
@@ -104,6 +120,8 @@ Field status labels:
 - **My contribution:** The demo video and the pitch speech. I did not work on the engineering; the code is the team's.
 - **Stack (team's):** FastAPI, Python, a multi-agent orchestrator, Groq-hosted LLM, three.js, Vercel serverless, GitHub Actions CI/CD. (draft from README, confirm)
 - **Result:** 2nd runner-up, Build with Gemma buildathon.
+- **Technical decisions (the team's):** Deterministic Python does all the money maths; the LLM only chooses tools and phrases the answer. A rule-based judge checks each recommendation against financial guardrails, an intent router lets simple lookups skip the model, and conversation memory rides in a signed token so the server stays stateless. (draft from README, confirm)
+- **Architecture (the team's):** Intent router → orchestrator (plan, act, reflect) → seven deterministic specialist agents → rule-based judge → answer plus trace, which drives the Agent Theatre view. One Vercel Python function serves the API and the single-page app. (draft from README, confirm)
 - Copy rule: never say "I built Finora". Use "the team built", and keep the contribution line explicit.
 
 ## Minor Project Works

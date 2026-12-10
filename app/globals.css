@@ -373,9 +373,10 @@ html[data-theme="dark"] .theme-icon-sun {
   }
 }
 
-/* anchor jumps land below the sticky header */
-html {
-  scroll-padding-top: 4rem;
+/* Anchor jumps land below the sticky header. On the targets, not html's scroll-padding: with that,
+   Chrome scrolled the page up ~450px whenever a header control got keyboard focus (V2 Phase 02). */
+main [id] {
+  scroll-margin-top: 4rem;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -847,4 +848,239 @@ html:is([data-intro="reveal"], [data-intro="done"]) {
   transform-box: fill-box;
   transform-origin: 50% 100%;
   transform: rotate(calc(var(--a) * (0.12 + 0.88 * var(--p, 1))));
+}
+
+/* ------------------------------------------------------------------
+   Selected Work gallery (V2 Phase 02; docs/Design.md, docs/Motion.md)
+   Default = the stacked cards. [data-mode="pin"] is set by WorkGallery only on large
+   fine-pointer screens with motion allowed, after fonts are ready.
+   ------------------------------------------------------------------ */
+.work-list,
+.wg-bar {
+  display: none;
+}
+#work:has(.wg[data-mode="pin"]) .work-list {
+  display: block;
+}
+.wg-card:first-child {
+  border-top: 0;
+}
+
+.wg[data-mode="pin"] {
+  --ease: cubic-bezier(0.215, 0.61, 0.355, 1); /* power3 out */
+  height: calc(100svh - 3rem + 350vh);
+
+  & .wg-stage {
+    position: sticky;
+    top: 3rem;
+    height: calc(100svh - 3rem);
+    overflow: clip;
+  }
+  & .wg-tint {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--tint) 7%, var(--color-bg));
+    opacity: 0;
+    transition: opacity 500ms ease-out;
+    &[data-on] {
+      opacity: 1;
+    }
+  }
+  & .wg-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  & .wg-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  & .wg-odo {
+    display: inline-block;
+    height: 1.2em;
+    overflow: hidden;
+    & > span {
+      display: flex;
+      flex-direction: column;
+      transition: transform 350ms var(--ease);
+    }
+    & > span > span {
+      line-height: 1.2;
+    }
+  }
+  & .wg-progress {
+    flex: 1;
+    height: 2px;
+    background: var(--color-line);
+    & > span {
+      display: block;
+      height: 100%;
+      background: var(--color-action);
+      transform-origin: left;
+      transform: scaleX(0);
+    }
+  }
+  & .wg-chip {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    color: var(--color-muted);
+    font-variant-numeric: lining-nums tabular-nums;
+    transition: color 150ms ease-out, background-color 150ms ease-out;
+    &:hover {
+      color: var(--color-fg);
+    }
+    &[aria-current] {
+      background: var(--color-action);
+      color: var(--color-bg);
+    }
+  }
+  & .wg-stack {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+  & .wg-ring {
+    position: absolute;
+    top: 50%;
+    left: 28%;
+    height: 76%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    opacity: 0.2;
+    pointer-events: none;
+    rotate: calc(var(--active) * 10deg);
+    transition: rotate 700ms var(--ease);
+  }
+
+  /* All five cards share the stage; only the active one is visible and focusable. */
+  & .wg-card {
+    position: absolute;
+    inset: 0;
+    grid-template-columns: 57fr 43fr;
+    gap: 4rem;
+    align-items: center;
+    padding-block: 1.5rem;
+    border: 0;
+    visibility: hidden;
+    transition: visibility 0s 800ms;
+    &[data-pos="active"] {
+      visibility: visible;
+      z-index: 1;
+      transition: none;
+    }
+  }
+  & .wg-media,
+  & .wg-info {
+    grid-column: auto;
+  }
+  & .wg-info {
+    max-height: 100%;
+    overflow: hidden;
+    justify-content: center;
+  }
+  & .wg-row {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  /* Screenshot: incoming wipes down on top; outgoing fades. Scale 1.04 → 1; ±12px scroll parallax. */
+  & .wg-frame {
+    transform: perspective(1200px) var(--tilt, none);
+    transition: transform 250ms ease-out;
+  }
+  & .wg-shot {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+    transition:
+      opacity 600ms var(--ease),
+      clip-path 0s 600ms;
+    & > * {
+      scale: 1.04;
+      transition: scale 800ms var(--ease);
+    }
+  }
+  & [data-pos="active"] .wg-shot {
+    clip-path: inset(0);
+    opacity: 1;
+    transition: clip-path 700ms var(--ease);
+    & > * {
+      scale: 1;
+      translate: 0 calc((0.5 - var(--seg, 0.5)) * 24px);
+    }
+  }
+
+  /* Title: masked swap, direction follows the scroll (before = above, after = below). */
+  & .wg-title {
+    translate: 0 105%;
+    transition: translate 550ms var(--ease);
+  }
+  & [data-pos="before"] .wg-title {
+    translate: 0 -105%;
+  }
+  & [data-pos="active"] .wg-title {
+    translate: 0 0;
+  }
+
+  /* Info: the incoming items rise in (staggered); the outgoing hide quickly. Never tied to the scroll. */
+  & .wg-in {
+    opacity: 0;
+    translate: 0 24px;
+    transition:
+      opacity 200ms ease-out,
+      translate 0s 200ms;
+  }
+  & [data-pos="active"] .wg-in {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 450ms var(--ease) calc(var(--i) * 60ms + 100ms),
+      translate 450ms var(--ease) calc(var(--i) * 60ms + 100ms);
+  }
+}
+
+/* Short laptop windows: one line per detail row so the info column fits (full text in the panel) */
+@media (max-height: 820px) {
+  .wg[data-mode="pin"] .wg-row {
+    -webkit-line-clamp: 1;
+  }
+}
+
+/* Case study panel: native modal dialog */
+.case-study {
+  width: min(48rem, 100% - 2rem);
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--color-line) transparent;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  &::backdrop {
+    background: color-mix(in srgb, var(--color-bg) 75%, transparent);
+  }
+}
+html:has(.case-study[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .case-study[open] {
+    transition:
+      opacity 300ms cubic-bezier(0.215, 0.61, 0.355, 1),
+      translate 300ms cubic-bezier(0.215, 0.61, 0.355, 1);
+    @starting-style {
+      opacity: 0;
+      translate: 0 16px;
+    }
+  }
 }

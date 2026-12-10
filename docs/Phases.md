@@ -160,6 +160,11 @@ Split into two steps on 2026-12-09.
 - Tasks: hero order and copy, CTAs (solid primary, underlined link), asymmetry and offset frame; Bodoni Moda name (64 to 120px), Cormorant italic tagline, body 20 to 24px desktop, labels 12 to 14px; no texture behind text, no scroll-linked text fades; portrait halo and simpler frame, pearl burst unchanged; nav lotus mark, active-section indicator, scrolled solid backdrop; project order Aptly, Veyra, Luma, Nikot-e-Metro, Finora with null new fields; no dev markers in production.
 - **Done when:** contrast table both themes; Lighthouse mobile ×3 (a11y 100, CLS 0, performance 95+); keyboard tab order; hero at 390 and 1440px in both themes; lint and build.
 
+## V2 Phase 02: project exhibition (Vedii's handbook, asked 2026-12-10)
+- Same overrides as Phase 01 (strict palette, Motion not GSAP, no new dependencies, nothing invented).
+- Tasks: real Playwright screenshots of each public live page (1440×900 cover and 390×844, WebP under 120 KB) or a labelled "Screenshot coming" placeholder; optional demo loop support; the pinned gallery (Option B) with one scroll progress as the source of truth, progress bar, odometer, chapter buttons, "View all projects", transitions per `Motion.md`; stacked-card fallback (mobile, touch, reduced motion, no JS); case-study `<dialog>`; honest Finora and Luma copy.
+- **Done when:** pin start and release in both directions; progress and active index agree; flick, trackpad and wheel; resize; theme switch; deep link `#work-3`; keyboard only; reduced motion; 390px fallback; Lighthouse mobile ×3 (a11y 100, CLS 0, performance 95+); frame timing at 390 and 1440px; first-load JS change; a 6-frame strip of one transition; lint and build.
+
 ## Phase 7: Deploy (launch checks run with Phase 6; the custom domain and final smoke test wait for Vedii)
 - **Goal:** Live on Vercel.
 - **Tasks:**

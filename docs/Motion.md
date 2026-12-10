@@ -58,10 +58,16 @@ Steps 1 to 5 below are the loading-to-hero sequence (reworked by Vedii 2026-12-1
 The page is one continuous scroll. Scroll-linked effects use Motion `useScroll` / `useTransform` and animate only transform and opacity (plus `pathLength` for line drawings). They follow the scroll in both directions: nothing is gated behind a click.
 
 - **Scroll progress:** a fixed 2px Petal Dust line at the very top of the viewport, above the header. `scaleX` = page `scrollYProgress`, origin left. Hidden with reduced motion and without JS.
-- **Selected Work chapters:** each project is its own tall section (at least one viewport high).
-  - The project number ("01") and title stick: in a left column on desktop (`md` and up), and in a slim band under the header on mobile. They stay put while you scroll through that project.
-  - The details flow beside or under the title: tagline, Problem, What I built, My contribution, Stack, Result, the screenshot placeholder, then the GitHub and Live buttons. Each item that starts below the fold plays a one-shot entrance when 10% of it is in view (IntersectionObserver): opacity 0 → 1 and translateY 24px → 0 over 600ms, cubic-bezier(0.22, 1, 0.36, 1). The screenshot rises 32px. **V2 Phase 01: text never fades with the scroll** (the old scroll-linked fade followed the scroll both ways); once shown it stays.
-  - Details never sit inside a pinned, fixed-height panel, so long text can't be clipped on small screens.
+- **Selected Work: pinned cinematic gallery (V2 Phase 02).** Desktop with motion only; everything else gets the stacked cards (no pin, no reveal, no hover).
+  - **One source of truth:** Motion `useScroll` on the gallery, offset `start 3rem` → `end end`, gives `p` (0 to 1) over 350vh. `active = min(4, floor(clamp(p, 0, 1) × 5))`, computed in the scroll callback and written to the cards (`data-pos` = before, active or after; `inert` on the inactive) **synchronously**, in the same frame. Reverse scroll restores the previous project. No snapping, no wheel handling, no hijacking.
+  - **Scroll-linked (no easing):** the progress bar `scaleX(p)`; the active screenshot's parallax, `translateY` from +12px to −12px across its own fifth of the scroll.
+  - **On each project change (CSS transitions, so a new change retargets any running one from where it is; nothing queues):** outgoing title slides to −105% (or +105% when scrolling back) inside its mask while the incoming comes from the other side, 0.55s; incoming screenshot `clip-path: inset(0 0 100% 0)` → `inset(0)` in 0.7s, on top, while the outgoing fades 1 → 0 in 0.6s; screenshot scale 1.04 → 1 over 0.8s; odometer digits roll in 0.35s (screen readers get "Project 2 of 5: Veyra" once per change); stage tint cross-fades 0.5s; the alpona ring turns 10° per project, 0.7s. The incoming info text (outcome, meta, actions, details) rises 24px and fades in 0.45s with a 0.06s stagger, and the outgoing hides in 0.2s. Easing for all: power3 out, `cubic-bezier(0.215, 0.61, 0.355, 1)`.
+  - **Pointer (fine pointers only):** the screenshot frame tilts up to 2° towards the pointer and scales to 1.02; it returns in 0.25s on leave. Nothing needs hover.
+  - **Chapter buttons** scroll smoothly to that project's position (its fifth of `p`), so the active project follows the scroll like any other; there is no second state. A deep link `#work-3` scrolls to project 3's position in pinned mode, and to the card in the fallback: on a hash change at once, and on a fresh load once the loader has finished (`data-intro` becomes `done`; the loader still plays on every reload).
+  - **Mode** is re-decided 200ms after any resize and on media-query changes (reduced motion is part of the query). If any card's info column doesn't fit the stage, the gallery stays with the stacked cards. Windows under 820px tall clamp each detail row to one line.
+  - **Demo loop:** a project's `demo` video plays only while it is active (pinned) and pauses otherwise; in the fallback it has controls and never autoplays.
+  - **Case study panel:** opacity 0 → 1 and 16px rise in 0.3s on open (`@starting-style`); instant under reduced motion.
+  - Only `transform`, `opacity` and `clip-path` animate (plus `visibility` switched at the end, so hidden cards leave the tab order). No continuous text fade.
   - **Implementation (Phase 4):** `ScrollReveal` and `ScrollProgress` call Motion `useScroll` and write `opacity` / `transform` straight onto the element in a `scrollYProgress.on("change")` handler, instead of using `<motion.div>`. Same effect, but the full motion component would add about 36 KB gzip; this way Phase 4 adds about 5 KB. `lib/useMotionAllowed.ts` gates everything: styles are applied only after hydration and only without reduced motion. `.scroll-reveal:focus-within` forces full visibility when a link inside gets keyboard focus.
   - Keyboard: tabbing to a button scrolls it into view, which reveals it.
 - **Alpona dividers:** between the main sections, two mirrored `deco` arms (waves ending in curls, with dots) and a small `deco` lotus at the centre draw from 0% to 100% as the divider moves from 95% to 55% of the viewport height. The lotus draws first, then the arms grow outward. Scroll-linked, not time-based. The footer has one static alpona line with the preloader lotus at its centre.
@@ -78,7 +84,6 @@ The page is one continuous scroll. Scroll-linked effects use Motion `useScroll` 
 
 ## Interaction
 - Buttons and links: colour and underline transitions, 150ms ease-out.
-- Work cards: top rule grows from left, 200ms.
 - **Theme toggle: lotus bloom (2026-12-10).** Click, Enter or Space on the toggle: the new theme blooms out from the button's centre (also from the keyboard) over 1s.
   - **Sequence:** the inner ring of petals opens first (0 to 0.8s), the outer ring 120ms after it (0.12 to 0.92s), then a circle behind the petals closes the gaps (0.3 to 1s) until the viewport is covered. Each layer eases in and out (cubic), so the bloom speeds up as it opens and settles. Same bloom both directions.
   - **Ripple:** a 2px ring 12px ahead of the petal tips; fades in over 80ms, out by 0.9s.
@@ -107,7 +112,7 @@ When `prefers-reduced-motion: reduce`:
 - Stroke draws render fully drawn (static): alpona dividers, the vine and the lotuses.
 - Backdrops are still (no parallax).
 - No vine animation. All three chapters visible at once and at full strength; year shows chapter 1; counter reads "3 chapters".
-- Selected Work: every detail, screenshot and button visible; no reveal. Sticky title and number stay (that's layout, not movement).
+- Selected Work: the stacked cards in normal flow (no pin, parallax, tilt or transitions); every detail, screenshot and button visible.
 - No scroll-progress line.
 - No looping or autoplay motion anywhere.
 
@@ -139,6 +144,7 @@ Implement with one shared hook in `lib/` (reduced motion via Motion's `useReduce
   - Interactive pearl (2026-12-10): lazy 112.4 KB brotli (worker 111.0, host 1.4), under 120 KB; first-load 163.8 KB. Frames 60fps (p95 16.8ms) while moving the pointer at 390 and 1440px. Lighthouse mobile 97, 97, 94 against 91, 95, 95 for the previous commit in an interleaved A/B (noise about ±3).
 - Five-step reveal (2026-12-10; site pearl removed, step 4 added): first-load 190.5 KB gzip / 164.4 KB brotli, 1.1 KB smaller than with the site pearl (191.6 / 165.5) and 0.7 / 0.6 KB larger than before it (189.8 / 163.8). Lighthouse mobile ×3: light 96/99/97, dark 98/96/99; a11y 100, CLS 0, TBT 58–184ms.
 - Theme bloom (2026-12-10): JS +0.5 KB gzip net (the 200ms colour ease is gone), CSS block about 0.9 KB gzip (the two petal masks). Frames at 390px in Chromium: p95 16.8ms, one 33 to 50ms frame at the snapshot. Lighthouse mobile ×3: 98/99/99, a11y 100, CLS 0, TBT 50–106ms.
+- V2 Phase 02 gallery (2026-12-10): first-load JS 166.8 KB brotli (165.2 before, +1.6 KB). Lighthouse mobile ×3: 98/99/99, a11y 100, best practices 100, SEO 100, CLS 0, TBT 30–108ms, LCP 2.2s (was 2.0s). Frames while wheel-scrolling the pinned gallery match a plain section scrolled the same way (p95 21.6–21.9ms against 21.7–22ms at 1440; about 21ms at 390, where the gallery is stacked; idle 16.7ms; the absolute numbers are inflated by Playwright's wheel injection). The parallax variable is written on the active screenshot only (on the root it restyled all five cards each frame and cost about 4ms at p95).
 - V2 Phase 01 (2026-12-10): Lighthouse mobile ×3: 99/99/99, a11y 100, best practices 100, SEO 100, CLS 0, TBT 59–103ms, LCP 2.0s. Fonts 210 KB.
 - Fonts: Cormorant woff2 is 116.6 KB (both styles). Lora is managed by `next/font/google`. Target total font weight under ~250 KB; measure in Phase 6.
 
