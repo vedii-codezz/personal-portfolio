@@ -173,6 +173,16 @@ Our own procedural lotus, after two reference images Vedii gave (a pearl-white l
 - **Prompt:** "Scroll To Load More" in Cormorant Garamond italic, `accent` at 1.5rem (24px: large text, 4.37 light / 4.47 dark); Skip in `fg`, with a small chevron below. A real button.
 - **One accent per screen:** the overlay is its own screen; the lotus is the accent.
 
+## Site pearl (added 2026-12-10)
+A small companion that echoes the loading-page pearl (behaviour in `Motion.md`). No outline, no hard edge.
+- **Size:** core 22px (16px below `md`); glow 2× the core.
+- **Look:** a round core (radial gradient, a lighter highlight toward the top left) inside a soft radial glow fading to transparent; slow 4s pulse of the glow.
+- **Colour tokens:** `--pearl-core`, `--pearl-glow` (decoration only, never text).
+  - Dark: core Gold (#D39237), glow the loading pearl's glow (Gold 70% + Rose).
+  - Light: core Gold 60% + Tan, glow Rust 55% + Gold, so it reads on Rose.
+- **Placement:** anchors sit in gutters and empty space, never over text, buttons or links; the glow fades to nothing before it reaches text. Where an anchor would collide at some width, it's hidden there and so is the pearl.
+- **Trail:** 7 dots (4px down to 2px) in `--pearl-core`, only during a hop.
+
 ## Backdrops (added 2026-12-10)
 Original artwork in our own SVG, after the mood of hand-painted Indian lotus illustration (a warm parchment page, a lotus-and-vine frame, corner lotuses on stems, soft watercolour lotuses). Nothing copied or traced. All decorative: `aria-hidden`, `pointer-events: none`, behind content, never under text beyond the grain's alpha, each SVG under 20 KB, no image files, both theme colourways from tokens.
 

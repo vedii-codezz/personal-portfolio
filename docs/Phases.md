@@ -143,6 +143,10 @@ Split into two steps on 2026-12-09.
 - Backdrops: parchment grain, vine frames (My Story, Contact), corner lotuses (hero, Contact), faint work washes; tiny CSS parallax; both colourways.
 - **Done when:** Lighthouse mobile ×3 both themes (a11y 100, CLS 0, performance 95+); frame timing at 390 and 1440px; screenshots of loading lotus, hero, a chapter, My Story and Contact in both themes at 390 and 1440px; no Olive or dead code; lint and build.
 
+## Site pearl (asked by Vedii 2026-12-10)
+- A small DOM/CSS pearl (no three.js) that takes over from the loading pearl and hops between section anchors along a spiral, with a short trail, long-section drift, a cursor lean on desktop and a reduced-motion cross-fade.
+- **Done when:** component under 4 KB gzip, first-load JS +2 KB at most; Lighthouse mobile ×3 both themes (a11y 100, CLS 0, performance 95+); frame timings while hopping at 390 and 1440px; slow scroll, hard flick, back up, resize, theme, reduced motion, no JS and reload tested; a 5-frame hop strip at 1440px; lint and build.
+
 ## Phase 7: Deploy (launch checks run with Phase 6; the custom domain and final smoke test wait for Vedii)
 - **Goal:** Live on Vercel.
 - **Tasks:**

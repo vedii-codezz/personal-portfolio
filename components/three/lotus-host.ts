@@ -61,7 +61,8 @@ export function mountLotus(stage: HTMLElement, on: { ready(): void; fail(): void
   const room = () => Math.min(1, Math.max(0.6, Math.min(innerWidth, innerHeight) / Math.max(1, stage.clientWidth) / 1.75));
   send({ type: "init", canvas: offscreen, size: size(), zoom: zoom(), room: room(), dpr: devicePixelRatio, colours }, [offscreen]);
 
-  worker.onmessage = (e: MessageEvent<FromWorker>) => (e.data.type === "ready" ? on.ready() : fail());
+  let home: Extract<FromWorker, { type: "home" }> | undefined;
+  worker.onmessage = ({ data }: MessageEvent<FromWorker>) => (data.type === "home" ? (home = data) : data.type === "ready" ? on.ready() : fail());
   worker.onerror = fail;
 
   // Theme change: repaint live.
@@ -93,6 +94,11 @@ export function mountLotus(stage: HTMLElement, on: { ready(): void; fail(): void
     run: (run: boolean) => {
       wanted = run;
       update();
+    },
+    // the pearl's rest point on screen and its core diameter, for the site pearl's handoff
+    pearl: () => {
+      const r = canvas.getBoundingClientRect();
+      return home && r.width ? { x: r.left + home.x, y: r.top + home.y, d: home.d } : undefined;
     },
     dispose,
   };

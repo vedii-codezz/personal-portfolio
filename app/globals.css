@@ -90,6 +90,10 @@
   --lotus-halo: transparent;
   --lotus-lift: 1; /* light strength */
   --lotus-tip-from: 0.6; /* where the tip colour takes over, along the petal */
+  /* site pearl (decoration only): a tan-gold core with a rust-tinted glow, visible on Rose */
+  --pearl-core: color-mix(in srgb, var(--color-gold) 60%, var(--color-tan));
+  --pearl-glow: color-mix(in srgb, var(--color-rust) 55%, var(--color-gold));
+  --pearl: 16px;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -119,6 +123,8 @@
   --lotus-halo: color-mix(in srgb, var(--color-gold) 35%, transparent);
   --lotus-lift: 1.45;
   --lotus-tip-from: 0.4;
+  --pearl-core: var(--color-gold);
+  --pearl-glow: var(--lotus-glow);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
@@ -599,4 +605,53 @@ html:is([data-intro="reveal"], [data-intro="done"]) {
   transform-box: fill-box;
   transform-origin: 50% 100%;
   transform: rotate(calc(var(--a) * (0.12 + 0.88 * var(--p, 1))));
+}
+
+/* ------------------------------------------------------------------
+   Site pearl (docs/Motion.md, "Site pearl"). SitePearl builds it after hydration and writes only
+   transform and opacity: seven trail dots, then the pearl (glow, core). Under the header (z-40).
+   ------------------------------------------------------------------ */
+@media (min-width: 48rem) {
+  :root {
+    --pearl: 22px;
+  }
+}
+.site-pearl > * {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.site-pearl > b {
+  width: var(--pearl);
+  height: var(--pearl);
+  margin: calc(var(--pearl) / -2);
+  & > i {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+  /* glow: 2x the core, faded to nothing at its edge */
+  & > i:first-child {
+    inset: -50%;
+    background: radial-gradient(closest-side, var(--pearl-glow), color-mix(in srgb, var(--pearl-glow) 35%, transparent) 55%, transparent);
+  }
+  & > i:last-child {
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--pearl-core) 55%, var(--color-rose)), var(--pearl-core) 70%);
+  }
+}
+.site-pearl > i {
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+  border-radius: 50%;
+  background: var(--pearl-core);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-pearl > b > i:first-child {
+    animation: pearl-pulse 4s ease-in-out infinite alternate;
+  }
 }

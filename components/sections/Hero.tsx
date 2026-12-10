@@ -1,3 +1,4 @@
+import { PearlAnchor } from "@/components/ui/PearlAnchor";
 import Image from "next/image";
 import { CornerLotus } from "@/components/illustrations/backdrops";
 import { Button } from "@/components/ui/Button";
@@ -21,6 +22,7 @@ export function Hero() {
             {/* tabIndex -1: the loading page moves focus here when it closes */}
             <h1 id="hero-title" tabIndex={-1} className="intro-name font-heading text-hero font-semibold text-fg outline-none">
               {site.fullName}
+              <PearlAnchor />
             </h1>
             <div className="intro-text mt-6 space-y-4">
               <p className="text-lead text-muted italic">{site.nameLine}</p>

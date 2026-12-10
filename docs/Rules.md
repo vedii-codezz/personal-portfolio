@@ -47,6 +47,11 @@
 - Never shifts layout: the lotus box is sized in CSS. The canvas and SVG are decorative and `aria-hidden`; Skip and the prompt are real buttons.
 - Palette only: colours are read from the theme's CSS variables, no raw hex in components.
 
+## Site pearl (2026-12-10)
+- Plain DOM and CSS, no three.js and no dependency; one rAF loop, transform and opacity only, no layout reads in the loop (cached anchors).
+- Decorative: `aria-hidden`, `pointer-events: none`, never focusable, below the header and the loading overlay. Never covers text, buttons or links; hidden where an anchor doesn't fit. Without JS it doesn't render.
+- Budget: the component under 4 KB gzip; first-load JS grows by at most about 2 KB.
+
 ## SEO (required)
 - Unique `<title>` and meta description. Open Graph and Twitter card tags.
 - No structured data (JSON-LD): Vedii wants only the invisible link-preview basics, title and description (2026-12-09).

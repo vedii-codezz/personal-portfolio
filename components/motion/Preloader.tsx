@@ -3,8 +3,10 @@
 import { useScroll } from "motion/react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { followPearlSvg } from "./pearl-follow-svg";
+import { handoff } from "./SitePearl";
 
-type Host = { burst(): void; progress(p: number): void; run(on: boolean): void; dispose(): void };
+type Pt = { x: number; y: number; d: number };
+type Host = { burst(): void; progress(p: number): void; run(on: boolean): void; pearl(): Pt | undefined; dispose(): void };
 
 const BURST_MS = 1200; // the burst (1s + inner-layer stagger): input is locked for this only
 const READY_TIMEOUT_MS = 3500; // 3D not ready by then: the SVG lotus plays instead
@@ -63,6 +65,13 @@ export function Preloader({ children }: { children: ReactNode }) {
           });
         })
         .catch(toSvg);
+
+    // Where the site pearl takes over: the 3D pearl's rest point, or the SVG pearl's box (core about 30% of it).
+    handoff.at = () => {
+      if (host) return host.pearl();
+      const r = document.querySelector(".lotus-pearl-follow")?.getBoundingClientRect();
+      return r?.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, d: r.width * 0.3 } : undefined;
+    };
 
     // Input: counts once the prompt appears (at once under reduced motion).
     let enabled = start === "still";
@@ -159,6 +168,7 @@ export function Preloader({ children }: { children: ReactNode }) {
       page.forEach((el) => (el.inert = false));
       host?.dispose();
       stopSvgPearl?.();
+      handoff.at = undefined;
     };
   }, [scrollY]);
 

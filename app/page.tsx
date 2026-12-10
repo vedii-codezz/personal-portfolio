@@ -3,6 +3,7 @@ import { LoadingLotus } from "@/components/illustrations/LoadingLotus";
 import { INTRO_SCRIPT } from "@/components/motion/intro-script";
 import { Preloader } from "@/components/motion/Preloader";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
+import { SitePearl } from "@/components/motion/SitePearl";
 import { Contact } from "@/components/sections/Contact";
 import { FunProject } from "@/components/sections/FunProject";
 import { Hero } from "@/components/sections/Hero";
@@ -22,6 +23,7 @@ export default function Home() {
         <LoadingLotus />
       </Preloader>
       <ScrollProgress />
+      <SitePearl />
       <SiteHeader />
       <main id="main">
         <Hero />

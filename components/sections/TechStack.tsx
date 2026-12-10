@@ -1,3 +1,4 @@
+import { PearlAnchor } from "@/components/ui/PearlAnchor";
 import { StackMotif } from "@/components/illustrations/StackMotif";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -12,6 +13,7 @@ export function TechStack() {
         <p className="text-meta text-muted">{stackIntro.label}</p>
         <SectionHeading id="stack-title" className="mt-2">
           {stackIntro.heading}
+          <PearlAnchor />
         </SectionHeading>
         <div className="mt-12 grid gap-x-10 gap-y-12 md:grid-cols-2 lg:grid-cols-4">
           {stackGroups.map((g, i) => (

@@ -37,7 +37,7 @@ export type ToWorker =
   | { type: "run"; run: boolean }
   | { type: "burst" }
   | { type: "dispose" };
-export type FromWorker = { type: "ready" } | { type: "fail" };
+export type FromWorker = { type: "ready" } | { type: "fail" } | { type: "home"; x: number; y: number; d: number }; // home: the pearl's rest point and core diameter, canvas CSS px
 
 const scope = self as unknown as Worker & { close(): void };
 const send = (msg: FromWorker) => scope.postMessage(msg);
@@ -155,6 +155,14 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
     camera.updateProjectionMatrix();
   };
   setZoom(zoom);
+  // The site pearl takes over at this point (components/motion/SitePearl.tsx); the pearl is there from 0.8 of the stage.
+  const tellHome = (s: number) => {
+    camera.updateMatrixWorld();
+    const c = CENTRE.clone().project(camera);
+    const e = CENTRE.clone().setX(0.11).project(camera); // the sphere's radius, to the right
+    send({ type: "home", x: ((c.x + 1) / 2) * s, y: ((1 - c.y) / 2) * s, d: Math.abs(e.x - c.x) * s });
+  };
+  tellHome(size);
   // Soft light: no hard speculars (satin roughness), a gentle rim from behind. Colours: paint() below.
   const hemi = new HemisphereLight(0, 0, 1.15);
   const key = new DirectionalLight(0, 1.9);
@@ -435,6 +443,7 @@ function createLotus({ canvas, size, zoom, room, dpr, colours }: Extract<ToWorke
     } else if (msg.type === "size") {
       r.setSize(msg.size, msg.size, false);
       setZoom(msg.zoom);
+      tellHome(msg.size);
       orbitScale = msg.room;
     } else if (msg.type === "progress") progress = msg.p;
     else if (msg.type === "colours") paint(msg.colours);

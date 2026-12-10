@@ -36,7 +36,20 @@ Motion is a supporting element, not decoration. Every animation must help the re
 - **Skip:** visible from the first frame; jumps to the end of the reveal (hero fully shown) and sets `done`.
 - **Reduced motion (`still`):** coloured SVG lotus still, prompt visible at once. Input goes straight to `reveal`: no burst, no orbit; a plain scroll-linked cross-fade into the hero (no transforms). The SVG pearl shows still at the centre during the cross-fade (no pulse), fading on the same last third.
 
-## Scroll behaviour## Scroll behaviour
+## Site pearl (asked by Vedii 2026-12-10)
+A small glowing pearl that keeps the visitor company after the loading page and hops from section to section along a spiral. Plain DOM and CSS (no three.js), `components/motion/SitePearl.tsx`.
+- **Element:** one fixed element (22px core desktop, 16px below `md`), `pointer-events: none`, `aria-hidden`, never focusable, `z-30` (under the header `z-40`, the loading overlay and its Skip `z-50`). Built by JS after hydration, so without JS it doesn't exist. Only `transform` and `opacity` change.
+- **Loop:** one `requestAnimationFrame` loop for the pearl and its trail, requested only while something moves (hop, lean, fade, scroll) and stopped when the tab is hidden. It reads no layout: anchor positions are cached in document coordinates and re-measured on resize, on `data-intro` changes and on every section change; scroll comes from a passive scroll listener.
+- **Handoff from the loading page:** the loading pearl sits exactly at its rest point from 0.8 of the stage (Interactive pearl) and fades out 0.67 to 0.95. Its screen centre and core diameter come from the worker (`home` message, re-sent on resize) or from the SVG pearl's box. While the stage shows (`reveal`, or scrolled back into it after `done`) and the stage progress is under 0.95, the site pearl sits there at the same size, fading in 0.67 to 0.95 as the loading one fades out. From 0.95 it spirals to the hero anchor, shrinking to its own size. Skip (or any time it was invisible): it appears at the active anchor and fades in, no spiral.
+- **Anchors** (`data-pearl-anchor` on a small `aria-hidden` span; the pearl sits on its centre): Hero (right of the name), Selected Work heading, Minor Project Works heading, Pengu title, My Story (left of the vine, beside the marker), Tech Stack heading, Contact (after the email). Each sits in empty space or a gutter. An anchor hidden at some width (`display: none`) hides the pearl in that section instead of overlapping.
+- **Active section:** an `IntersectionObserver` with a zero-height band at 50% of the viewport; the section crossing it is active. Between sections (a divider on the line) the last one stays.
+- **Hop (spiral):** about 1.1s, easeInOutCubic on path progress `t`. Position = the straight line from where the pearl is now to the (live) target, plus an offset with angle 2π × 1.5 × t and radius R × sin(πt) (R 60px desktop, 36px mobile), y squashed to 0.6: an ellipse that widens, then tightens as it lands. Trail: 7 tiny gold dots on the pearl's last positions, fading, only while it hops (a fixed pool, transform and opacity). A new section mid-hop restarts the spiral from the current position: no queue, no teleport. Scrolling back up hops back the same way.
+- **Long sections** (Selected Work, My Story; `data-pearl-anchor` carries a pin height): once the anchor scrolls above the pin (50% of the viewport for Selected Work, 55% for My Story, the vine marker's reading line), the pearl stays there in its gutter and drifts with the section's scroll progress by up to 40px (±20px). It leaves with the section's bottom edge.
+- **Cursor (fine pointer and hover only):** the pearl leans toward the pointer (40% of the distance, at most 70px from its anchor) with a damped spring (stiffness 60, damping 11, as the loading pearl); the glow brightens near the pointer. Pointer leaving the window or 2s idle: back to the anchor. The normal cursor stays. Touch: no lean, only hops.
+- **Reduced motion:** no spiral, trail, lean, drift or pulse: the pearl fades out, moves while invisible and fades in at the next anchor (opacity only).
+- **Theme:** colours are CSS variables (`--pearl-core`, `--pearl-glow`), so a theme toggle repaints it live.
+
+## Scroll behaviour
 The page is one continuous scroll. Scroll-linked effects use Motion `useScroll` / `useTransform` and animate only transform and opacity (plus `pathLength` for line drawings). They follow the scroll in both directions: nothing is gated behind a click.
 
 - **Scroll progress:** a fixed 2px Petal Dust line at the very top of the viewport, above the header. `scaleX` = page `scrollYProgress`, origin left. Hidden with reduced motion and without JS.
@@ -76,6 +89,7 @@ When `prefers-reduced-motion: reduce`:
 - Loading page (`still`): the coloured SVG lotus still, with the prompt and Skip; no burst or orbit; the hero reveal is a plain scroll-linked cross-fade. three.js is never loaded.
 - Stroke draws render fully drawn (static): alpona dividers, the vine and the lotuses.
 - Backdrops are still (no parallax).
+- Site pearl: no spiral, trail, lean, drift or pulse; it cross-fades between anchors.
 - No vine animation. All three chapters visible at once and at full strength; year shows chapter 1; counter reads "3 chapters".
 - Selected Work: every detail, screenshot and button visible; no reveal. Sticky title and number stay (that's layout, not movement).
 - No scroll-progress line.
@@ -107,6 +121,7 @@ Implement with one shared hook in `lib/` (reduced motion via Motion's `useReduce
   - Pearl detail (2026-12-09): lazy 111.3 KB brotli (worker chunk 110.3, +0.1 KB for the sphere and glow), first-load 162.5 KB unchanged. Frames 60fps (p95 16.7–16.8ms) in every phase at 1440 and 390px, 3D and SVG. CLS 0. Lighthouse mobile ×3: Performance 97, 96, 98; TBT 130–190ms; LCP 2.0s; other categories 100.
   - Gold palette and backdrops (2026-12-10): Lighthouse mobile ×3 light 93/97/96, dark 97/95/97 (medians 96, 97), CLS 0, TBT 145–250ms (the long task is React hydration). Frames 60fps (p95 16.7–16.8ms) in the intro and scrolling, at 390 and 1440px, both themes. Backdrop SVGs each under 4 KB.
   - Interactive pearl (2026-12-10): lazy 112.4 KB brotli (worker 111.0, host 1.4), under 120 KB; first-load 163.8 KB. Frames 60fps (p95 16.8ms) while moving the pointer at 390 and 1440px. Lighthouse mobile 97, 97, 94 against 91, 95, 95 for the previous commit in an interleaved A/B (noise about ±3).
+- Site pearl (2026-12-10): first-load 163.8 → 165.5 KB brotli (+1.7), 189.8 → 191.6 KB gzip (+1.8), which includes the component, anchors and handoff plumbing (so the component itself is under 1.8 KB gzip). Frames while hopping and retargeting every 0.7s: p50 16ms, p95 17ms, 3 of about 438 over 20ms, at 390 and 1440px. Lighthouse mobile ×3: light 98/98/99, dark 97/98/98; a11y 100, CLS 0, TBT 57–90ms.
 - Fonts: Cormorant woff2 is 116.6 KB (both styles). Lora is managed by `next/font/google`. Target total font weight under ~250 KB; measure in Phase 6.
 
 ## Open motion questions

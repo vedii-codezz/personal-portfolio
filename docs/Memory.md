@@ -2,6 +2,25 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-10: Site pearl
+- **Asked:** a small DOM/CSS pearl (no three.js) that takes over from the loading pearl and hops between section anchors along a spiral, with a trail, long-section drift, a desktop cursor lean, a reduced-motion cross-fade; under 4 KB gzip, first-load +2 KB at most.
+- **Docs updated before code:** Motion (Site pearl, reduced motion, budgets), Design (Site pearl: size, tokens), Rules (Site pearl), Architecture (`SitePearl`, `PearlAnchor`), Phases.
+- **Decisions:**
+  - `components/motion/SitePearl.tsx` builds its element in an effect (server renders nothing), so no JS means no pearl. Seven `<i>` trail dots and a `<b>` (glow, core) in a `.site-pearl` div at the end of `body`, `z-30`.
+  - The rAF loop only runs while something moves (hop, fade, lean, trail, scroll) and is cancelled when the tab is hidden. Scroll position comes from a passive scroll listener; anchors are cached in document coordinates and re-measured on body resize (ResizeObserver), window resize, `data-intro` changes and each section change.
+  - **Handoff:** the worker posts `home` (the pearl's rest point and the sphere's diameter in canvas px) at init and on resize; `lotus-host.ts` exposes `pearl()`; `Preloader` sets `handoff.at` (3D, or the SVG pearl group's box with the core at 30% of its width). While the stage progress is under 0.95 the site pearl sits there at the loading pearl's size (2.1× at 1440, 1.7× at 390), fading in 0.67 to 0.95. From 0.95 it spirals to the hero and shrinks to 22/16px. Scrolling back into the stage after `done` returns it there, as the loading pearl comes back too.
+  - **Sticky hero:** the hero anchor is inside the sticky `.intro-stage`, so its cached y is the stuck y and only starts moving past the stage's end (same `revealEnd` as Preloader).
+  - **Anchors:** Hero, Minor, Pengu, Tech Stack: inline after the heading text (gap 0.25em). Contact: after the email (gap 1.5rem). Selected Work: left gutter beside the heading (12px from the edge on mobile, 24px left of the content on desktop), pinned at 50% of the viewport through the chapters. My Story: left of the vine (in the 64px column gap on desktop, the 24px gutter on mobile), pinned at 55% (the marker's reading line). Pinned anchors drift ±20px with the section's progress and leave with its bottom edge.
+  - The lean pulls 40% of the way toward the pointer, clamped to 70px, rather than going right under it, so hovering a link doesn't put the pearl on the link.
+  - Colours: `--pearl-core` and `--pearl-glow` (light: Gold 60% + Tan core, Rust 55% + Gold glow; dark: Gold core, the loading glow). The glow pulse reuses `pearl-pulse` (transform only).
+- **Checks:**
+  - Placement: at 1440 and 390, both themes, with each section active (and mid-chapter in Selected Work and My Story), no visible text node, link or button within 1.5× the core radius of the settled pearl. Hero, Contact screenshots in `.playwright-mcp/`.
+  - Handoff: 1440 3D: appears at (712, 389) = the loading pearl's rest point (the Interactive pearl entry measured 711, 388), lands on the hero anchor. 390 3D: (188, 387) to the hero (191, 205). SVG (reduced motion): (712, 528) = the SVG pearl's centre.
+  - Hop: about 1.1s in real time; strip `.playwright-mcp/pearl-hop-strip-1440.png` (start, wide, tight, landing, settled; hero to Selected Work, light). Hard flick: settles on the anchor of the section it stops on, no stacked hops. Back up: hops back. Resize 1440 to 390: re-measured, 16px. Theme toggle: colours change live. Reduced motion: fade out, move, fade in; no pulse, no trail. No JS: no `.site-pearl`, hero visible. Reload: the loading page plays, then the handoff.
+  - Sizes, frames, Lighthouse: in `Motion.md` budgets (first-load +1.7 KB brotli / +1.8 KB gzip; 60fps; Lighthouse 97 to 99, a11y 100, CLS 0).
+- **Known limits:** mid-hop the pearl crosses whatever lies on the straight line between anchors (the strip shows it passing over "Selected Work" for a fraction of a second); it never rests on text. While scrolling, the pearl follows its anchor from the main thread, so during a fast flick it can trail the content by a frame.
+- **Open questions:** is the light-theme pearl strong enough on Rose (its glow is subtle)? Should hops route around text (more code), or is a brief pass-over fine?
+
 ## 2026-12-10: Interactive pearl
 - **Asked:** the loading-page pearl follows the pointer (spring, clamped to 35% of the shorter side), petals trail it with per-petal lag, glow grows near the pointer, press-and-hold tightens the orbits, glides home on leave, idle or touch release, exactly centred in the orbit's last third; passive touch; coalesced messages; SVG fallback follow. Sequence, palette and hero handoff unchanged.
 - **Docs updated before code:** Motion (Interactive pearl, with numbers), Design (pearl), Architecture (`pearl-pointer.ts`, `pearl-follow-svg.ts`).

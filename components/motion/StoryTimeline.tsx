@@ -1,5 +1,6 @@
 "use client";
 
+import { PearlAnchor } from "@/components/ui/PearlAnchor";
 import { useScroll } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { LotusBud } from "@/components/illustrations/LotusBud";
@@ -131,6 +132,8 @@ export function StoryTimeline({ intro }: { intro: React.ReactNode }) {
               <path ref={stemRef} pathLength={1} d={STEM} fill="none" strokeWidth="1.25" strokeLinecap="round" className="stroke-deco" />
             </svg>
           </div>
+          {/* the site pearl, left of the vine beside the marker, staying on its reading line */}
+          <PearlAnchor pin={0.55} className="absolute top-[1.125rem] -left-3 size-0 md:-left-8" />
           {allowed && (
             <div ref={markerRef} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 z-[1] flex w-8 justify-center">
               <LotusBud className="w-12 shrink-0" />
