@@ -141,7 +141,7 @@ export function CaseStudy({ project }: { project: Project }) {
   const id = `case-${project.slug}`;
   return (
     <dialog id={id} aria-labelledby={`${id}-title`} {...{ closedby: "any" }} className="case-study">
-      <div className="sticky top-0 z-10 flex items-start justify-between gap-6 border-b border-line bg-bg px-6 py-4 md:px-10">
+      <div className="sticky -top-px z-10 flex items-start justify-between gap-6 border-b border-line bg-bg px-6 pt-[17px] pb-4 md:px-10">
         <h2 id={`${id}-title`} className="pt-2 font-heading text-h2 font-semibold text-fg">
           {project.title}
           <span className="sr-only">: case study</span>

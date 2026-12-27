@@ -29,7 +29,7 @@ export type Project = Links & {
   role: Field;
   status: "shipped" | "prototype" | null;
   teamOrSolo: "team" | "solo" | null;
-  /** Real screenshots of the public live page (1440×900 and 390×844 WebP); null = "Screenshot coming". Never a made-up interface. */
+  /** Real screenshots of the public live page (Assay: a crop of its 3D still; its local app appears in `study`) (1440×900 and 390×844 WebP); null = "Screenshot coming". Never a made-up interface. */
   cover: Cover | null;
   /** A real silent 6 to 10s demo loop (WebM or MP4) from Vedii; the cover is its poster. */
   demo: string | null;
@@ -89,7 +89,7 @@ export const projects: Project[] = [
           "Excel export downloads a workbook with live formulas and a sheet of sources.",
         ]],
         ["One real example", [
-          "Toast, valued from five peers on EV/Revenue, came out at $33.25 a share, with a range of $24.44 to $43.66, against a $34.37 price on 24 December 2026. I picked seven peers and left two out, one of them BILL. This is one test, not proof of accuracy.",
+          "Toast, valued from five peers on EV/Revenue, came out at $33.25 a share, with a range of $24.44 to $43.66, against a $34.37 price on 24 December 2026. Seven peers were selected; BILL and Marqeta were left out of the average. This is one test, not proof of accuracy.",
         ]],
         ["Evidence", [
           "In a test on 17 companies, using each company’s full 10-K, the Peer Finder found on average 63.9% of the peers bankers chose in its top 20, against 29.8% using industry codes alone. 6 of the 17 scored below 50%.",
