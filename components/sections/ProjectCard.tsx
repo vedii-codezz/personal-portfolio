@@ -94,7 +94,7 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
             GitHub<span className="sr-only">: {project.title}</span>
           </Button>
           <Button href={project.live}>
-            Live<span className="sr-only">: {project.title}</span>
+            {project.liveLabel ?? "Live"}<span className="sr-only">: {project.title}</span>
           </Button>
         </div>
         <dl className="mt-2 space-y-3 text-[1.0625rem] leading-relaxed">
@@ -141,7 +141,7 @@ export function CaseStudy({ project }: { project: Project }) {
   const id = `case-${project.slug}`;
   return (
     <dialog id={id} aria-labelledby={`${id}-title`} {...{ closedby: "any" }} className="case-study">
-      <div className="flex items-start justify-between gap-6 border-b border-line px-6 py-4 md:px-10">
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-6 border-b border-line bg-bg px-6 py-4 md:px-10">
         <h2 id={`${id}-title`} className="pt-2 font-heading text-h2 font-semibold text-fg">
           {project.title}
           <span className="sr-only">: case study</span>
@@ -153,7 +153,17 @@ export function CaseStudy({ project }: { project: Project }) {
         </form>
       </div>
       <div className="space-y-8 px-6 py-8 md:px-10">
-        {sections.map(([label, field]) =>
+        {project.study?.sections.map(([label, paragraphs]) => (
+          <section key={label}>
+            <h3 className="font-heading text-h3 font-semibold text-fg">{label}</h3>
+            {paragraphs.map((text) => (
+              <p key={text} className="mt-2 max-w-[60ch]">
+                {text}
+              </p>
+            ))}
+          </section>
+        ))}
+        {!project.study && sections.map(([label, field]) =>
           field || (!isProd && label !== "Planned, not built yet") ? (
             <section key={label}>
               <h3 className="font-heading text-h3 font-semibold text-fg">{label}</h3>
@@ -163,7 +173,18 @@ export function CaseStudy({ project }: { project: Project }) {
             </section>
           ) : null,
         )}
-        {project.cover && (
+        {project.study && (
+          <section className="space-y-6">
+            <h3 className="font-heading text-h3 font-semibold text-fg">Screenshots</h3>
+            {project.study.shots.map(({ caption, ...shot }) => (
+              <figure key={shot.src}>
+                <Image {...shot} alt={shot.alt} sizes="(min-width: 768px) 690px, 90vw" className="h-auto w-full rounded-md border border-line" />
+                <figcaption className="mt-2 text-meta text-muted">{caption}</figcaption>
+              </figure>
+            ))}
+          </section>
+        )}
+        {!project.study && project.cover && (
           <section>
             <h3 className="font-heading text-h3 font-semibold text-fg">Screenshots</h3>
             <div className="mt-4 grid items-start gap-4 sm:grid-cols-[3fr_1fr]">

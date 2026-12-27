@@ -1,4 +1,4 @@
-// Projects, in page order (Vedii, 2026-12-10: Aptly, Veyra, Luma, Nikot-e-Metro, Finora). Source of truth: docs/Content.md.
+// Projects, in page order (Vedii, 2026-12-28: Assay, Aptly, Veyra, Luma, Nikot-e-Metro, Finora). Source of truth: docs/Content.md.
 // Field: null = TODO: ask Vedii. draft: true = drafted from the repo README, to confirm with Vedii.
 
 export type Field = { text: string; draft?: true } | null;
@@ -33,13 +33,106 @@ export type Project = Links & {
   cover: Cover | null;
   /** A real silent 6 to 10s demo loop (WebM or MP4) from Vedii; the cover is its poster. */
   demo: string | null;
+  /** Text of the live link; "Live" unless the app itself isn't online. */
+  liveLabel?: string;
+  /** A longer case study: replaces the dialog's standard sections and screenshots. */
+  study?: { sections: [label: string, paragraphs: string[]][]; shots: Shot[] };
 };
+
+type Shot = { src: string; width: number; height: number; alt: string; caption: string };
 
 type Cover = { desktop: string; mobile: string; alt: string; mobileAlt: string };
 
 export type MinorProject = Links & { slug: string; title: string; summary: Field; stack: Field };
 
 export const projects: Project[] = [
+  {
+    slug: "assay",
+    title: "Assay",
+    area: null,
+    tagline: { text: "Estimates what a company is worth, with sources for its figures." },
+    github: "https://github.com/vedii-codezz/assay",
+    live: "https://assay-tan.vercel.app",
+    liveLabel: "Landing page",
+    problem: { text: "Finding comparable companies and checking each number by hand is slow." },
+    built: { text: "Peer Finder, Valuation, Precedent Deals, Source Trail and Excel export." },
+    builtLabel: "What I built",
+    contribution: { text: "Product decisions, design direction and testing, built with Claude Code." },
+    stack: { text: "Python, FastAPI, SQLite, openpyxl, React, TypeScript, Vite, Tailwind CSS, React Three Fiber, GSAP." },
+    result: null,
+    decisions: null,
+    architecture: null,
+    limitations: null,
+    oneLine: null,
+    category: null,
+    role: null,
+    status: null,
+    teamOrSolo: null,
+    cover: {
+      desktop: "/projects/assay/cover.webp",
+      mobile: "/projects/assay/mobile.webp",
+      alt: "Assay’s 3D balance scale in a dim stone hall, with an amber stone in one pan and a stack of paper in the other.",
+      mobileAlt: "The same 3D balance scale, framed for a phone.",
+    },
+    demo: null,
+    study: {
+      sections: [
+        ["Problem", [
+          "Finding comparable companies and checking each number by hand is slow. Comps built that way are also hard to reproduce or audit. Assay is for the analysts who build them and the associates who review them.",
+        ]],
+        ["What I built", [
+          "Assay is a tool that finds comparable public companies and past M&A deals, then estimates what a company is worth, with sources for its figures. It runs on your own computer; only the landing page is online.",
+          "Peer Finder ranks US public companies by how closely their 10-K business descriptions match, and shows why each one came up.",
+          "Valuation turns the peers you keep into EV/EBITDA, EV/Revenue and P/E multiples and an implied value range. Share prices are typed in by the user.",
+          "Precedent Deals is a set of 20 researched deals from merger proxies. It is read-only, and each deal still needs review.",
+          "Source Trail: click a number on the Valuation or deals screen to open its formula and filings. Passages for company and deal figures aren’t built yet.",
+          "Excel export downloads a workbook with live formulas and a sheet of sources.",
+        ]],
+        ["One real example", [
+          "Toast, valued from five peers on EV/Revenue, came out at $33.25 a share, with a range of $24.44 to $43.66, against a $34.37 price on 24 December 2026. I picked seven peers and left two out, one of them BILL. This is one test, not proof of accuracy.",
+        ]],
+        ["Evidence", [
+          "In a test on 17 companies, using each company’s full 10-K, the Peer Finder found on average 63.9% of the peers bankers chose in its top 20, against 29.8% using industry codes alone. 6 of the 17 scored below 50%.",
+          "The score counts only banker-chosen peers that file 10-Ks with the SEC.",
+        ]],
+        ["Hard problems", [
+          "Several share classes: a company like Toast reports a separate share count for each class. Assay adds them only when a filing says the classes have equal economic rights, and otherwise shows no figure and says why.",
+          "A peer being bought out: BILL’s price is likely to follow the offer and not the market. Assay flags it, links the merger proxy and lets a person decide whether to leave it out.",
+          "Profit near zero: dividing by almost nothing gives a huge multiple that means nothing. When EBITDA or net income is under 1% of revenue, EV/EBITDA or P/E is marked not meaningful and kept out of the average.",
+        ]],
+        ["Limits", [
+          "Figures need a person’s review. Assay hasn’t been tested with analysts yet. It searches only the companies it has downloaded. The Excel formulas were checked in LibreOffice, not Microsoft Excel.",
+          "Assay is not investment advice.",
+        ]],
+        ["My role", ["Product decisions, design direction and testing. Built with Claude Code."]],
+        ["Tech stack", [
+          "Python, FastAPI, SQLite and openpyxl on data from SEC EDGAR; React, TypeScript, Vite and Tailwind CSS in the browser; React Three Fiber and GSAP for the 3D scale and motion.",
+        ]],
+      ],
+      shots: [
+        {
+          src: "/projects/assay/cover.webp", width: 1440, height: 900,
+          alt: "A 3D golden balance scale in a dim stone hall, weighing an amber stone against a stack of paper.",
+          caption: "The 3D scale from the landing page.",
+        },
+        {
+          src: "/projects/assay/valuation.webp", width: 1550, height: 1030,
+          alt: "Assay’s Valuation screen for Toast: its figures from filings, then a value per share of $24.44 low, $33.25 harmonic mean and $43.66 high.",
+          caption: "The Toast valuation in the app.",
+        },
+        {
+          src: "/projects/assay/source.webp", width: 717, height: 1090,
+          alt: "Source panel for Flywire’s revenue of $763.7m: the formula, then the 10-K and 10-Q figures behind it with accession numbers and links to the filings.",
+          caption: "A source panel: one revenue figure, its formula and its filings.",
+        },
+        {
+          src: "/projects/assay/excel.webp", width: 1692, height: 605,
+          alt: "Summary sheet of the Excel export for Toast, with low, harmonic mean and high values per share of 24.44, 33.25 and 43.66 dollars.",
+          caption: "The Excel summary, opened in LibreOffice.",
+        },
+      ],
+    },
+  },
   {
     slug: "aptly",
     title: "Aptly",

@@ -741,3 +741,9 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 ## Decisions pending approval
 - Phase 3 review: Vedii checks the preloader and hero. Phase 4 waits for the go-ahead.
 - Body font: Lora in use; Source Serif 4 comparison still on `/type-specimen`.
+
+## 2026-12-28: Assay added as project 01 (branch `assay-case-study`, committed, not pushed)
+**Decisions (Vedii):** order Assay, Aptly, Veyra, Luma, Nikot-e-Metro, Finora; existing card and dialog, no new page; "Landing page" instead of "Live" for Assay only.
+**Changes:** `content/work.ts` (entry, optional `liveLabel` and `study`), `ProjectCard` (study sections and captioned images; sticky dialog heading for all projects), `SelectedWork` (label), `WorkGallery` (count comes from the project list), `globals.css` (pin 350vh → 420vh), `public/projects/assay/`, docs. Existing `#work-N` links shift by one.
+**Checked:** lint, build; pinned at 1440×900, 1280×720, 1024×700; 390×844 in both themes with reduced motion (dialog scrolls by keyboard, Escape returns focus). Toast figures matched the app on a database copy. Not checked: real phones, Safari, Firefox, screen reader.
+**Open questions:** why Marqeta was left out of the Toast average (with it, the value would be lower); Assay category, role and status are empty.

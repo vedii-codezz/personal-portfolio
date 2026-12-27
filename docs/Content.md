@@ -41,7 +41,7 @@ In this order:
 - No Resume button for now (see Resume).
 
 ## Selected Work
-Five projects, in this order (Vedii, 2026-12-10): **1 Aptly, 2 Veyra, 3 Luma, 4 Nikot-e-Metro, 5 Finora**. Since V2 Phase 02 they are shown as a **pinned gallery** on desktop and as stacked cards elsewhere (see `Design.md` and `Motion.md`).
+Six projects, in this order (Vedii, 2026-12-28): **1 Assay, 2 Aptly, 3 Veyra, 4 Luma, 5 Nikot-e-Metro, 6 Finora**. Since V2 Phase 02 they are shown as a **pinned gallery** on desktop and as stacked cards elsewhere (see `Design.md` and `Motion.md`).
 
 **Gallery card (always visible):** chapter marker ("Project 01"), title, one-line outcome (`oneLine`, falling back to the tagline until Vedii fills it), category, role, "Team project" or "Solo project", a status chip (Shipped or Prototype), and two actions: **GitHub** and **Live**. Under that: **Problem, What I built (or What the team built), My contribution, Stack**, and **Results** only when there is a real result. Then the button **Read the case study**.
 
@@ -61,7 +61,16 @@ Field status labels:
 - `draft from README, confirm`: drafted from the project's public README (2026-12-09). Needs Vedii's check before launch.
 - No label: supplied by Vedii.
 
-### 01. Aptly
+### 01. Assay
+Facts from Vedii, checked against the Assay repo (README, docs) and the app on a database copy, 2026-12-28. The full case-study text and image captions are in `content/work.ts` (`study`), which replaces the standard dialog sections for this project.
+- **Tagline:** Estimates what a company is worth, with sources for its figures.
+- **GitHub:** https://github.com/vedii-codezz/assay (public)
+- **Live, labelled "Landing page":** https://assay-tan.vercel.app (the app itself is not online)
+- **Images:** `public/projects/assay/`: the 3D scale (cover), then the Toast valuation, a source panel and the Excel summary (app screenshots with real SEC data, no sample data).
+- **Toast figures:** $33.25, range $24.44 to $43.66, price $34.37 on 24 December 2026; five of seven picked peers. One test, not proof of accuracy.
+- **Peer Finder figures:** 63.9% against 29.8% (industry codes), 17 companies, full 10-K, 6 below 50%; counts only banker-chosen peers that file 10-Ks.
+
+### 02. Aptly
 - **Area:** TODO: ask Vedii
 - **Tagline:** Explainable opportunity intelligence: not just whether you fit, but why. (draft from README, confirm)
 - **GitHub:** https://github.com/vedii-codezz/aptly
@@ -75,7 +84,7 @@ Field status labels:
 - **Architecture:** Unstructured input → Gemini → structured JSON → Zod validation → normalization → deterministic core → evidence and decision → explainable report. Opportunity links are validated, fetched, extracted, structured and reviewed before analysis, with private-address and redirect checks. (draft from README, confirm)
 - **Limitations:** Dynamic or blocked job pages may need the description pasted in; universal website support is not claimed. It does not predict recruiter decisions or hiring chances. (draft from README, confirm)
 
-### 02. Veyra
+### 03. Veyra
 - **Area:** TODO: ask Vedii
 - **Tagline:** Budget analysis.
 - **GitHub:** https://github.com/vedii-codezz/budget-analysis-veyra
@@ -89,7 +98,7 @@ Field status labels:
 - **Architecture:** Decoupled calculation modules (cash retention, burn pace, category budgets, the VEYRA SCORE), Zustand state, browser-local transaction recording, and a GSAP ScrollTrigger story with Framer Motion and Lenis. Finance assertions run with `node --test`. (draft from README, confirm)
 - **Limitations:** Runs on an August 2026 demo ledger; category caps and the retention target are demo settings, and entries you add are saved only in your browser. (draft from README, confirm)
 
-### 03. Luma
+### 04. Luma
 - **Area:** TODO: ask Vedii
 - **Tagline:** A study workspace, in progress. (draft from README, confirm)
 - **GitHub:** https://github.com/vedii-codezz/luma
@@ -104,13 +113,13 @@ Field status labels:
 - **Stack:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion, Supabase. (draft from README, confirm)
 - **Result:** TODO: ask Vedii
 
-### 04. Nikot-e-Metro
+### 05. Nikot-e-Metro
 - **Area / tagline:** TODO: ask Vedii
 - **GitHub:** https://github.com/vedii-codezz/nikot-e-metro
 - **Live:** https://nikot-e-metro.vercel.app/
 - **Problem, What I built, My contribution, Stack, Result:** TODO: ask Vedii (the repo has no README, so nothing was drafted)
 
-### 05. Finora
+### 06. Finora
 - **Area:** AI / multi-agent systems
 - **Tagline:** Team project, Build with Gemma buildathon, 2nd runner-up.
 - **GitHub:** https://github.com/Adhirajsingh2507/Error-404-Not-Found (a teammate's repository)
