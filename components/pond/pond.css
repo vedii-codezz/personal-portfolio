@@ -280,10 +280,20 @@
       & .pond-text {
         width: 100%;
       }
+      /* only as tall as the text, so the lotus above it stays clear */
       & .pond-chapter .pond-pin::before {
-        inset: 47% 0 0 0;
-        opacity: 0.96;
-        background: linear-gradient(0deg, var(--bg) 88%, transparent);
+        content: none;
+      }
+      & .pond-text {
+        position: relative;
+        &::before {
+          content: "";
+          position: absolute;
+          inset: -2.5rem -1.375rem -2rem;
+          z-index: -1;
+          background: linear-gradient(0deg, var(--bg) calc(100% - 2.5rem), transparent);
+          opacity: 0.96;
+        }
       }
       & .pond-chapter h2,
       & .pond-stack h2 {

@@ -19,6 +19,10 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - **Built:** Selected Work opens on Assay's balance made of grains; then the existing gallery slides over the scene, unchanged: five projects, dialogs, "All projects", `#work-N`. The Creative Lab is unchanged too. The scene stops drawing while they cover it.
 - **Fixed:** a deep link on a fresh load landed in the wrong place once the gallery pinned (the loading page used to hide this); `WorkGallery` lands it again.
 
+## 2026-12-28: The pond, 5 of 7: My Story (switched off)
+- **Built:** each chapter is a pinned stop: grains write its date, and its lotus is further open each time (bud, half open, full bloom). The portrait moves here from the hero. Every fact, link and certificate is unchanged.
+- **Short dates in the grains** (2025, July 2026, Sept 2026); the full dates stay in the text.
+
 ## 2026-12-28: The pond (3D behind the whole page) approved
 - **Decision (Vedii):** pond and alpona combined, Instrument Serif for the name and headings (Lora stays for body text), lotuses inspired by Vedii's reference pictures but made in code. Rejected on the way: a grain vine for My Story and four grain tiers for Tech Stack ("i don't like this two screen").
 - **How:** seven pull requests behind a build-time switch, each merged once its checks pass (Vedii). Scope, rules and checks: `Phases.md`, "The pond".
