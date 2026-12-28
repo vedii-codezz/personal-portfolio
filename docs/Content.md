@@ -65,8 +65,8 @@ Facts from Vedii, checked against the Assay repo (README, docs) and the app on a
 - **Tagline:** Estimates what a company is worth, with sources for its figures.
 - **GitHub:** https://github.com/vedii-codezz/assay (public)
 - **Live, labelled "Landing page":** https://assay-tan.vercel.app (the app itself is not online)
-- **Images:** `public/projects/assay/`: the 3D scale (cover), then the Toast valuation, a source panel and the Excel summary (app screenshots with real SEC data, no sample data).
-- **Toast figures:** $33.25, range $24.44 to $43.66, price $34.37 on 24 December 2026; five of seven picked peers. One test, not proof of accuracy.
+- **Images:** `public/projects/assay/`: card cover: the 3D scale; case study: the README's scale frame, Toast valuation and Block source panel, then the Excel summary (not in the README). Real SEC data, no sample data.
+- **Toast figures:** $33.25, range $24.44 to $43.66, price $34.37 on 24 December 2026; five peers counted (Flywire, Block, Agilysys, Shift4, PAR). Left out: BILL (being bought, so its price follows the offer) and Marqeta (mainly card issuing technology; judged the loosest business match before any share prices were entered). With Marqeta: $30.88, range $24.01 to $40.47. One test, not proof of accuracy. Figures, reasons and images follow the Assay README in its open PR #24.
 - **Peer Finder figures:** 63.9% against 29.8% (industry codes), 17 companies, full 10-K, 6 below 50%; counts only banker-chosen peers that file 10-Ks.
 
 ### 02. Aptly

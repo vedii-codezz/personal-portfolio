@@ -2,6 +2,12 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-28: Assay case study follows the README on the left-out peers
+- **Source:** the Assay README in open PR #24 (not merged when copied). If it changes before merging, update `content/work.ts` to match.
+- **Changes:** reasons for BILL and Marqeta, the with-Marqeta value and range, and the warnings sentence; dialog images replaced with the README's (scale frame, Toast valuation, Block source panel). The card cover is unchanged.
+- **Differences left:** the page has the Excel summary, which the README lacks; the README has three sample-data stills, which the page lacks.
+- **Closed:** why Marqeta was left out.
+
 ## 2026-12-28: Nikot-e-Metro removed (branch `assay-case-study`, committed, not pushed)
 - **Decision (Vedii):** Selected Work is Assay, Aptly, Veyra, Luma, Finora. The "no screenshot shows a location" rule stays.
 - **Changes:** its entry in `content/work.ts`; pin height 420vh → 350vh; the sixth gallery tint; docs. No project uses the "Screenshot coming" placeholder now (code and spec kept). `#work-5` is now Finora and `#work-6` points nowhere.

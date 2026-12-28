@@ -89,7 +89,9 @@ export const projects: Project[] = [
           "Excel export downloads a workbook with live formulas and a sheet of sources.",
         ]],
         ["One real example", [
-          "Toast, valued from five peers on EV/Revenue, came out at $33.25 a share, with a range of $24.44 to $43.66, against a $34.37 price on 24 December 2026. Seven peers were selected; BILL and Marqeta were left out of the average. This is one test, not proof of accuracy.",
+          "Toast, valued from five peers on EV/Revenue, came out at $33.25 a share, with a range of $24.44 to $43.66, against a $34.37 price on 24 December 2026. Five peers were counted: Flywire, Block, Agilysys, Shift4 and PAR.",
+          "Two more on the list were left out. BILL is being bought, so its price follows the offer. Marqeta mainly provides card issuing technology, while Toast sells point of sale, software and payments to restaurants; it was judged the loosest business match before any share prices were entered. With Marqeta included, the value would be $30.88 and the range $24.01 to $40.47.",
+          "This is one test, not proof of accuracy. Some figures behind it still carry warnings and no person has reviewed them.",
         ]],
         ["Evidence", [
           "In a test on 17 companies, using each company’s full 10-K, the Peer Finder found on average 63.9% of the peers bankers chose in its top 20, against 29.8% using industry codes alone. 6 of the 17 scored below 50%.",
@@ -97,7 +99,7 @@ export const projects: Project[] = [
         ]],
         ["Hard problems", [
           "Several share classes: a company like Toast reports a separate share count for each class. Assay adds them only when a filing says the classes have equal economic rights, and otherwise shows no figure and says why.",
-          "A peer being bought out: BILL’s price is likely to follow the offer and not the market. Assay flags it, links the merger proxy and lets a person decide whether to leave it out.",
+          "A peer being bought out: BILL’s price follows the offer, not the market. Assay flags it, links the merger proxy and lets a person decide whether to leave it out.",
           "Profit near zero: dividing by almost nothing gives a huge multiple that means nothing. When EBITDA or net income is under 1% of revenue, EV/EBITDA or P/E is marked not meaningful and kept out of the average.",
         ]],
         ["Limits", [
@@ -111,19 +113,19 @@ export const projects: Project[] = [
       ],
       shots: [
         {
-          src: "/projects/assay/cover.webp", width: 1440, height: 900,
+          src: "/projects/assay/scale.webp", width: 880, height: 495,
           alt: "A 3D golden balance scale in a dim stone hall, weighing an amber stone against a stack of paper.",
           caption: "The 3D scale from the landing page.",
         },
         {
-          src: "/projects/assay/valuation.webp", width: 1550, height: 1030,
-          alt: "Assay’s Valuation screen for Toast: its figures from filings, then a value per share of $24.44 low, $33.25 harmonic mean and $43.66 high.",
-          caption: "The Toast valuation in the app.",
+          src: "/projects/assay/valuation.webp", width: 1038, height: 665,
+          alt: "Assay’s implied value range for Toast from EV/Revenue: $24.44, $33.25 and $43.66 per share, with equity value, enterprise value and warnings.",
+          caption: "Toast, valued on EV/Revenue.",
         },
         {
-          src: "/projects/assay/source.webp", width: 717, height: 1090,
-          alt: "Source panel for Flywire’s revenue of $763.7m: the formula, then the 10-K and 10-Q figures behind it with accession numbers and links to the filings.",
-          caption: "A source panel: one revenue figure, its formula and its filings.",
+          src: "/projects/assay/source.webp", width: 719, height: 1105,
+          alt: "The Source Trail panel for Block’s revenue of $25,646.4m: the last-twelve-months sum and the three SEC filings behind it.",
+          caption: "Source Trail for Block’s revenue.",
         },
         {
           src: "/projects/assay/excel.webp", width: 1692, height: 605,
