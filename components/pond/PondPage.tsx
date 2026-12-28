@@ -1,7 +1,5 @@
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { CreativeLab } from "@/components/sections/CreativeLab";
-import { Contact } from "@/components/sections/Contact";
-import { TechStack } from "@/components/sections/TechStack";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { site } from "@/content/site";
@@ -12,6 +10,8 @@ import { Landing } from "./Landing";
 import { Pond } from "./Pond";
 import { POND_SCRIPT } from "./pond-script";
 import "./pond.css";
+import { Reach } from "./Reach";
+import { Stack } from "./Stack";
 import { Story } from "./Story";
 import { Work } from "./Work";
 
@@ -33,10 +33,8 @@ export function PondPage() {
           <CreativeLab />
         </div>
         <Story />
-        <div className="relative bg-bg">
-          <TechStack />
-          <Contact />
-        </div>
+        <Stack />
+        <Reach />
       </main>
       <div className="relative bg-bg pt-10">
         <SiteFooter />
