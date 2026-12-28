@@ -196,12 +196,14 @@
         inset: 0 48% 0 0;
         z-index: -1;
         background: linear-gradient(90deg, var(--bg) 60%, transparent);
+        mask-image: linear-gradient(transparent, var(--bg) 3.5rem, var(--bg) calc(100% - 3.5rem), transparent);
         opacity: 0.95;
       }
     }
     & .pond-landing .pond-pin {
       &::before {
         inset: 42% 58% 0 0;
+        mask-image: none;
         opacity: 0.93;
         background: radial-gradient(ellipse at 0 100%, var(--bg) 48%, transparent 74%);
       }
@@ -216,10 +218,12 @@
       width: min(64rem, 72%);
       margin-top: auto;
     }
+    /* A patch must not end in a line where its pinned screen does, or it cuts the scene as the section slides away:
+       at the bottom it carries on below the screen and fades there, at the top it fades in under the header. */
     & .pond-chapter .pond-pin::before {
-      inset: 56% 0 0 0;
+      inset: 56% 0 -25svh;
       opacity: 0.95;
-      background: linear-gradient(0deg, var(--bg) 45%, transparent);
+      background: linear-gradient(0deg, transparent, var(--bg) 25svh, var(--bg) 45svh, transparent);
     }
     /* behind the heading at the top, and the "used in" lines at the bottom */
     & .pond-chapter:first-child .pond-pin::after,
@@ -229,11 +233,12 @@
       inset: 0 0 80%;
       z-index: -1;
       background: linear-gradient(180deg, var(--bg) 60%, transparent);
+      mask-image: linear-gradient(transparent, var(--bg) 3.5rem);
       opacity: 0.9;
     }
     & .pond-stack .pond-pin::after {
-      inset: 81% 0 0;
-      background: linear-gradient(0deg, var(--bg) 70%, transparent);
+      inset: 81% 0 -20svh;
+      background: linear-gradient(0deg, transparent, var(--bg) 20svh, var(--bg) 33svh, transparent);
     }
     & .pond-stack .pond-pin {
       text-align: center;
@@ -242,6 +247,29 @@
         inset: 0 0 72%;
         opacity: 0.95;
         background: linear-gradient(180deg, var(--bg) 45%, transparent);
+        mask-image: linear-gradient(transparent, var(--bg) 3.5rem);
+      }
+    }
+
+    /* The same where Creative Lab slides off My Story; short, so at rest it is hidden under the header. */
+    & .pond [data-cover]::after {
+      content: "";
+      position: absolute;
+      inset: 100% 0 auto;
+      height: 3.5rem;
+      background: linear-gradient(var(--bg), transparent);
+      pointer-events: none;
+    }
+
+    /* The footer comes up over Contact's alpona: no ruled edge across it. Wide screens only: on narrow ones the links are there. */
+    @media (min-width: 801px) and (min-aspect-ratio: 1/1) {
+      & .pond-foot::before {
+        content: "";
+        position: absolute;
+        inset: auto 0 100%;
+        height: 7rem;
+        background: linear-gradient(transparent, var(--bg));
+        pointer-events: none;
       }
     }
 
@@ -287,6 +315,7 @@
         line-height: 1.5;
         &::before {
           inset: 44% 0 0 0;
+          mask-image: none;
           opacity: 0.96;
           background: linear-gradient(0deg, var(--bg) 66%, transparent);
         }
@@ -311,9 +340,9 @@
         &::before {
           content: "";
           position: absolute;
-          inset: -2.5rem -1.375rem -2rem;
+          inset: -2.5rem -1.375rem calc(-2rem - 20svh);
           z-index: -1;
-          background: linear-gradient(0deg, var(--bg) calc(100% - 2.5rem), transparent);
+          background: linear-gradient(0deg, transparent, var(--bg) 20svh, var(--bg) calc(100% - 2.5rem), transparent);
           opacity: 0.96;
         }
       }
@@ -337,11 +366,11 @@
       }
       & .pond-used {
         position: absolute;
-        inset: 100% 0 auto;
+        inset: calc(100% - 2rem) 0 auto;
         display: block;
-        height: 14rem;
-        padding: 1.5rem 1.375rem;
-        background: var(--bg);
+        height: 22rem;
+        padding: 3.5rem 1.375rem 1.5rem;
+        background: linear-gradient(transparent, var(--bg) 2rem, var(--bg) calc(100% - 6rem), transparent);
         text-align: left;
         & > li {
           padding: 0 0 0.5rem;

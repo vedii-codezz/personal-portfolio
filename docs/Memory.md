@@ -2,6 +2,10 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-28: Soft ends on the pond's text patches (branch `pond-soft-edges`)
+- **Problem:** the patches behind the text ended solid at the edge of their pinned screen, so they sliced the lotus and alpona as a section slid away.
+- **Fix (`pond.css`):** bottom patches carry on below the screen and fade there; top ones fade in under the header; the footer has a short fade above it on wide screens, and the Creative Lab cover one below it.
+
 ## 2026-12-28: The pond, 7 of 7: switched on, old intro removed
 - **Live from this change:** the pond replaces the loading page, pearl, portrait burst, hero photo, golden vine and stack cards. The build switch is gone; `app/page.tsx` is the new page.
 - **Removed:** the old intro, 3D lotus, Hero, My Story, Tech Stack and Contact components, their drawings and about 700 lines of CSS, Bodoni Moda and the Cormorant webfonts. All in git before this change.
