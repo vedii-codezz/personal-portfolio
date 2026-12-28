@@ -2,6 +2,13 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-28: The pond, 2 of 7: the scene engine (not used by the page yet)
+- **Built:** `components/pond/`: a Web Worker (`pond.worker.ts`) draws the scene, `host.ts` tells it where the page is, `Pond.tsx` mounts it. Page sections are marked `data-stop`; anything opaque over the scene is marked `data-cover` and pauses it.
+- **Slow start fixed:** the preview blocked on a 2.1 MB script and five images. Now the script is minified and lazy, and the images load after the first frame: 1.4 to 3.5s from page load on Vedii's laptop.
+- **Contact fixed:** simpler grain shapes and a lighter mirror. On the laptop's Intel graphics: about 9ms of drawing per frame at Contact, against about 16 to 17ms available. The resolution drops by itself on slower devices.
+- **Size:** 131 KB brotli (three 119, scene 12), over the old 120 KB budget for one lotus. It is never part of the first load.
+- **Not checked:** real phones, Safari, Firefox.
+
 ## 2026-12-28: The pond (3D behind the whole page) approved
 - **Decision (Vedii):** pond and alpona combined, Instrument Serif for the name and headings (Lora stays for body text), lotuses inspired by Vedii's reference pictures but made in code. Rejected on the way: a grain vine for My Story and four grain tiers for Tech Stack ("i don't like this two screen").
 - **How:** seven pull requests behind a build-time switch, each merged once its checks pass (Vedii). Scope, rules and checks: `Phases.md`, "The pond".
