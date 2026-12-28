@@ -1,0 +1,325 @@
+/* The page over the pond (docs/Design.md, docs/Motion.md). html[data-pond] is set by pond-script.ts and host.ts:
+   unset or "off" = a plain page; "wait" and "on" = tall, pinned stops; only "on" hides the words the 3D draws. */
+.pond {
+  /* Instrument Serif for the name and every heading; one weight */
+  --font-bodoni: var(--font-instrument);
+  --font-cormorant: var(--font-instrument);
+  isolation: isolate;
+
+  & :is(h1, h2, h3) {
+    font-weight: 400;
+  }
+  & .site-header > div {
+    max-width: none;
+    padding-inline: clamp(1.375rem, 7vw, 6.875rem); /* in line with .pond-pin */
+  }
+}
+.pond-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  height: 100lvh;
+  pointer-events: none;
+  & > canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 350ms;
+  }
+}
+[data-pond="on"] .pond-canvas > canvas:not(.pond-away) {
+  opacity: 1;
+}
+
+/* The plain page */
+.pond-pin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding: 5rem clamp(1.375rem, 7vw, 6.875rem);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+.pond h1 {
+  margin-bottom: 0.3em;
+  font-size: clamp(3.4rem, 9vw, 7.5rem);
+  line-height: 0.95;
+}
+.pond-ring {
+  position: absolute;
+  top: 50%;
+  right: 4%;
+  z-index: -1;
+  width: min(30rem, 44vw);
+  translate: 0 -50%;
+  opacity: 0.5;
+}
+.pond-tagline {
+  font-size: 1.72rem;
+  line-height: 1.2;
+}
+.pond-text {
+  display: flex;
+  gap: 1.1rem 2.75rem;
+  align-items: flex-end;
+}
+.pond-portrait {
+  flex: none;
+  width: 8.25rem;
+  height: 10.3rem;
+}
+.pond-chapter-title {
+  flex: 1.1;
+  & h3 {
+    font-size: clamp(1.9rem, 2.8vw, 2.5rem);
+    line-height: 1.15;
+  }
+}
+.pond-chapter-facts {
+  flex: 1;
+}
+.pond-groups {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem;
+  & h3 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+}
+.pond-used {
+  line-height: 1.35;
+}
+.pond-mail {
+  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+  line-height: 1.2;
+}
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  .pond-text {
+    display: block;
+  }
+  .pond-portrait {
+    float: right;
+    width: 5.25rem;
+    height: 6.56rem;
+    margin: 0 0 0.4rem 0.75rem;
+  }
+  .pond-chapter-facts {
+    margin-top: 0.5rem;
+  }
+  .pond-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Too short for pinned text (a phone on its side): the plain page, without the 3D */
+@media (max-height: 33.9rem) {
+  .pond-canvas {
+    display: none;
+  }
+}
+
+@media (min-height: 34rem) {
+  html:is([data-pond="wait"], [data-pond="on"]) {
+    & .pond main {
+      margin-top: calc(-3rem - 1px); /* the first stop starts under the transparent header */
+    }
+    & .pond :is(#work, #story, #stack, #contact) {
+      scroll-margin-top: 0;
+    }
+    & .pond-stop {
+      height: 190svh;
+    }
+    & .pond-work {
+      height: 150svh;
+    }
+    & .pond-reach {
+      height: 120svh;
+    }
+    & .pond-pin {
+      position: sticky;
+      top: 0;
+      justify-content: center;
+      max-width: none;
+      height: 100svh;
+      padding-block: 4rem 3.5rem;
+      pointer-events: none; /* the water behind answers the pointer; links and buttons still work */
+      & :is(a, button) {
+        pointer-events: auto;
+      }
+      /* the page's own background behind the text, fading into the scene */
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0 48% 0 0;
+        z-index: -1;
+        background: linear-gradient(90deg, var(--bg) 60%, transparent);
+        opacity: 0.95;
+      }
+    }
+    & .pond-landing .pond-pin {
+      justify-content: flex-end;
+      padding-bottom: 5.5rem;
+      & > div {
+        width: 17.5rem;
+      }
+      &::before {
+        inset: 45% 58% 0 0;
+        opacity: 0.85;
+        background: radial-gradient(ellipse at 0 100%, var(--bg) 48%, transparent 74%);
+      }
+    }
+    & h1 {
+      width: 60vw;
+    }
+    & :is(.pond-work, .pond-reach) .pond-pin > div {
+      width: min(27rem, 40vw);
+    }
+    & :is(.pond-chapter, .pond-stack) .pond-pin {
+      justify-content: space-between;
+    }
+    & .pond-text {
+      width: min(64rem, 72%);
+      margin-top: auto;
+    }
+    & .pond-chapter .pond-pin::before {
+      inset: 56% 0 0 0;
+      opacity: 0.95;
+      background: linear-gradient(0deg, var(--bg) 45%, transparent);
+    }
+    /* behind the heading at the top, and the "used in" lines at the bottom */
+    & .pond-chapter:first-child .pond-pin::after,
+    & .pond-stack .pond-pin::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 80%;
+      z-index: -1;
+      background: linear-gradient(180deg, var(--bg) 60%, transparent);
+      opacity: 0.9;
+    }
+    & .pond-stack .pond-pin::after {
+      inset: 81% 0 0;
+      background: linear-gradient(0deg, var(--bg) 70%, transparent);
+    }
+    & .pond-stack .pond-pin {
+      text-align: center;
+      padding-bottom: 1.75rem;
+      &::before {
+        inset: 0 0 72%;
+        opacity: 0.95;
+        background: linear-gradient(180deg, var(--bg) 45%, transparent);
+      }
+    }
+
+    /* Words the 3D draws: hidden from sight, still there for readers and search */
+    & .pond-word {
+      transition: opacity 350ms;
+    }
+    &[data-pond="on"] .pond-word {
+      opacity: 0;
+    }
+    /* one line per garland, under it: the same spacing as the camera's (stage.ts, stop 5) */
+    & .pond-used {
+      display: grid;
+      grid-template-columns: repeat(4, min(32.3svh, 22.3vw));
+      justify-content: center;
+      min-height: 2.7em;
+      & > li {
+        padding-inline: 0.75rem;
+      }
+    }
+
+    @media (max-aspect-ratio: 31/20) {
+      & .pond-landing .pond-pin::before {
+        inset: 42% 50% 0 0;
+        opacity: 0.95;
+        background: radial-gradient(ellipse at 0 78%, var(--bg) 58%, transparent 80%);
+      }
+    }
+    @media (max-width: 800px), (max-aspect-ratio: 1/1) {
+      & .pond-stop {
+        height: 175svh;
+      }
+      & .pond-work {
+        height: 140svh;
+      }
+      & .pond-reach {
+        height: 110svh;
+      }
+      & .pond-pin {
+        justify-content: flex-end;
+        padding: 3.75rem 1.375rem 2rem;
+        font-size: 1.0625rem;
+        line-height: 1.5;
+        &::before {
+          inset: 44% 0 0 0;
+          opacity: 0.96;
+          background: linear-gradient(0deg, var(--bg) 66%, transparent);
+        }
+      }
+      & .pond-landing .pond-pin {
+        padding-bottom: 2.25rem;
+        & > div {
+          width: 100%;
+        }
+        &::before {
+          inset: 48% 0 0 0;
+          opacity: 0.96;
+          background: linear-gradient(0deg, var(--bg) 70%, transparent);
+        }
+      }
+      & h1 {
+        width: auto;
+        font-size: clamp(3.4rem, 17vw, 5rem);
+      }
+      & :is(.pond-work, .pond-reach) .pond-pin > div,
+      & .pond-text {
+        width: 100%;
+      }
+      & .pond-chapter .pond-pin::before {
+        inset: 47% 0 0 0;
+        opacity: 0.96;
+        background: linear-gradient(0deg, var(--bg) 88%, transparent);
+      }
+      & .pond-chapter h2,
+      & .pond-stack h2 {
+        font-size: 2rem;
+      }
+      & .pond-chapter h3 {
+        font-size: 1.75rem;
+      }
+      /* no room under the garlands: the "used in" lines follow the pinned stage up the screen */
+      & .pond-stack {
+        padding-bottom: 14rem;
+        & .pond-pin::before {
+          inset: 0 0 80%;
+          background: linear-gradient(180deg, var(--bg) 78%, transparent);
+        }
+        & .pond-pin::after {
+          content: none;
+        }
+      }
+      & .pond-used {
+        position: absolute;
+        inset: 100% 0 auto;
+        display: block;
+        height: 14rem;
+        padding: 1.5rem 1.375rem;
+        background: var(--bg);
+        text-align: left;
+        & > li {
+          padding: 0 0 0.5rem;
+        }
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pond-canvas > canvas {
+    will-change: opacity;
+  }
+}

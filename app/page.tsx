@@ -12,8 +12,14 @@ import { TechStack } from "@/components/sections/TechStack";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 
+// The new page (docs/Phases.md, "The pond"), off until its last pull request: NEXT_PUBLIC_POND=1 at build time.
+const pond = process.env.NEXT_PUBLIC_POND === "1" ? import("@/components/pond/PondPage") : null;
 
-export default function Home() {
+export default async function Home() {
+  if (pond) {
+    const { PondPage } = await pond;
+    return <PondPage />;
+  }
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
