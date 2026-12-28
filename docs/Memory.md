@@ -30,6 +30,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - **Built:** `PondPage`, shown only when the site is built with `NEXT_PUBLIC_POND=1`; the landing over the pond; Instrument Serif for the name and headings; `pond.css` (tall pinned stops with the 3D, a plain page without it).
 - **The name** is real text until the 3D has drawn it on the water, and stays the page's h1.
 - **Theme toggle:** the lotus bloom now waits, up to 0.7s, for the scene in the new theme, so it opens onto the finished picture.
+- **Start-up fixes after going live (2026-12-28):** the 3D's words now wait for the real fonts (the wait failed at once where next/font's local fallback font is missing), and changing the theme before the words arrive no longer stops the 3D. Local loads: 60 of 60 showed it. On the live site 2 of the first 70 or so loads stayed on the plain page; most likely a stalled download (a later load of the page itself timed out), not proven. A 3D file held back 8 seconds locally still came on. First appearance on a cold start: about 3 to 6 seconds on Vedii's laptop, over the 3-second goal; about 2.5 of it is preparing the scene on the graphics chip.
 - **Text over the 3D** sits on a soft patch of the page's own colour; contrast is measured on the rendered pixels. The words the 3D draws (name, years, tool names) were checked by eye only.
 
 ## 2026-12-28: The pond, 2 of 7: the scene engine (not used by the page yet)

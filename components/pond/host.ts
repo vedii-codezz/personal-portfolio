@@ -25,7 +25,7 @@ function mask(lines: string[], px: number, font: string, leading: number) {
 async function drawWords(name: string, dates: string[], stack: Group[], mobile: boolean): Promise<Words> {
   const probe = document.createElement("span"), family = (token: string) => {
     probe.style.fontFamily = `var(${token})`;
-    return getComputedStyle(probe).fontFamily;
+    return getComputedStyle(probe).fontFamily.split(",")[0]; // without next/font's local fallback: where that is missing, load() fails before the real font is in
   };
   document.querySelector(".pond")!.append(probe);
   const heading = family("--font-instrument"), body = family("--font-lora");

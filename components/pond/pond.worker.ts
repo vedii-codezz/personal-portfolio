@@ -123,6 +123,7 @@ function handle(msg: ToWorker) {
     case "scene":
       setPalette(msg.theme.colours);
       if (msg.words) words = msg.words;
+      if (!words) break; // the theme changed before the words came: the scene that brings them has the new theme
       Object.assign(ctx, msg.view, { dark: msg.theme.dark });
       dprWanted = msg.view.dpr;
       return build().then(() => {
