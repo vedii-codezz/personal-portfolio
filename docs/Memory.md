@@ -2,6 +2,10 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-28: Main branch renamed from `master` to `main`
+- **Decision (Vedii):** renamed on GitHub and locally; README and LAUNCH updated. Older entries keep the old name.
+- **Open:** Vercel's production branch was still `master` after the rename.
+
 ## 2026-12-28: Assay, Aptly, Veyra and Luma marked solo
 - **Decision (Vedii):** all four are solo projects. Contribution is "Solo build." for Aptly, Veyra and Luma (no longer a draft); Assay keeps its own text. Finora unchanged.
 - **Changes:** `content/work.ts`, LAUNCH (completed items removed; Assay added to the empty `area` and Results lists), Content, Phases. Assay's left-out-peers text already matched the README on `main`; the Excel image stays.
