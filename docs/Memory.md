@@ -7,7 +7,8 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - **Removed:** the old intro, 3D lotus, Hero, My Story, Tech Stack and Contact components, their drawings and about 700 lines of CSS, Bodoni Moda and the Cormorant webfonts. All in git before this change.
 - **Kept on purpose:** the static Cormorant TTF (Open Graph image), the deferred letter ornaments, and Vedii's landscape photo in `public/images/` (no page uses it now; Vedii decides).
 - **Checked on the final build:** all 33 links of the old page; five case studies, Escape and focus; Creative Lab; deep links; 49 keyboard stops; theme change, also clicked quickly; reduced motion (still); no JS, no WebGL and a blocked 3D download (plain page); resizing and rotating; text contrast on rendered pixels at 375 to 1920px in both themes; layout shift 0.
-- **Smoothness on Vedii's laptop (integrated graphics):** 60 frames a second at most stops; the landing and Contact drop some frames at times.
+- **Smoothness on Vedii's laptop (integrated graphics):** 60 frames a second at most stops; the landing (16.7 to 20.7ms mean) and Contact (16.7 to 18.5ms) still skip a few. The resolution now also steps down when frames are often skipped, not only when they are slow.
+- **If the 3D stops while someone is further down the page,** the plain page is shorter, so `host.ts` keeps them at the section they were reading, and finishes a direct link such as `#story`. Tested at 1440 and 390px with no WebGL and with a simulated failure at each section.
 - **Lighthouse mobile:** accessibility, best practices and SEO 100. Performance with the 3D running 83, 89, 93, 97, 98 (median 93; the page before: 91, 94, 97); without it 96, 100, 100. Runs vary with the laptop's load.
 - **Fixed on the way, found by Lighthouse:** on a device without graphics support the landing's text jumped when the 3D gave up (layout shift 1.0). The landing now keeps its frame in every state. The 3D's words are drawn one per task, so they don't hold up the page.
 - **Not checked:** real phones, Safari, Firefox, a screen reader.
@@ -29,7 +30,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - **Built:** `PondPage`, shown only when the site is built with `NEXT_PUBLIC_POND=1`; the landing over the pond; Instrument Serif for the name and headings; `pond.css` (tall pinned stops with the 3D, a plain page without it).
 - **The name** is real text until the 3D has drawn it on the water, and stays the page's h1.
 - **Theme toggle:** the lotus bloom now waits, up to 0.7s, for the scene in the new theme, so it opens onto the finished picture.
-- **Text over the 3D** sits on a soft patch of the page's own colour; contrast is measured on the rendered pixels.
+- **Text over the 3D** sits on a soft patch of the page's own colour; contrast is measured on the rendered pixels. The words the 3D draws (name, years, tool names) were checked by eye only.
 
 ## 2026-12-28: The pond, 2 of 7: the scene engine (not used by the page yet)
 - **Built:** `components/pond/`: a Web Worker (`pond.worker.ts`) draws the scene, `host.ts` tells it where the page is, `Pond.tsx` mounts it. Page sections are marked `data-stop`; anything opaque over the scene is marked `data-cover` and pauses it.

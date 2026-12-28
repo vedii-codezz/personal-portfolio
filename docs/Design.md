@@ -68,7 +68,7 @@ Mixes are `color-mix(in srgb, …)`, so the numbers are exact. Text sits on soli
 
 - Body text pairs must be 4.5:1 or better: `scripts/check-colors.mjs` (run by `npm run lint` and before `npm run build`) recomputes every pair above from `globals.css` and fails under 4.5 (accent in light under 3). It also fails on any hex outside the five site colours and four lotus colours, on Olive, on palette utilities in components, on lotus colours used as text, and on raw hex outside `app/globals.css`, `lib/palette.ts` and `app/icon.svg`.
 - **Buttons:** labels are Lora semibold at body size, not "large" in WCAG terms, so the primary button is `action` fill with `bg` text (7.46 light, 6.03 dark); the accent is its hover ring.
-- **Over the pond**, each text block sits on a patch of `bg`. Contrast is measured on the rendered pixels at 375 to 1920px in both themes: 4.5:1 or better, 3:1 for large text (2026-12-28).
+- **Over the pond**, each text block sits on a patch of `bg`. Contrast is measured on the rendered pixels at 375 to 1920px in both themes: 4.5:1 or better, 3:1 for large text (2026-12-28). The words the 3D draws are checked by eye only.
 
 ### Theme
 - Default follows `prefers-color-scheme`. A sun/moon toggle in the nav saves the choice in `localStorage` (`theme`). An inline script sets `html[data-theme]` before first paint (no flash) and keeps `<meta name="theme-color">` in step. Without JS, the CSS media query picks the theme.

@@ -6,7 +6,7 @@ import type { FromWorker, ToWorker, Words } from "./protocol";
 import { createPond } from "./scene";
 
 const POUR = 3.6; // seconds for the first pour
-const SLOW = 0.026; // average seconds per frame; above it the resolution drops, twice at most
+const SLOW = 0.026; // average seconds per frame; above it, or when frames are often skipped, the resolution drops, twice at most
 const SCALES = [1, 0.8, 0.6];
 
 const scope = self as unknown as Worker;
@@ -15,7 +15,8 @@ const send = (msg: FromWorker) => scope.postMessage(msg);
 let ctx: Ctx, pond: ReturnType<typeof createPond> | undefined, words: Words, light: WebGLRenderTarget | undefined;
 let covers: Texture[] = [], coverUrls: string[] = [];
 let dprWanted = 1, scale = 0, still = false, run = true, looping = false, poured = false, job = 0;
-let goal = 0, at = 0, born = 0, last = 0, frames = 0, spent = 0;
+let goal = 0, at = 0, born = 0, last = 0, uneven = 0;
+const times: number[] = [];
 
 function init(canvas: OffscreenCanvas) {
   // asked for here, not by three, which fills the console with errors when there is none
@@ -88,15 +89,16 @@ function draw(now: number) {
   ctx.py += ((ctx.hover ? ctx.ndc.y : 0) - ctx.py) * ease;
   pond.draw(at, time, clamp(time / POUR));
   if (time < POUR + 1 || scale === SCALES.length - 1 || !dt) return;
-  frames++;
-  spent += dt;
-  if (frames < 90) return;
-  if (spent / frames > SLOW) {
+  if (times.push(dt) < 90) return;
+  const mean = times.reduce((a, b) => a + b) / times.length, refresh = times.sort((a, b) => a - b)[9]; // the screen's own pace
+  times.length = 0;
+  uneven = mean > SLOW || mean > 1.15 * refresh ? uneven + 1 : 0;
+  if (uneven === 2) {
+    uneven = 0;
     scale++;
     resize();
     pond.draw(at, time, 1);
   }
-  frames = spent = 0;
 }
 
 function loop() {

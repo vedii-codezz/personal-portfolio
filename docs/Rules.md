@@ -41,7 +41,7 @@
 - **Made in code.** No model files, textures, environment maps or loaders. The only images it loads are the project covers.
 - **Palette only:** colours are read from the CSS tokens at run time, no raw hex in components.
 - **Nothing is locked:** no scroll hijacking, no loading page, no input lock. The camera follows the scroll; it never drives it.
-- **Text over the scene** sits on a soft patch of the page's own `bg`. Contrast is measured on the rendered pixels, in both themes: 4.5:1, or 3:1 for large text.
+- **Text over the scene** sits on a soft patch of the page's own `bg`. Contrast is measured on the rendered pixels, in both themes: 4.5:1, or 3:1 for large text. This covers the page's text; check the words the 3D draws by eye.
 - Decorative: the canvas is `aria-hidden` and takes no pointer events.
 
 ## Readability (V2 Phase 01, 2026-12-10)

@@ -30,7 +30,7 @@ Because `wait` and `on` share one layout, the 3D never shifts it. Windows shorte
 
 **Rules of the scene:**
 - **Pauses** while something opaque covers it (`data-cover`: the gallery and the Creative Lab), in a hidden tab, and when the canvas isn't shown.
-- **Slow devices:** if frames average over 26ms after the pour, the resolution drops to 0.8, then 0.6.
+- **Slow devices:** after the pour, if frames average over 26ms, or over 1.15 times the screen's own pace, twice in a row (90 frames each), the resolution drops to 0.8, then 0.6.
 - **Theme change:** the scene is redrawn in the new colours without a second pour. The theme bloom waits for it, 0.7s at most.
 - **Reduced motion:** a still per stop, cross-faded over the change of section. Nothing moves in it.
 
@@ -104,7 +104,7 @@ Older measurements, for pages that no longer exist, are in `Memory.md` and in gi
 | The pond, lazy, in the worker | 135 KB brotli | 131 KB (three 119, scene 12) |
 | Fonts | 250 KB | about 166 KB (Lora, Instrument Serif) |
 | 3D on screen, desktop | 3s after load on a fast connection | 1.4 to 2.9s |
-| Frames on integrated graphics | 60 a second at rest | 16.7ms at most stops; the landing and Contact drop some frames at times (mean 17 to 27ms) |
+| Frames on integrated graphics | 60 a second at rest | 16.7 to 17ms mean at every stop but two, once settled: the landing 16.7 to 20.7ms, Contact 16.7 to 18.5ms (7 runs, 1440 and 390px) |
 | Layout shift | under 0.05 | 0 |
 | Lighthouse mobile | accessibility, best practices, SEO 100; performance 90+ | three 100s; performance 83, 89, 93, 97, 98 with the 3D running (the page before: 91, 94, 97 on the same computer), 96 to 100 without it |
 

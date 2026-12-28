@@ -124,17 +124,38 @@ export function mountPond(canvas: HTMLCanvasElement, copy: { name: string; dates
     return done;
   }
 
+  let seen = false; // the 3D has been on screen
+  /** The plain page is shorter: keep the visitor at the section they were reading. */
+  function giveUp() {
+    // Still arriving at a direct link (#story): finish that instead.
+    const target = seen ? null : document.getElementById(location.hash.slice(1));
+    if (target) {
+      const land = () => target.scrollIntoView({ behavior: "instant" });
+      state("off");
+      land();
+      requestAnimationFrame(land); // the browser's own smooth jump can still add a step
+      return;
+    }
+    const top = (el: Element) => el.getBoundingClientRect().top;
+    const here = [...document.querySelectorAll<HTMLElement>("[data-stop], [data-cover]")].filter((el) => top(el) <= innerHeight / 2).pop();
+    const before = here ? top(here) : 0;
+    state("off");
+    // inside a cover, the exact spot; at a stop, its top (its extra height is gone)
+    if (here) scrollBy({ top: top(here) - ("cover" in here.dataset ? before : Math.max(before, 0)), behavior: "instant" });
+  }
+
   worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
     if (data.type === "fail") {
       stop();
-      return state("off");
+      return giveUp();
     }
+    seen = true;
     state("on");
     painted.splice(0).forEach((f) => f());
   };
   worker.onerror = () => {
     stop();
-    state("off");
+    giveUp();
   };
 
   const offscreen = canvas.transferControlToOffscreen();
