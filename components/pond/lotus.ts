@@ -28,7 +28,18 @@ function petalPoint(L: Layer, u: number, v: number): [number, number, number] {
   const rib = -0.006 * Math.cos(u * 26) * (1 - v) * half(v);
   return [u * w, v * L.len, cross + L.bend * L.len * v * v + ruffle + rib + 0.05 * Math.pow(v, 9)];
 }
-function petalGeometry(L: Layer, across: number, along: number) {
+/* The closed bud: every petal of a layer wrapped on one smooth, pointed shell, the layers nested and reaching higher
+   inwards. Given in the petal's own space, so that the pose set() gives a closed petal puts it on the shell. */
+const BUD = { width: 0.64, height: 1.22, reach: [0.8, 0.94, 1.02, 0.9, 0.7], inset: [1, 0.95, 0.9, 0.84, 0.76] };
+function budPoint(L: Layer, li: number, u: number, v: number): [number, number, number] {
+  const h = v * BUD.reach[li] * BUD.height, t = Math.min(1, h / BUD.height), off = 0.1 - li * 0.012;
+  const wide = BUD.width * Math.pow(t + 0.03, 0.55) * Math.pow(1 - t, 0.85) * BUD.inset[li];
+  const a = u * half(v) * (Math.PI / L.n) * 1.5; // wider than its share: neighbours overlap
+  const r = wide * (1 + 0.05 * u + 0.07 * v * v * v * v); // one edge over the next, and the tip just free of the petals above
+  const x = r * Math.sin(a), y = h, z = r * Math.cos(a) - off, cos = Math.cos(L.bud), sin = Math.sin(L.bud);
+  return [x, y * cos + z * sin, -y * sin + z * cos];
+}
+function petalGeometry(L: Layer, across: number, along: number, li = -1) {
   const g = new PlaneGeometry(1, 1, across, along), p = g.attributes.position, uv = g.attributes.uv;
   for (let i = 0; i < p.count; i++) {
     const v = 0.5 - 0.5 * Math.cos((p.getY(i) + 0.5) * Math.PI); // rows bunch up at base and tip, where the outline turns fastest
@@ -36,6 +47,14 @@ function petalGeometry(L: Layer, across: number, along: number) {
     uv.setY(i, v);
   }
   g.computeVertexNormals();
+  if (li >= 0) {
+    const shut = g.clone();
+    const q = shut.attributes.position;
+    for (let i = 0; i < p.count; i++) q.setXYZ(i, ...budPoint(L, li, (i % (across + 1)) / across * 2 - 1, uv.getY(i)));
+    shut.computeVertexNormals();
+    g.morphAttributes.position = [q];
+    g.morphAttributes.normal = [shut.attributes.normal];
+  }
   return g;
 }
 
@@ -70,16 +89,17 @@ function petalMaterial(dark: boolean, glow: { value: number }) {
   return mat;
 }
 
-/** `count` lotuses. fine: petals smooth enough for a close view. */
-export function lotuses(count: number, dark: boolean, fine: boolean) {
+/** `count` lotuses. fine: petals smooth enough for a close view. budding: it starts as a closed bud (one lotus only). */
+export function lotuses(count: number, dark: boolean, fine: boolean, budding = false) {
   const group = new Group(), glow = { value: 1 }, mat = petalMaterial(dark, glow);
   const add = <M extends InstancedMesh>(m: M) => {
     m.frustumCulled = false; // three culls by the first pose, and these move
     group.add(m);
     return m;
   };
-  const layers = LAYERS.map((L) => {
-    const m = add(new InstancedMesh(petalGeometry(L, fine ? 22 : 10, fine ? 40 : 16), mat, L.n * count));
+  const layers = LAYERS.map((L, li) => {
+    const m = add(new InstancedMesh(petalGeometry(L, fine ? 22 : 10, fine ? 40 : 16, budding ? li : -1), mat, L.n * count));
+    if (budding) m.morphTargetInfluences = [0]; // InstancedMesh leaves this to us: one value for all its petals
     const r = rng(5), warm = new Color(1.12, 0.86, 0.5), c = new Color();
     for (let i = 0; i < L.n * count; i++) m.setColorAt(i, c.setScalar(0.92 + r() * 0.16).lerp(warm, L.warm));
     return m;
@@ -98,23 +118,25 @@ export function lotuses(count: number, dark: boolean, fine: boolean) {
   function set(k: number, root: Matrix4, open: number, sway = 0, bloom = 1, lean = [0, 0]) {
     const r = rng(11 + k * 7);
     LAYERS.forEach((L, li) => {
+      // outer layers first, each layer all round at once
+      const open1 = bloom < 1 ? open * ss(li * 0.09, li * 0.09 + 0.52, bloom) : open;
+      const o = clamp(open1 * 1.7 - li * 0.14 * Math.max(0, 1 - open1 * 0.4), 0, 1.7), k1 = o < 1 ? 1 - Math.pow(1 - o, 3) : o, k2 = Math.min(k1, 1);
+      const shut = budding ? 1 - ss(0, 0.45, o) : 0, free = 1 - shut; // a closed petal keeps to the bud's shell
+      if (budding) layers[li].morphTargetInfluences![0] = shut;
       for (let i = 0; i < L.n; i++) {
-        // outer layers first, and round each layer every other petal in turn
-        const wait = li * 0.1 + (((i * 3) % L.n) / L.n) * 0.18, open1 = bloom < 1 ? open * ss(wait, wait + 0.42, bloom) : open;
-        const o = clamp(open1 * 1.7 - li * 0.14 * Math.max(0, 1 - open1 * 0.4), 0, 1.7), k1 = o < 1 ? 1 - Math.pow(1 - o, 3) : o, k2 = Math.min(k1, 1);
-        let tilt = L.bud + (L.bloom - L.bud) * k2 + Math.max(0, k1 - 1) * 0.35 * (li / 4) + (r() - 0.5) * 0.14 * k2 + Math.sin(sway + i * 1.7 + li) * 0.012;
+        let tilt = L.bud + (L.bloom - L.bud) * k2 + Math.max(0, k1 - 1) * 0.35 * (li / 4) + (r() - 0.5) * 0.14 * k2 + Math.sin(sway + i * 1.7 + li) * 0.012 * free;
         const yaw = L.turn + (i / L.n) * Math.PI * 2 + (r() - 0.5) * 0.12, size = 0.94 + r() * 0.12, off = 0.1 - li * 0.012;
-        tilt += Math.sin(yaw) * lean[0] + Math.cos(yaw) * lean[1];
-        q.setFromEuler(e.set(tilt, yaw, (r() - 0.5) * 0.12));
-        M.compose(P.set(Math.sin(yaw) * off, 0, Math.cos(yaw) * off), q, S.setScalar(size)).premultiply(root);
+        tilt += (Math.sin(yaw) * lean[0] + Math.cos(yaw) * lean[1]) * free;
+        q.setFromEuler(e.set(tilt, yaw, (r() - 0.5) * 0.12 * free));
+        M.compose(P.set(Math.sin(yaw) * off, 0, Math.cos(yaw) * off), q, S.setScalar(1 + (size - 1) * free)).premultiply(root);
         layers[li].setMatrixAt(k * L.n + i, M);
         if (li > 2 || i % 2 === 0) continue;
         const j = li * 4 + (i >> 1), d = 0.014 + ((j * 0.013) % 0.02); // a drop on every other outer petal
         const [x, y, z] = petalPoint(L, (((j * 0.61) % 1) - 0.5) * 0.9, 0.35 + ((j * 0.37) % 0.4));
-        dew.setMatrixAt(k * DEW + j, M.multiply(A.makeScale(d, d, d * 0.6).setPosition(x, y, z - d * 0.3)));
+        dew.setMatrixAt(k * DEW + j, M.multiply(A.makeScale(d * free, d * free, d * 0.6 * free).setPosition(x, y, z - d * 0.3)));
       }
     });
-    const g = Math.max(0.01, ss(0.15, 0.7, open));
+    const g = Math.max(0.01, ss(0.15, 0.7, open * ss(0, 0.6, bloom))); // nothing full-grown inside a closed bud
     for (let i = 0; i < STAMENS; i++) {
       const yaw = i * 2.39996, t = 0.22 + (i % 4) * 0.2 + (r() - 0.5) * 0.16;
       q.setFromEuler(e.set(t * (0.5 + 0.5 * g) + Math.sin(sway * 1.3 + i) * 0.02, yaw, 0));

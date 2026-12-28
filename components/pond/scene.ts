@@ -44,13 +44,15 @@ export function createPond(ctx: Ctx, environment: Texture) {
   scene.add(key, rim);
 
   // The main lotus, fine and shadowed, with its own pad and stem.
-  const main = lotuses(1, dark, !mobile), green = stemMaterial(dark), pad = createPads(ctx, cam, [[home.x, home.z, 0.75]]);
+  const main = lotuses(1, dark, !mobile, true), green = stemMaterial(dark), pad = createPads(ctx, cam, [[home.x, home.z, 0.75]]);
   main.group.traverse((o) => (o.castShadow = o.receiveShadow = !mobile));
-  const root = new Matrix4().compose(new Vector3(home.x, 0.08, home.z), new Quaternion().setFromEuler(new Euler(0.4, 0, 0)), new Vector3().setScalar(home.size));
+  // the bud stands nearly upright, and tips towards the lens as it opens
+  const root = new Matrix4(), seat = new Vector3(home.x, 0.08, home.z), tip = new Quaternion(), big = new Vector3().setScalar(home.size), euler = new Euler();
+  const tipped = (bloom: number) => root.compose(seat, tip.setFromEuler(euler.set(0.1 + 0.3 * bloom, 0, 0)), big);
   const spot = glowTexture(), blending = dark ? AdditiveBlending : NormalBlending;
   const spill = createSpill(ctx, spot), veil = createVeil(), water = createWater(ctx, cam);
   const core = [main.group, pad.mesh, stem(green, home.x, home.z, 0.045, 0.9, 0.12, 3), spill.sprite, veil.mesh];
-  main.set(0, root, 0.02, 0, 0);
+  main.set(0, tipped(0), 0.02, 0, 0);
   pad.update(0);
 
   /** Compiles for the screen and for the water's mirror, which needs its own programs, so no frame stalls on a shader. */
@@ -107,6 +109,9 @@ export function createPond(ctx: Ctx, environment: Texture) {
     poses.push({ shape: toran(hung), at: spots[5], swing: 0 }, { shape: alpona(), at: spots[6], turn: 0.6, swing: 0.08 });
     const grains = createGrains(ctx, poses, await placeGrains(ctx, poses, words, breathe));
 
+    await pause("the lotus in the water");
+    for (const part of [main.group, pad.mesh, core[2]]) await warm(part, "the lotus in the water");
+    await warm(veil.mesh, "the gold", false);
     const parts = [water.mesh, others.group, pads.mesh, haze, pollen, stems, light.group, shots.group, blooms.group, tools.group, grains.group];
     for (const [i, part] of parts.entries()) {
       await pause(`shaders ${i}`);
@@ -160,7 +165,8 @@ export function createPond(ctx: Ctx, environment: Texture) {
     scene, cam,
     /** Stage one: what the bud needs. */
     async open() {
-      for (const part of core) await warm(part, "the lotus", part !== veil.mesh && part !== spill.sprite);
+      // only what the bud is drawn with, all at once; the mirror and the veil can wait for stage two
+      await Promise.all(core.filter((part) => part !== veil.mesh).map((part) => warm(part, "the lotus", false)));
       if (!disposed) scene.add(...core);
     },
     /** Stage two: everything else, built in small steps while the bud opens. */
@@ -220,7 +226,7 @@ export function createPond(ctx: Ctx, environment: Texture) {
       main.group.visible = above;
       main.glow.value = 0.7 + 0.5 * o.bloom + 0.9 * o.light + 0.08 * Math.sin(time * 1.1);
       leaning(dt);
-      if (above) main.set(0, root, open, time * 0.8, o.bloom, lean);
+      if (above) main.set(0, tipped(o.bloom), open, time * 0.8, o.bloom, lean);
       const moved = lean[0] + lean[1];
       if (Math.abs(open * o.bloom - drawnOpen) > 0.004 || Math.abs(moved - drawnLean) > 0.03) {
         renderer.shadowMap.needsUpdate = true; // only when it opens or leans: its sway is too small to show in the shadow
@@ -230,7 +236,7 @@ export function createPond(ctx: Ctx, environment: Texture) {
       pad.mesh.visible = above || t < 1.8 || t > 5.4;
       if (pad.mesh.visible) pad.update(time);
       spill.set(t > 0.3 ? 0 : o.light);
-      veil.set(gold(t));
+      veil.set(gold(t), t, ctx.w / ctx.h);
       if (name) name.visible = withName && above && t < 0.35;
       if (name?.visible) {
         name.material.opacity = nameShown(t);

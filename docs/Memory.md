@@ -2,6 +2,14 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-28: Fixes from Vedii's recording of the preview (PR #10)
+- **Slow start:** on the recorded preview the biggest slice was compiling the bud's shaders (about 1.1s of a 2.75s median to the first frame), then downloading the worker's code. The bud now compiles only its screen shaders, together. The download chain is unchanged.
+- **Name flash:** its letters are inlined as a 1.8KB font (`pond.css`), cut with `pyftsubset` (fonttools, from a throwaway environment; not a project dependency).
+- **Bud:** a smooth closed shell as a morph target; stamens grow as it opens; petals open per layer, not one by one. The open flower is unchanged.
+- **Dive:** gold narrowed to `t` 0.40 to 0.60, with petals and grains in it. More of the grains re-forming into the balance is now seen, which is busy on a phone.
+- **Intro text:** its patch is sized from the text, so it holds on short screens such as 960x600.
+- **Hard edges:** separate branch from `main`.
+
 ## 2026-12-28: The lotus landing (branch `lotus-landing`, pull request open, not merged)
 - **Decisions (Vedii):** one continuous 3D opening; the name large and centred; new canvas and worker on retry; a time limit on shader compiles too; numbers reported as they are, the opening not cut to hit a target.
 - **Built:** see `Motion.md`, "The pond". Also removed the unused images in `tmp/` (their own commit).

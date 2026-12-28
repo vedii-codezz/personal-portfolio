@@ -48,7 +48,7 @@ export async function drawWords(dates: string[], stack: Group[], mobile: boolean
 /** The <h1> as the page has set it, line for line, at the screen's own resolution; its box is in pixels of the pinned view. */
 export function drawName(h1: HTMLElement): Name | undefined {
   const text = h1.firstChild as Text, style = getComputedStyle(h1), pin = h1.parentElement!.getBoundingClientRect(), size = parseFloat(style.fontSize);
-  const font = `${style.fontWeight} ${style.fontSize} ${family("--font-instrument")}`;
+  const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily.split(",")[0]}`; // the very face the <h1> is set in
   if (!size || !document.fonts.check(font)) return;
   // the words the browser set on one line are drawn as one run
   const lines: { from: number; to: number; rect: DOMRect }[] = [], range = document.createRange();

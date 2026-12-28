@@ -8,7 +8,7 @@ export const ss = (a: number, b: number, x: number) => {
 };
 /** The landing's text has left once the gold is full, and stays gone until the visitor scrolls back. */
 export const left = (t: number) => ss(0.27, 0.45, t);
-/** How much of the view is gold: all of it while the camera dives through the lotus and crosses the water. */
-export const gold = (t: number) => ss(0.27, 0.45, t) * (1 - ss(0.56, 0.82, t));
+/** How much of the view is gold: all of it only around 0.5, where the camera crosses the water. */
+export const gold = (t: number) => ss(0.4, 0.495, t) * (1 - ss(0.505, 0.6, t));
 /** The name leaves as the dive starts. */
 export const nameShown = (t: number) => 1 - ss(0.05, 0.35, t);

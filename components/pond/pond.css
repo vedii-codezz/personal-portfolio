@@ -45,9 +45,17 @@
   font-size: 1.125rem;
   line-height: 1.6;
 }
+/* Just the letters of the name, inline, so it is never drawn in a fallback font first. Cut from Instrument Serif (OFL):
+   pyftsubset <the latin woff2 next/font builds> --text="Bedantika Mondal" --flavor=woff2. Redo it if the name changes. */
+@font-face {
+  font-family: "Name Serif";
+  font-display: block; /* it is in this file: there is nothing to wait for */
+  src: url(data:font/woff2;base64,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) format("woff2");
+}
 /* The name: centred and at its final size from the first paint, with or without the 3D */
 .pond h1.pond-name {
   margin-inline: auto;
+  font-family: "Name Serif", var(--font-heading);
   font-size: min(12.3vw, 19.8svh);
   font-size: round(down, min(12.3vw, 19.8svh), 1px);
   line-height: 0.95;
@@ -232,12 +240,19 @@
         opacity: 0.95;
       }
     }
-    & .pond-landing .pond-pin {
-      &::before {
-        inset: 42% 58% 0 0;
-        opacity: 0.93;
-        background: radial-gradient(ellipse at 0 100%, var(--bg) 48%, transparent 74%);
-      }
+    /* The landing's patch is sized from its text, not the screen, so no line of it falls outside on a short screen */
+    & .pond-landing .pond-pin::before {
+      content: none;
+    }
+    & .pond-intro::before {
+      content: "";
+      position: absolute;
+      inset: -0.5rem -0.75rem;
+      z-index: -1;
+      border-radius: 3rem;
+      background: var(--bg);
+      box-shadow: 0 0 3rem 2rem var(--bg);
+      opacity: 0.9;
     }
     & :is(.pond-work, .pond-reach) .pond-pin > div {
       width: min(27rem, 40vw);
@@ -328,13 +343,6 @@
       }
     }
 
-    @media (max-aspect-ratio: 31/20) {
-      & .pond-landing .pond-pin::before {
-        inset: 42% 50% 0 0;
-        opacity: 0.95;
-        background: radial-gradient(ellipse at 0 78%, var(--bg) 58%, transparent 80%);
-      }
-    }
     @media (max-width: 800px), (max-aspect-ratio: 1/1) {
       & .pond-stop {
         height: 175svh;
@@ -356,8 +364,12 @@
           background: linear-gradient(0deg, var(--bg) 66%, transparent);
         }
       }
+      & .pond-intro::before {
+        content: none;
+      }
       & .pond-landing .pond-pin {
         &::before {
+          content: "";
           inset: 48% 0 0 0;
           opacity: 0.96;
           background: linear-gradient(0deg, var(--bg) 70%, transparent);

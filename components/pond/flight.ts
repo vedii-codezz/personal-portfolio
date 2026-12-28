@@ -68,22 +68,42 @@ export function flight(ctx: Ctx) {
   };
 }
 
-/** The gold that fills the view: one quad over everything, brightest in the middle. */
+/** The gold that fills the view: one quad over everything, brightest in the middle, with petals and grains streaming out of
+    it. They move with the stop alone, so scrolling back runs them backwards. */
 export function createVeil() {
-  const a = { value: 0 };
+  const a = { value: 0 }, t = { value: 0 }, wide = { value: 1 };
   const mesh = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false,
-    uniforms: { a, c: { value: col("gold") }, hot: { value: col("gold", "rose", 0.6).multiplyScalar(1.25) } },
+    uniforms: { a, t, wide, c: { value: col("gold") }, hot: { value: col("gold", "rose", 0.6).multiplyScalar(1.25) }, petal: { value: col("blush", "rose", 0.25) }, grain: { value: col("rose").multiplyScalar(1.6) } },
     vertexShader: "varying vec2 v;void main(){v=position.xy;gl_Position=vec4(position.xy,0.,1.);}",
-    fragmentShader: `varying vec2 v;uniform float a;uniform vec3 c,hot;
-      void main(){float r=length(v);gl_FragColor=vec4(mix(hot,c,smoothstep(0.,1.2,r)),clamp(a*(1.+(1.-a)*(1.6-r*1.3)),0.,1.));
+    fragmentShader: `varying vec2 v;uniform float a,t,wide;uniform vec3 c,hot,petal,grain;
+      float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+      void main(){float r=length(v);vec3 col=mix(hot,c,smoothstep(0.,1.2,r));
+        vec2 q=v*vec2(max(wide,1.),max(1./wide,1.));float d=length(q),turn=atan(q.y,q.x)/6.28318;
+        // four rings of petals, each growing out of the middle and past the lens
+        for(int i=0;i<4;i++){float k=float(i),s=fract(t*4.+k*.25),far=.08+2.2*s*s;
+          float side=(fract(turn*7.+k*.37)-.5)*6.28318/7.*d,along=(d-far)/(far*.55);
+          float w=far*.2*max(0.,1.-along*along),in_=smoothstep(w,w*.55,abs(side))*step(abs(along),1.);
+          col=mix(col,petal,in_*sin(s*3.14159)*.75);}
+        // grains, drawn out into short streaks
+        vec2 g=vec2(turn*90.,log(d+.02)*7.-t*55.),cell=floor(g),f=fract(g)-.5;cell.x=mod(cell.x,90.);
+        float speck=step(.8,hash(cell))*smoothstep(.45,.1,length(f*vec2(1.7,1.)))*smoothstep(.08,.45,d);
+        col=mix(col,grain,speck*.85);
+        gl_FragColor=vec4(col,clamp(a*(1.+(1.-a)*(1.6-r*1.3)),0.,1.));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   }));
   mesh.frustumCulled = false;
   mesh.renderOrder = 9;
-  return { mesh, set: (v: number) => void (mesh.visible = (a.value = v) > 0.001) };
+  return {
+    mesh,
+    set(v: number, stop: number, aspect: number) {
+      mesh.visible = (a.value = v) > 0.001;
+      t.value = stop;
+      wide.value = aspect;
+    },
+  };
 }
 
 /** The light that spills from the centre while the bud opens. */

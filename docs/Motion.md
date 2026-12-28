@@ -11,13 +11,15 @@ Motion must communicate, orient or reveal. The 3D pond is the site's one big ges
 ## The pond (2026-12-28; replaces the loading page, the pearl and the portrait burst)
 One `three` scene on a fixed canvas behind the whole page (`components/pond/`). There is no loading page and no scroll lock: the name, tagline and buttons are readable and usable from the first paint.
 
-**The opening (about 4s, `flight.ts`).** The name stands centred at its final size over a soft gold glow. One bud fades in from the glow, close up (0.7s); it opens petal by petal, outer layers first, with light from its centre (0.3 to 2.3s); the camera pulls back and the light reaches the water, the other lotuses and the horizon (1.8 to 3.7s); grains pour out of the flower and draw the alpona (2.5 to 4.2s).
+**The opening (about 4s, `flight.ts`).** The name stands centred at its final size over a soft gold glow. One bud fades in from the glow, close up (0.7s); it opens layer by layer, outer first and each layer all round at once, with light from its centre (0.3 to 2.3s); the camera pulls back and the light reaches the water, the other lotuses and the horizon (1.8 to 3.7s); grains pour out of the flower and draw the alpona (2.5 to 4.2s).
 - If the rest of the scene isn't built by 1.8s, the clock eases to a wait and the lotus breathes until it is.
 - Scrolling runs the clock four times faster; the camera leaves for the dive as the opening arrives.
 - A background tab keeps its opening for when it is shown.
 - A theme or layout change, a direct link (`#story`), a restored scroll position and reduced motion all skip it.
 
-**Loading, two stages in one worker.** Stage one is the main lotus with its pad, stem, light and camera: no fonts, words or covers. Stage two is everything else, one small step per frame while the bud is on screen, with shaders compiled (for the screen and the water's mirror) before anything is shown.
+**The bud** is a smooth closed shell the main lotus's petals are wrapped on (a morph target, `lotus.ts`), gone once a petal is open, so the open flower is the petals alone.
+
+**Loading, two stages in one worker.** Stage one is the main lotus with its pad, stem, light and camera: no fonts, words or covers, and only the screen shaders, compiled together. Its reflection and the dive's gold compile in stage two. Stage two is everything else, one small step per frame while the bud is on screen, with shaders compiled (for the screen and the water's mirror) before anything is shown.
 
 **Stalls.** If the worker says nothing for 12s while building (download, fonts, shader compile), or it fails, the page starts one retry with a new canvas and a new worker, then stays plain. A hung download of `host.ts` itself is not recovered by the retry (the browser hands back the same pending import): the page stays plain. `html[data-pond-error]` names the step.
 
@@ -35,7 +37,7 @@ Because `wait` and `on` share one layout, the 3D never shifts it. Windows shorte
 
 **The seven stops.** Each pinned section carries `data-stop`; the camera moves between them with the scroll, in both directions, and the same rice grains re-form at each one.
 1. **Landing (0):** the finished opening. The petals lean towards the pointer or a finger and ease back; the pointer makes ripples.
-2. **Selected Work (1):** the camera moves over the flower and down through its gold centre; gold fills the view as it crosses the water, then clears. It depends only on the scroll, so it reverses exactly. The landing and opener text step aside while the gold is up. The grains become Assay's balance, with the project covers drifting behind. Then the gallery slides over the scene.
+2. **Selected Work (1):** the camera moves over the flower and down through its gold centre; gold fills the view briefly as it crosses the water (at least 90% gold for about 0.1 of the stop), with petals and grains streaming out of it, then clears. It depends only on the scroll, so it reverses exactly. The landing and opener text step aside while the gold is up. The grains become Assay's balance, with the project covers drifting behind. Then the gallery slides over the scene.
 3. **My Story (2, 3, 4):** the grains write 2025, July 2026, Sept 2026. The lotus beside them is a bud, then half open, then in full bloom.
 4. **Tech Stack (5):** the tools hang on marigold garlands. Two rows on narrow screens.
 5. **Contact (6):** the camera resurfaces above the alpona; the lotus opens fully.
