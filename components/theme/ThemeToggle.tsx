@@ -64,9 +64,13 @@ async function bloom(button: HTMLElement, swap: () => void) {
     // shortcut: Firefox (to 2026-12) draws ::view-transition-new unmasked and unclipped, so it takes the veil;
     // drop the check once it renders masks on view-transition pseudos.
     if (document.startViewTransition && !/Firefox\//.test(navigator.userAgent)) {
-      const vt = document.startViewTransition(() => {
+      const vt = document.startViewTransition(async () => {
         swap();
         document.body.append(ripple);
+        // the pond redraws itself in the new theme (components/pond/host.ts): bloom onto that, but never wait long
+        const until = performance.now() + 700;
+        do await new Promise((r) => setTimeout(r, 16));
+        while (root.dataset.pond === "wait" && performance.now() < until);
       });
       await vt.ready;
       root.animate(f.bloom, { ...timing, pseudoElement: "::view-transition-new(root)" });

@@ -872,8 +872,8 @@ html:is([data-intro="reveal"], [data-intro="done"]) {
   }
 }
 
-/* Controls that need JS are hidden without it (the intro script sets html[data-intro] whenever JS runs) */
-html:not([data-intro]) .needs-js {
+/* Controls that need JS are hidden without it (the intro script sets html[data-intro], the pond's data-js, whenever JS runs) */
+html:not([data-intro], [data-js]) .needs-js {
   display: none;
 }
 
