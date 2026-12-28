@@ -28,6 +28,6 @@ npm run build && npm start   # production build
 - `docs/`: product, design, motion and content specs, plus `Memory.md` (decision log) and `LAUNCH.md` (what's left before launch).
 
 ## Deploy
-Vercel deploys automatically from GitHub: pushes to `master` go to production, and other branches get preview URLs. No environment variables are needed.
+Vercel deploys automatically from GitHub: pushes to `main` go to production, and other branches get preview URLs. No environment variables are needed.
 
 When a custom domain is connected, update `site.url` in `content/site.ts`. The canonical URL, Open Graph URLs, sitemap and robots.txt all read from it.

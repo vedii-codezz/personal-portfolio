@@ -999,7 +999,7 @@ html:not([data-intro]) .needs-js {
 
 .wg[data-mode="pin"] {
   --ease: cubic-bezier(0.215, 0.61, 0.355, 1); /* power3 out */
-  height: calc(100svh - 3rem + 350vh);
+  height: calc(100svh - 3rem + 350vh); /* 70vh per project */
 
   & .wg-stage {
     position: sticky;
@@ -1089,7 +1089,7 @@ html:not([data-intro]) .needs-js {
     transition: rotate 700ms var(--ease);
   }
 
-  /* All five cards share the stage; only the active one is visible and focusable. */
+  /* All the cards share the stage; only the active one is visible and focusable. */
   & .wg-card {
     position: absolute;
     inset: 0;

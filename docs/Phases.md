@@ -170,6 +170,18 @@ Split into two steps on 2026-12-09.
 - Tasks: The Creative Lab (Chroma Lab palette generator, Itera sorting example, Pengu poster then the real pet in a sandboxed iframe) replacing Minor Project Works and Fun; My Story simplified with a sticky year odometer, a scrubbed golden vine, buds that bloom, 20px/0.4s milestone reveals, one column on mobile, facts unchanged; Tech Stack as four cards with drawn line icons, staggered chips and derived "Used in"; Contact copy-email with "Copied", visible GitHub and LinkedIn, back-to-top, a final lotus bloom, a 0.7s frame wipe and 0.5s heading rise with actions never delayed; hero recede and a golden line into Selected Work; `/type-specimen` out of production; no dev text in production.
 - **Done when:** keyboard-only run, reduced motion, no JS, theme toggle mid-animation, 390 and 1440px in both themes, deep links to Work, Story, Stack and Contact, back-to-top; contrast table both themes; Lighthouse mobile ×3 in both themes (a11y, best practices and SEO 100, CLS 0, performance not under 95); first-load JS and font weight; frame timing at 390px; list of empty fields and missing media; lint and build.
 
+## Assay case study (approved by Vedii 2026-12-28)
+- **Tasks:** Assay as project 01 in Selected Work (card, "Landing page" link, the existing case-study dialog, four images); gallery, list and docs from five to six. No new dependencies, no new page. Commit locally; no push.
+- **Done when:** lint and build pass; pinned and stacked layouts checked; the dialog scrolls on a phone and by keyboard.
+
+## Remove Nikot-e-Metro (approved by Vedii 2026-12-28)
+- **Tasks:** remove the project; Selected Work from six to five (Assay, Aptly, Veyra, Luma, Finora); pin height 420vh to 350vh; docs. No new dependencies. Commit locally; no push or merge.
+- **Done when:** lint and build pass; the desktop gallery runs 01 to 05 and releases after Finora; `#work-5` opens Finora; phone cards and all five case-study dialogs work.
+
+## Solo projects confirmed (approved by Vedii 2026-12-28)
+- **Tasks:** Assay, Aptly, Veyra and Luma marked solo; "Solo build." for the last three; LAUNCH, Content and Memory updated; the Assay left-out-peers text checked against the README. No new dependencies. Commit locally; no push or merge.
+- **Done when:** lint and build pass; the desktop gallery pins; cards and dialogs checked at desktop and phone sizes.
+
 ## Phase 7: Deploy (launch checks run with Phase 6; the custom domain and final smoke test wait for Vedii)
 - **Goal:** Live on Vercel.
 - **Tasks:**

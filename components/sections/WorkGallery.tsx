@@ -6,7 +6,6 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { AlponaRing } from "@/components/illustrations/AlponaRing";
 import { Container } from "@/components/ui/Container";
 
-const N = 5;
 const HEADER = 48; // the sticky header (3rem); the stage pins right under it
 const PIN_QUERY =
   "(min-width: 1024px) and (min-height: 640px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
@@ -17,10 +16,11 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /**
  * Turns the server-rendered project cards into the pinned gallery (docs/Motion.md, "Selected Work").
- * One scroll progress p is the only state: active = min(4, floor(p × 5)). Cards change by CSS transitions
+ * One scroll progress p is the only state: active = min(n − 1, floor(p × n)). Cards change by CSS transitions
  * (retargeted, never queued); the cards themselves are untouched HTML, so the fallback is the default.
  */
 export function WorkGallery({ titles, children }: { titles: string[]; children: ReactNode }) {
+  const n = titles.length;
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const [pin, setPin] = useState(false);
@@ -31,20 +31,20 @@ export function WorkGallery({ titles, children }: { titles: string[]; children: 
 
   const cards = () => [...(root.current?.querySelectorAll<HTMLElement>(".wg-card") ?? [])];
 
-  /** The page offset where project i's fifth of the scroll starts (the same mapping useScroll uses). */
+  /** The page offset where project i's share of the scroll starts (the same mapping useScroll uses). */
   const chapterTop = useCallback((i: number) => {
     const el = root.current!;
     const top = el.getBoundingClientRect().top + scrollY - HEADER;
-    return top + ((el.offsetHeight - (innerHeight - HEADER)) * (i + 0.05)) / N;
-  }, []);
+    return top + ((el.offsetHeight - (innerHeight - HEADER)) * (i + 0.05)) / n;
+  }, [n]);
 
   const apply = useCallback((p: number) => {
     const el = root.current;
     if (!el) return;
-    const idx = Math.min(N - 1, Math.floor(clamp01(p) * N));
+    const idx = Math.min(n - 1, Math.floor(clamp01(p) * n));
     if (bar.current) bar.current.style.transform = `scaleX(${clamp01(p)})`;
-    // parallax var on the active screenshot only (on the root it restyled all five cards every frame)
-    shots.current[idx]?.style.setProperty("--seg", String(clamp01(clamp01(p) * N - idx)));
+    // parallax var on the active screenshot only (on the root it restyled every card every frame)
+    shots.current[idx]?.style.setProperty("--seg", String(clamp01(clamp01(p) * n - idx)));
     if (idx === current.current) return;
     current.current = idx;
     // synchronous: the cards switch in this frame, whatever React does next
@@ -56,7 +56,7 @@ export function WorkGallery({ titles, children }: { titles: string[]; children: 
     });
     // controls (buttons, odometer, tint) render in the same frame too, so they never lag the cards
     flushSync(() => setActive(idx));
-  }, []);
+  }, [n]);
 
   useMotionValueEvent(scrollYProgress, "change", (p) => {
     if (current.current >= 0) apply(p);
@@ -107,8 +107,8 @@ export function WorkGallery({ titles, children }: { titles: string[]; children: 
     const top = el.getBoundingClientRect().top + scrollY - HEADER;
     apply((scrollY - top) / (el.offsetHeight - (innerHeight - HEADER)));
     const toHash = (behavior: ScrollBehavior) => {
-      const m = location.hash.match(/^#work-([1-5])$/);
-      if (m) scrollTo({ top: chapterTop(Number(m[1]) - 1), behavior });
+      const m = location.hash.match(/^#work-(\d)$/);
+      if (m && Number(m[1]) >= 1 && Number(m[1]) <= n) scrollTo({ top: chapterTop(Number(m[1]) - 1), behavior });
     };
     toHash("instant");
     const onHash = () => toHash("smooth");
@@ -124,7 +124,7 @@ export function WorkGallery({ titles, children }: { titles: string[]; children: 
         c.querySelector("video")?.pause();
       });
     };
-  }, [pin, apply, chapterTop]);
+  }, [pin, apply, chapterTop, n]);
 
   // A deep link (#work-3) on a fresh load waits behind the loader: honour it once the intro is done.
   useEffect(() => {
@@ -133,8 +133,8 @@ export function WorkGallery({ titles, children }: { titles: string[]; children: 
     const mo = new MutationObserver(() => {
       if (html.dataset.intro !== "done") return;
       mo.disconnect();
-      const m = location.hash.match(/^#work-([1-5])$/);
-      if (!m) return;
+      const m = location.hash.match(/^#work-(\d)$/);
+      if (!m || Number(m[1]) < 1 || Number(m[1]) > n) return;
       const i = Number(m[1]) - 1;
       requestAnimationFrame(() =>
         current.current >= 0
@@ -144,7 +144,7 @@ export function WorkGallery({ titles, children }: { titles: string[]; children: 
     });
     mo.observe(html, { attributes: true, attributeFilter: ["data-intro"] });
     return () => mo.disconnect();
-  }, [chapterTop]);
+  }, [chapterTop, n]);
 
   // Fine-pointer tilt of the active screenshot (up to 2°, scale 1.02; back in 0.25s via CSS).
   useEffect(() => {
@@ -206,11 +206,11 @@ export function WorkGallery({ titles, children }: { titles: string[]; children: 
                   </span>
                 </span>
                 <span aria-hidden="true" className="ml-2 text-meta font-normal text-muted">
-                  / {pad(N)}
+                  / {pad(n)}
                 </span>
                 {/* announced once per project, not per frame */}
                 <span className="sr-only" aria-live="polite">
-                  Project {active + 1} of {N}: {titles[active]}
+                  Project {active + 1} of {n}: {titles[active]}
                 </span>
               </p>
               <span aria-hidden="true" className="wg-progress">

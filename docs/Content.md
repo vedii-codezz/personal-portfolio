@@ -41,17 +41,16 @@ In this order:
 - No Resume button for now (see Resume).
 
 ## Selected Work
-Five projects, in this order (Vedii, 2026-12-10): **1 Aptly, 2 Veyra, 3 Luma, 4 Nikot-e-Metro, 5 Finora**. Since V2 Phase 02 they are shown as a **pinned gallery** on desktop and as stacked cards elsewhere (see `Design.md` and `Motion.md`).
+Five projects, in this order (Vedii, 2026-12-28): **1 Assay, 2 Aptly, 3 Veyra, 4 Luma, 5 Finora**. Since V2 Phase 02 they are shown as a **pinned gallery** on desktop and as stacked cards elsewhere (see `Design.md` and `Motion.md`).
 
 **Gallery card (always visible):** chapter marker ("Project 01"), title, one-line outcome (`oneLine`, falling back to the tagline until Vedii fills it), category, role, "Team project" or "Solo project", a status chip (Shipped or Prototype), and two actions: **GitHub** and **Live**. Under that: **Problem, What I built (or What the team built), My contribution, Stack**, and **Results** only when there is a real result. Then the button **Read the case study**.
 
-**Case study panel:** Problem, What I built, Planned, not built yet (Luma), My contribution, Technical decisions, Architecture, Results, Limitations, Stack, then the real desktop and mobile screenshots. Only facts from the project READMEs or Vedii's own fields. An unknown field shows nothing in production (no heading, no "TODO").
+**Case study panel:** Problem, What I built, Planned, not built yet (Luma), My contribution, Technical decisions, Architecture, Results, Limitations, Stack, then the real desktop and mobile screenshots. A project with a `study` (Assay) shows that instead. Only facts from the project READMEs or Vedii's own fields. An unknown field shows nothing in production (no heading, no "TODO").
 
-**Fields** (`content/work.ts`): `oneLine`, `category`, `role`, `status` (`"shipped"` or `"prototype"`), `teamOrSolo` (`"team"` or `"solo"`) and `demo` are `null` (TODO: ask Vedii) except Finora `teamOrSolo: "team"`. V2 Phase 02 adds `decisions`, `architecture` and `limitations` (drafted from the READMEs, below), and `cover` became `{ desktop, mobile, alt, mobileAlt }` or `null`.
+**Fields** (`content/work.ts`): `oneLine`, `category`, `role`, `status` (`"shipped"` or `"prototype"`), `teamOrSolo` (`"team"` or `"solo"`) and `demo` are `null` (TODO: ask Vedii), except `teamOrSolo`: `"solo"` for Assay, Aptly, Veyra and Luma (confirmed by Vedii, 2026-12-28) and `"team"` for Finora. V2 Phase 02 adds `decisions`, `architecture` and `limitations` (drafted from the READMEs, below), and `cover` became `{ desktop, mobile, alt, mobileAlt }` or `null`. Optional: `liveLabel` (the live link's text, default "Live") and `study` (case-study `sections` and captioned `shots`).
 
-**Visuals (V2 Phase 02):** real screenshots of each project's public live page only (no logins), captured with Playwright on 2026-12-10 at 1440×900 (the 16:10 cover, also the poster for a future demo) and 390×844, saved as WebP in `public/projects/<slug>/` (`cover.webp`, `mobile.webp`, each under 120 KB, no metadata). A project without a usable capture shows an honest labelled placeholder: **"Screenshot coming"**. Never a made-up interface, never the old abstract `ProjectMark`.
+**Visuals (V2 Phase 02):** real screenshots of each project's public live page only (no logins), captured with Playwright on 2026-12-10 at 1440×900 (the 16:10 cover, also the poster for a future demo) and 390×844, saved as WebP in `public/projects/<slug>/` (`cover.webp`, `mobile.webp`, each under 120 KB, no metadata). A project without a usable capture shows an honest labelled placeholder: **"Screenshot coming"**. Never a made-up interface, never the old abstract `ProjectMark`. Exception (Vedii, 2026-12-28): Assay, whose app is not online (cover: its 3D still; case study: local app screenshots).
 - Real captures: Aptly, Veyra, Luma, Finora.
-- Placeholder: **Nikot-e-Metro.** Its live page is a labelled street map of one city, and the Rules forbid showing a location; the capture was taken but not published. Needs Vedii's decision or her own media.
 - **Demo loop (optional):** `demo` takes a silent 6 to 10s WebM or MP4 that Vedii provides; it uses the cover as its poster and plays only while its project is active.
 
 **Unknown fields:** shown as a dashed TODO in `npm run dev`, left out entirely in production.
@@ -61,35 +60,46 @@ Field status labels:
 - `draft from README, confirm`: drafted from the project's public README (2026-12-09). Needs Vedii's check before launch.
 - No label: supplied by Vedii.
 
-### 01. Aptly
+### 01. Assay
+Facts from Vedii, checked against the Assay repo (README, docs) and the app on a database copy, 2026-12-28. The full case-study text and image captions are in `content/work.ts` (`study`), which replaces the standard dialog sections for this project.
+- **Tagline:** Estimates what a company is worth, with sources for its figures.
+- **Team or solo:** Solo (Vedii, 2026-12-28)
+- **My contribution:** Product decisions, design direction and testing, built with Claude Code.
+- **GitHub:** https://github.com/vedii-codezz/assay (public)
+- **Live, labelled "Landing page":** https://assay-tan.vercel.app (the app itself is not online)
+- **Images:** `public/projects/assay/`: card cover: the 3D scale; case study: the README's scale frame, Toast valuation and Block source panel, then the Excel summary (not in the README). Real SEC data, no sample data.
+- **Toast figures:** $33.25, range $24.44 to $43.66, price $34.37 on 24 December 2026; five peers counted (Flywire, Block, Agilysys, Shift4, PAR). Left out: BILL (being bought, so its price follows the offer) and Marqeta (mainly card issuing technology; judged by hand to be the loosest business match before any share prices were entered, although the Peer Finder scored it highest of the seven). With Marqeta: $30.88, range $24.01 to $40.47. One test, not proof of accuracy. Figures, reasons and images follow the Assay README on main (PR #24, merged).
+- **Peer Finder figures:** 63.9% against 29.8% (industry codes), 17 companies, full 10-K, 6 below 50%; counts only banker-chosen peers that file 10-Ks.
+
+### 02. Aptly
 - **Area:** TODO: ask Vedii
 - **Tagline:** Explainable opportunity intelligence: not just whether you fit, but why. (draft from README, confirm)
 - **GitHub:** https://github.com/vedii-codezz/aptly
 - **Live:** https://aptly-chi.vercel.app/
 - **Problem:** Job and internship tools give a single "match score" without showing the evidence behind it. (draft from README, confirm)
 - **What I built:** A system that compares a profile and resume with an opportunity's requirements. Gemini interprets the text, and a deterministic TypeScript engine decides eligibility and shows the evidence, gaps, strategy and ATS risks. (draft from README, confirm)
-- **My contribution:** Solo build; the README credits Bedantika Mondal. (draft from README, confirm)
+- **My contribution:** Solo build. (Vedii, 2026-12-28)
 - **Stack:** Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Google Gemini API, Zod, Zustand, pdf-parse, Mammoth, Vercel. (draft from README, confirm)
 - **Result:** TODO: ask Vedii
 - **Technical decisions:** Gemini only interprets messy language; a deterministic TypeScript engine decides eligibility, so mandatory rules give the same answer every time. Missing evidence stays UNKNOWN instead of becoming FAILED. (draft from README, confirm)
 - **Architecture:** Unstructured input → Gemini → structured JSON → Zod validation → normalization → deterministic core → evidence and decision → explainable report. Opportunity links are validated, fetched, extracted, structured and reviewed before analysis, with private-address and redirect checks. (draft from README, confirm)
 - **Limitations:** Dynamic or blocked job pages may need the description pasted in; universal website support is not claimed. It does not predict recruiter decisions or hiring chances. (draft from README, confirm)
 
-### 02. Veyra
+### 03. Veyra
 - **Area:** TODO: ask Vedii
 - **Tagline:** Budget analysis.
 - **GitHub:** https://github.com/vedii-codezz/budget-analysis-veyra
 - **Live:** https://budget-analysis-veyra.vercel.app/
 - **Problem:** Raw transaction lists make it hard to see spending patterns, budget pressure and cash flow. (draft from README, confirm)
 - **What I built:** An interactive budget-analysis site that turns one ledger into a cash-flow view, category budgets, savings tracking, a health score and insights, told as a scroll-driven story. (draft from README, confirm)
-- **My contribution:** TODO: ask Vedii (solo or team?)
+- **My contribution:** Solo build. (Vedii, 2026-12-28)
 - **Stack:** Next.js (App Router, TypeScript), Tailwind CSS, Zustand, GSAP and ScrollTrigger, Framer Motion, Lenis. (draft from README, confirm)
 - **Result:** TODO: ask Vedii
 - **Technical decisions:** The hero, the cash-flow river and the story all derive from one ledger in a pure finance module instead of separate illustrative totals. ₹3,840 of small charges were split out of bundled demo purchases, so the micro-purchase insight has real ledger rows while category totals and the ₹17,920 cash retained stay the same. (draft from README, confirm)
 - **Architecture:** Decoupled calculation modules (cash retention, burn pace, category budgets, the VEYRA SCORE), Zustand state, browser-local transaction recording, and a GSAP ScrollTrigger story with Framer Motion and Lenis. Finance assertions run with `node --test`. (draft from README, confirm)
 - **Limitations:** Runs on an August 2026 demo ledger; category caps and the retention target are demo settings, and entries you add are saved only in your browser. (draft from README, confirm)
 
-### 03. Luma
+### 04. Luma
 - **Area:** TODO: ask Vedii
 - **Tagline:** A study workspace, in progress. (draft from README, confirm)
 - **GitHub:** https://github.com/vedii-codezz/luma
@@ -100,15 +110,9 @@ Field status labels:
 - **Technical decisions:** Live accounts never receive demo subjects or mastery scores; the sample workspace at /demo is kept separate. Uploaded PDFs are stored privately but not yet extracted or indexed. (draft from README, confirm)
 - **Architecture:** Next.js App Router with Supabase SSR auth and a session proxy, per-request clients, four owner-scoped tables with row-level security and composite foreign keys, a private PDF bucket, and pgTAP ownership checks. (draft from README, confirm)
 - **Limitations:** The README says live sign-in, row-level security and storage tests have not been run yet. (draft from README, confirm)
-- **My contribution:** TODO: ask Vedii
+- **My contribution:** Solo build. (Vedii, 2026-12-28)
 - **Stack:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion, Supabase. (draft from README, confirm)
 - **Result:** TODO: ask Vedii
-
-### 04. Nikot-e-Metro
-- **Area / tagline:** TODO: ask Vedii
-- **GitHub:** https://github.com/vedii-codezz/nikot-e-metro
-- **Live:** https://nikot-e-metro.vercel.app/
-- **Problem, What I built, My contribution, Stack, Result:** TODO: ask Vedii (the repo has no README, so nothing was drafted)
 
 ### 05. Finora
 - **Area:** AI / multi-agent systems
@@ -190,7 +194,7 @@ Exactly 19 items in 4 editorial cards (V2 Phase 03), all visible at once (no fli
 - **AI/ML and backend (5):** Generative AI, Gemini API, Multi-Agent Systems, NumPy, FastAPI
 - **Tools and deployment (5):** Git, GitHub, VS Code, Vercel, Kaggle
 
-**"Used in:"** under each card lists the projects (selected and Creative Lab) whose `stack` field in `content/work.ts` names one of the card's items as a whole word (case-insensitive; "Gemini API" matches "Google Gemini API", "Java" doesn't match "JavaScript", "Git" doesn't match "GitHub"). Computed at build, nothing guessed; a card with no match shows no line. Today: Languages → Finora, Itera; Creative development → Aptly, Veyra, Luma, Chroma Lab; AI/ML and backend → Aptly, Finora; Tools and deployment → Aptly, Finora. ("Motion" in Itera's stack is not counted as "Framer Motion", and Finora's "multi-agent orchestrator" is not counted as "Multi-Agent Systems": not the same words.)
+**"Used in:"** under each card lists the projects (selected and Creative Lab) whose `stack` field in `content/work.ts` names one of the card's items as a whole word (case-insensitive; "Gemini API" matches "Google Gemini API", "Java" doesn't match "JavaScript", "Git" doesn't match "GitHub"). Computed at build, nothing guessed; a card with no match shows no line. Today: Languages → Assay, Finora, Itera; Creative development → Assay, Aptly, Veyra, Luma, Chroma Lab; AI/ML and backend → Assay, Aptly, Finora; Tools and deployment → Aptly, Finora. ("Motion" in Itera's stack is not counted as "Framer Motion", and Finora's "multi-agent orchestrator" is not counted as "Multi-Agent Systems": not the same words.)
 
 These are Vedii's skills. They don't change this site's own stack (no GSAP here).
 

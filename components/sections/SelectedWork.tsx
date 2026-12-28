@@ -31,7 +31,7 @@ export function SelectedWork() {
                 GitHub<span className="sr-only">: {p.title}</span>
               </a>
               <a href={p.live} className="inline-flex min-h-11 items-center text-action underline underline-offset-4">
-                Live<span className="sr-only">: {p.title}</span>
+                {p.liveLabel ?? "Live"}<span className="sr-only">: {p.title}</span>
               </a>
             </li>
           ))}

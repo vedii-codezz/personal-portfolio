@@ -2,6 +2,27 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-28: Main branch renamed from `master` to `main`
+- **Decision (Vedii):** renamed on GitHub and locally; README and LAUNCH updated. Older entries keep the old name.
+- **Closed:** Vercel's production branch was still `master` just after the rename; checked again later the same day, it is `main`.
+
+## 2026-12-28: Assay, Aptly, Veyra and Luma marked solo
+- **Decision (Vedii):** all four are solo projects. Contribution is "Solo build." for Aptly, Veyra and Luma (no longer a draft); Assay keeps its own text. Finora unchanged.
+- **Changes:** `content/work.ts`, LAUNCH (completed items removed; Assay added to the empty `area` and Results lists), Content, Phases. Assay's left-out-peers text already matched the README on `main`; the Excel image stays.
+
+## 2026-12-28: Assay case study follows the README on the left-out peers
+- **Source:** the Assay README in open PR #24 (not merged when copied). If it changes before merging, update `content/work.ts` to match.
+- **Changes:** reasons for BILL and Marqeta, the with-Marqeta value and range, and the warnings sentence; dialog images replaced with the README's (scale frame, Toast valuation, Block source panel). The card cover is unchanged.
+- **Differences left:** the page has the Excel summary, which the README lacks; the README has three sample-data stills, which the page lacks.
+- **Closed:** why Marqeta was left out.
+- **Confirmed by Vedii:** Marqeta was judged the loosest match at about 6:30 PM IST on 27 December 2026, and the share prices were entered after midnight. Keep "before any share prices were entered" on the page and in the README. PR #24 is now merged with reworded text ("judged by hand", "although the Peer Finder scored it highest of the seven"); the page matches it.
+
+## 2026-12-28: Nikot-e-Metro removed (branch `assay-case-study`, committed, not pushed)
+- **Decision (Vedii):** Selected Work is Assay, Aptly, Veyra, Luma, Finora. The "no screenshot shows a location" rule stays.
+- **Changes:** its entry in `content/work.ts`; pin height 420vh → 350vh; the sixth gallery tint; docs. No project uses the "Screenshot coming" placeholder now (code and spec kept). `#work-5` is now Finora and `#work-6` points nowhere.
+- **Checked:** lint, build; pinned at 1440×900, 1280×720, 1024×700 (01 to 05, `#work-5`, release after Finora); 390×844 in both themes with reduced motion; all five dialogs open, scroll, close and return focus. Not checked: real phones, Safari, Firefox, screen reader.
+- **Left naming it:** history only (older entries here, completed phases, the handbook PDF).
+
 ## 2026-12-10: V2 Phase 03, remaining sections (handbook pages 10 to 12)
 - **Asked:** The Creative Lab (replacing Minor Project Works), My Story simplified with a sticky year and a growing golden vine, Tech Stack as four cards with icons and "Used in", Contact copy-email, back-to-top and a final lotus bloom, hero recede and a golden line into Selected Work, `/type-specimen` out of production, no dev text in production. Same overrides; motion words Bloom, Grow, Unfold, Drift.
 - **Docs updated before code:** Content, Design, Motion (motion words, Lab, Story, Stack, Contact, transitions, reduced motion), Rules, PRD, Architecture, Phases.
@@ -729,7 +750,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Roles for the 12 reserved colours, or leave unused.
 - Keep or delete `/type-specimen` once fonts and ornaments are approved.
 - Any Bengali text in headings? (Cormorant subset is Latin only.)
-- Project details: confirm the README drafts (Finora, Veyra, Aptly, Luma, Chroma Lab, Itera); fill Nikot-e-Metro (no README); areas for Veyra, Aptly, Luma; results; contribution for Veyra and Luma (solo or team?).
+- Project details: confirm the README drafts (Finora, Veyra, Aptly, Luma, Chroma Lab, Itera); areas for Veyra, Aptly, Luma; results.
 - Confirm the My Story facts (tagged "from Vedii, confirm").
 - Confirm the meta description draft.
 - Custom domain and GitHub repo name.
@@ -741,3 +762,9 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 ## Decisions pending approval
 - Phase 3 review: Vedii checks the preloader and hero. Phase 4 waits for the go-ahead.
 - Body font: Lora in use; Source Serif 4 comparison still on `/type-specimen`.
+
+## 2026-12-28: Assay added as project 01 (branch `assay-case-study`, committed, not pushed)
+**Decisions (Vedii):** order Assay, Aptly, Veyra, Luma, Nikot-e-Metro, Finora; existing card and dialog, no new page; "Landing page" instead of "Live" for Assay only.
+**Changes:** `content/work.ts` (entry, optional `liveLabel` and `study`), `ProjectCard` (study sections and captioned images; sticky dialog heading for all projects), `SelectedWork` (label), `WorkGallery` (count comes from the project list), `globals.css` (pin 350vh → 420vh), `public/projects/assay/`, docs. Existing `#work-N` links shift by one.
+**Checked:** lint, build; pinned at 1440×900, 1280×720, 1024×700; 390×844 in both themes with reduced motion (dialog scrolls by keyboard, Escape returns focus). Toast figures matched the app on a database copy. Not checked: real phones, Safari, Firefox, screen reader.
+**Open questions:** why Marqeta was left out of the Toast average (with it, the value would be lower); Assay category, role and status are empty.
