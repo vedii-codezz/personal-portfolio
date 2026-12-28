@@ -1,24 +1,9 @@
 import { Container } from "@/components/ui/Container";
-import { SectionHeading } from "@/components/ui/SectionHeading";
 import { projects } from "@/content/work";
 import { CaseStudy, ProjectCard } from "./ProjectCard";
 import { WorkGallery } from "./WorkGallery";
 
-/** Selected Work: plain HTML cards, enhanced to the pinned gallery by WorkGallery (V2 Phase 02). */
-export function SelectedWork() {
-  return (
-    <section id="work" aria-labelledby="work-title" className="pt-16 md:pt-24">
-      <Container className="pb-4">
-        {/* the golden line that introduces Selected Work; grows in as it scrolls into view (globals.css) */}
-        <div aria-hidden="true" className="work-line mb-12" />
-        <SectionHeading id="work-title">Selected Work</SectionHeading>
-      </Container>
-      <WorkProjects />
-    </section>
-  );
-}
-
-/** The five projects: gallery, "All projects" and the case-study dialogs. Inside #work. */
+/** The five projects: gallery, "All projects" and the case-study dialogs (plain cards, enhanced to the pinned gallery by WorkGallery). Inside #work. */
 export function WorkProjects() {
   return (
     <>

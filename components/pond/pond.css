@@ -1,13 +1,10 @@
 /* The page over the pond (docs/Design.md, docs/Motion.md). html[data-pond] is set by pond-script.ts and host.ts:
-   unset or "off" = a plain page; "wait" and "on" = tall, pinned stops; only "on" hides the words the 3D draws. */
+   unset or "off" = a plain page ("off" keeps the landing's frame); "wait" and "on" = tall, pinned stops; only "on" hides the words the 3D draws. */
 .pond {
-  /* Instrument Serif for the name and every heading; one weight */
-  --font-bodoni: var(--font-instrument);
-  --font-cormorant: var(--font-instrument);
   isolation: isolate;
 
   & :is(h1, h2, h3) {
-    font-weight: 400;
+    font-weight: 400; /* Instrument Serif has one weight */
   }
   & .site-header > div {
     max-width: none;
@@ -57,6 +54,11 @@
   width: min(30rem, 44vw);
   translate: 0 -50%;
   opacity: 0.5;
+}
+@media (max-width: 64rem) {
+  .pond-ring {
+    display: none; /* no lines behind the text */
+  }
 }
 .pond-tagline {
   font-size: 1.72rem;
@@ -124,10 +126,46 @@
 }
 
 @media (min-height: 34rem) {
-  html:is([data-pond="wait"], [data-pond="on"]) {
+  /* The landing's frame, also when the 3D gives up ("off"): only what is below the fold may change then */
+  html[data-pond] {
     & .pond main {
       margin-top: calc(-3rem - 1px); /* the first stop starts under the transparent header */
     }
+    & .pond-landing .pond-pin {
+      justify-content: flex-end;
+      max-width: none;
+      height: 100svh;
+      padding-block: 4rem 5.5rem;
+      & > div {
+        width: 17.5rem;
+      }
+    }
+    & h1 {
+      width: 60vw;
+    }
+    @media (max-width: 800px), (max-aspect-ratio: 1/1) {
+      & .pond-landing .pond-pin {
+        padding: 3.75rem 1.375rem 2.25rem;
+        font-size: 1.0625rem;
+        line-height: 1.5;
+        & > div {
+          width: 100%;
+        }
+      }
+      & .pond-ring {
+        display: block; /* stands where the lotus would */
+        top: 26%;
+        right: 50%;
+        width: min(70vw, 30svh);
+        translate: 50% -50%;
+      }
+      & h1 {
+        width: auto;
+        font-size: clamp(3.4rem, 17vw, 5rem);
+      }
+    }
+  }
+  html:is([data-pond="wait"], [data-pond="on"]) {
     & .pond :is(#work, #story, #stack, #contact) {
       scroll-margin-top: 0;
     }
@@ -162,19 +200,11 @@
       }
     }
     & .pond-landing .pond-pin {
-      justify-content: flex-end;
-      padding-bottom: 5.5rem;
-      & > div {
-        width: 17.5rem;
-      }
       &::before {
-        inset: 45% 58% 0 0;
-        opacity: 0.85;
+        inset: 42% 58% 0 0;
+        opacity: 0.93;
         background: radial-gradient(ellipse at 0 100%, var(--bg) 48%, transparent 74%);
       }
-    }
-    & h1 {
-      width: 60vw;
     }
     & :is(.pond-work, .pond-reach) .pond-pin > div {
       width: min(27rem, 40vw);
@@ -262,19 +292,11 @@
         }
       }
       & .pond-landing .pond-pin {
-        padding-bottom: 2.25rem;
-        & > div {
-          width: 100%;
-        }
         &::before {
           inset: 48% 0 0 0;
           opacity: 0.96;
           background: linear-gradient(0deg, var(--bg) 70%, transparent);
         }
-      }
-      & h1 {
-        width: auto;
-        font-size: clamp(3.4rem, 17vw, 5rem);
       }
       & :is(.pond-work, .pond-reach) .pond-pin > div,
       & .pond-text {

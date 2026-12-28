@@ -1,46 +1,43 @@
-import { AlponaDivider } from "@/components/illustrations/AlponaDivider";
-import { LoadingLotus } from "@/components/illustrations/LoadingLotus";
-import { INTRO_SCRIPT } from "@/components/motion/intro-script";
-import { Preloader } from "@/components/motion/Preloader";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
-import { Contact } from "@/components/sections/Contact";
 import { CreativeLab } from "@/components/sections/CreativeLab";
-import { Hero } from "@/components/sections/Hero";
-import { MyStory } from "@/components/sections/MyStory";
-import { SelectedWork } from "@/components/sections/SelectedWork";
-import { TechStack } from "@/components/sections/TechStack";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { site } from "@/content/site";
+import { stackGroups } from "@/content/stack";
+import { projects } from "@/content/work";
+import { Landing } from "@/components/pond/Landing";
+import { Pond } from "@/components/pond/Pond";
+import { POND_SCRIPT } from "@/components/pond/pond-script";
+import "@/components/pond/pond.css";
+import { Reach } from "@/components/pond/Reach";
+import { Stack } from "@/components/pond/Stack";
+import { Story } from "@/components/pond/Story";
+import { Work } from "@/components/pond/Work";
 
-// The new page (docs/Phases.md, "The pond"), off until its last pull request: NEXT_PUBLIC_POND=1 at build time.
-const pond = process.env.NEXT_PUBLIC_POND === "1" ? import("@/components/pond/PondPage") : null;
+/** Each chapter's date, short enough for the grains to write; the full dates are in the text. */
+const DATES = ["2025", "July 2026", "Sept 2026"];
 
-export default async function Home() {
-  if (pond) {
-    const { PondPage } = await pond;
-    return <PondPage />;
-  }
+/** One long page, with the 3D pond behind it (docs/Motion.md). */
+export default function Home() {
   return (
-    <>
-      <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
-      <Preloader>
-        <LoadingLotus />
-      </Preloader>
+    <div className="pond">
+      <script dangerouslySetInnerHTML={{ __html: POND_SCRIPT }} />
+      <Pond name={site.fullName} dates={DATES} stack={stackGroups} covers={projects.flatMap((p) => p.cover?.desktop ?? [])} />
       <ScrollProgress />
       <SiteHeader />
       <main id="main">
-        <Hero />
-        <SelectedWork />
-        <AlponaDivider />
-        <CreativeLab />
-        <AlponaDivider />
-        <MyStory />
-        <AlponaDivider />
-        <TechStack />
-        <AlponaDivider />
-        <Contact />
+        <Landing />
+        <Work />
+        <div data-cover className="relative bg-bg">
+          <CreativeLab />
+        </div>
+        <Story />
+        <Stack />
+        <Reach />
       </main>
-      <SiteFooter />
-    </>
+      <div className="relative bg-bg pt-10">
+        <SiteFooter />
+      </div>
+    </div>
   );
 }

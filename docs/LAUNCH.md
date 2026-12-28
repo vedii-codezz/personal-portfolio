@@ -26,7 +26,7 @@ What still needs Vedii before the site is ready to share. Last checked 2026-12-2
 ## Check by hand
 - [ ] **LinkedIn link**: LinkedIn blocks automated checks (HTTP 999), so open it in a browser once.
 - [ ] **Link previews**: after deploying, paste the URL into a chat app or a card validator and check that the Open Graph image shows.
-- [ ] **Real phone**: preloader, nav, every link.
+- [ ] **Real phone, Safari and Firefox**: the 3D pond appears and scrolls smoothly, nav, every link.
 
 ## Decisions still open
 - [ ] Body font: keep Lora, or switch to Source Serif 4 (compare on `/type-specimen` in `npm run dev`).

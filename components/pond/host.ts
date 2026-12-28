@@ -32,11 +32,19 @@ async function drawWords(name: string, dates: string[], stack: Group[], mobile: 
   probe.remove();
   await Promise.all([document.fonts.load(`400 72px ${heading}`), document.fonts.load(`600 72px ${body}`)]).catch(() => {}); // a missing font falls back to Georgia
   const split = (s: string) => (mobile ? s.split(" ") : [s]), big = mobile ? 320 : 480;
-  return {
-    name: mask(split(name), big, `400 ${big}px ${heading}`, 0.86),
-    dates: dates.map((d) => mask(split(d), 300, `400 300px ${heading}`, 0.8)),
-    stack: stack.map((g) => ({ label: mask([g.label], 72, `400 72px ${heading}`, 1), items: g.items.map((t) => mask([t], 72, `600 72px ${body}`, 1)) })),
+  // One word per task, so drawing them never holds up the page.
+  const next = async (...word: Parameters<typeof mask>) => {
+    await new Promise((r) => setTimeout(r));
+    return mask(...word);
   };
+  const words: Words = { name: await next(split(name), big, `400 ${big}px ${heading}`, 0.86), dates: [], stack: [] };
+  for (const d of dates) words.dates.push(await next(split(d), 300, `400 300px ${heading}`, 0.8));
+  for (const g of stack) {
+    const label = await next([g.label], 72, `400 72px ${heading}`, 1), items: ImageBitmap[] = [];
+    for (const t of g.items) items.push(await next([t], 72, `600 72px ${body}`, 1));
+    words.stack.push({ label, items });
+  }
+  return words;
 }
 
 const readTheme = () => {
@@ -89,7 +97,7 @@ export function mountPond(canvas: HTMLCanvasElement, copy: { name: string; dates
   let frame = 0, timer = 0, shown = -1, running = true;
   function update() {
     frame = 0;
-    const t = stopAt(scrollY), run = !document.hidden && !(scrollY >= cover[0] && scrollY <= cover[1]);
+    const t = stopAt(scrollY), run = !document.hidden && canvas.clientHeight > 0 && !(scrollY >= cover[0] && scrollY <= cover[1]);
     if (!reduce.matches) send({ type: "at", t });
     else if (Math.round(t) !== shown) {
       // A still per stop: fade out, redraw, fade in.
@@ -116,17 +124,38 @@ export function mountPond(canvas: HTMLCanvasElement, copy: { name: string; dates
     return done;
   }
 
+  let seen = false; // the 3D has been on screen
+  /** The plain page is shorter: keep the visitor at the section they were reading. */
+  function giveUp() {
+    // Still arriving at a direct link (#story): finish that instead.
+    const target = seen ? null : document.getElementById(location.hash.slice(1));
+    if (target) {
+      const land = () => target.scrollIntoView({ behavior: "instant" });
+      state("off");
+      land();
+      requestAnimationFrame(land); // the browser's own smooth jump can still add a step
+      return;
+    }
+    const top = (el: Element) => el.getBoundingClientRect().top;
+    const here = [...document.querySelectorAll<HTMLElement>("[data-stop], [data-cover]")].filter((el) => top(el) <= innerHeight / 2).pop();
+    const before = here ? top(here) : 0;
+    state("off");
+    // inside a cover, the exact spot; at a stop, its top (its extra height is gone)
+    if (here) scrollBy({ top: top(here) - ("cover" in here.dataset ? before : Math.max(before, 0)), behavior: "instant" });
+  }
+
   worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
     if (data.type === "fail") {
       stop();
-      return state("off");
+      return giveUp();
     }
+    seen = true;
     state("on");
     painted.splice(0).forEach((f) => f());
   };
   worker.onerror = () => {
     stop();
-    state("off");
+    giveUp();
   };
 
   const offscreen = canvas.transferControlToOffscreen();

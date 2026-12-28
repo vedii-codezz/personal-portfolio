@@ -3,6 +3,8 @@
 ## Concept
 **Lotus and alpona, editorial.** Alpona is the rice-paste floor art drawn at Bengali thresholds and festivals: pale single-stroke lines on an earthen floor, symmetrical, hand-made. The site borrows that line language (single strokes, petal curves, radial symmetry, lotus buds) and sets it on a calm editorial layout.
 
+Since 2026-12-28 the whole page stands over one 3D pond: rice-grain alpona on dark water, lotuses, garlands. The page's own type and layout stay calm on top of it.
+
 Feel: calm, warm, crafted. Generous margins. **One accent per screen**: at any scroll position, only one `accent` element should draw the eye.
 
 ## Palette (updated 2026-12-10: Olive removed, Gold added; two themes)
@@ -49,7 +51,7 @@ Defined per theme in `app/globals.css` and exposed as Tailwind colours (`bg-bg`,
 | `line` | Tan 60% + Rose | Rust 60% + Maroon | Hairlines, borders |
 | `deco` | Rust | Gold | Line art: alpona, vine, ornaments (decoration only) |
 | `deco-2` | Gold | Tan | Secondary ornament fills, vine blossoms (decoration only) |
-| `lotus-*` | see Loading page lotus | | The lotus (3D and SVG) and backdrops |
+| `--lotus-shade`, `-deep`, `-wine`, `-blush` | same in both | | The pond's drawings; never text |
 
 ### Contrast (verified, WCAG 2.x; also enforced by `npm run lint`)
 Mixes are `color-mix(in srgb, …)`, so the numbers are exact. Text sits on solid `bg` or `surface` only (the parchment grain was removed in V2 Phase 01).
@@ -66,7 +68,7 @@ Mixes are `color-mix(in srgb, …)`, so the numbers are exact. Text sits on soli
 
 - Body text pairs must be 4.5:1 or better: `scripts/check-colors.mjs` (run by `npm run lint` and before `npm run build`) recomputes every pair above from `globals.css` and fails under 4.5 (accent in light under 3). It also fails on any hex outside the five site colours and four lotus colours, on Olive, on palette utilities in components, on lotus colours used as text, and on raw hex outside `app/globals.css`, `lib/palette.ts` and `app/icon.svg`.
 - **Buttons:** labels are Lora semibold at body size, not "large" in WCAG terms, so the primary button is `action` fill with `bg` text (7.46 light, 6.03 dark); the accent is its hover ring.
-- **No texture or backdrop sits under any text** (V2 Phase 01): the corner lotuses and vine frames sit in the margins and corners, the work wash behind the visual only. Verified on screenshots by sampling each text box's background with the text hidden.
+- **Over the pond**, each text block sits on a patch of `bg`. Contrast is measured on the rendered pixels at 375 to 1920px in both themes: 4.5:1 or better, 3:1 for large text (2026-12-28). The words the 3D draws are checked by eye only.
 
 ### Theme
 - Default follows `prefers-color-scheme`. A sun/moon toggle in the nav saves the choice in `localStorage` (`theme`). An inline script sets `html[data-theme]` before first paint (no flash) and keeps `<meta name="theme-color">` in step. Without JS, the CSS media query picks the theme.
@@ -76,46 +78,29 @@ Mixes are `color-mix(in srgb, …)`, so the numbers are exact. Text sits on soli
 
 ## Typography
 
-### Faces
+### Faces (Vedii, 2026-12-28)
 | Role | Font | Source | Use |
 |---|---|---|---|
-| Display (V2 Phase 01) | Bodoni Moda, weight 600, latin | `next/font/google` (self-hosted at build time) | The hero name only |
-| Heading | Cormorant Garamond, weight 600 to 700 (italic for the hero tagline) | `next/font/local`, Latin-subset woff2 in `fonts/cormorant-garamond/` | Hero tagline, section titles, card titles |
+| Heading | Instrument Serif, weight 400 (its only weight) and its italic for the tagline | `next/font/google` (self-hosted at build time) | The name, section titles, card titles, the words the pond draws |
 | Body | Lora, weight 400 (600 for emphasis, italic for captions) | `next/font/google` (self-hosted at build time) | Paragraphs, captions, nav, buttons, labels, tags |
 
-- Cormorant has real capitals, so headings use normal mixed or title case ("Selected Work").
-- Headings: Cormorant 600 by default, 700 allowed for extra weight. Never Cormorant for body text.
-- Body: **Lora, 18px on phones up to 22px on desktop** (`clamp`, V2 Phase 01: 20 to 24px on desktop), weight 400, line-height 1.7, `fg` (Maroon in light, Rose in dark).
-- Minimum size for any text: **16px**, except the small caps labels (`text-label`, 12 to 14px, V2 Phase 01, Vedii 2026-12-10), always in `muted` (5.6:1 or better). Tailwind's `text-xs` and `text-sm` are removed.
-- Theme tokens: `--font-display` (Bodoni Moda), `--font-heading` (Cormorant) and `--font-body` (Lora).
-- Font budget: total font files loaded on the page under 250 KB (if Bodoni pushed it over, the name would go back to Cormorant).
-- `font-synthesis: none`: both families ship real weights and italics.
-
-### Font files
-| File | Format | Weights | Size | Licence |
-|---|---|---|---|---|
-| `fonts/cormorant-garamond/CormorantGaramond-Latin-wght.woff2` | woff2 variable, Latin subset | wght 300 to 700 | 66.8 KB | SIL OFL 1.1 |
-| `fonts/cormorant-garamond/CormorantGaramond-Italic-Latin-wght.woff2` | woff2 variable, Latin subset | wght 300 to 700 | 49.9 KB | SIL OFL 1.1 |
-| Lora (normal + italic) | woff2, downloaded by `next/font/google` at build | variable 400 to 700 | managed by Next | SIL OFL 1.1 |
-| Bodoni Moda (V2 Phase 01) | woff2, latin, downloaded by `next/font/google` at build | 600 | 15.0 KB | SIL OFL 1.1 |
-
-- Fonts loaded on the home page (V2 Phase 01, measured): Cormorant 66.8 + 49.9, Lora 37.8 + 40.6, Bodoni Moda 15.0 = **210 KB**, under 250 KB.
-
-- Cormorant total: **116.6 KB**, under the 150 KB target. Made with `pyftsubset` (fonttools 4.69, brotli) from the variable TTFs, Google's "latin" unicode range, all layout features kept, full weight axis kept. Cormorant's OFL declares no Reserved Font Name, so a modified (subset) version is allowed.
-- Originals stay in `fonts/cormorant-garamond/source/` (variable and static TTFs, README) with `OFL.txt` alongside. They are outside `public/` and not imported, so they are not in the build.
-- Rebuild the subsets with:
-  `pyftsubset <source TTF> --unicodes="U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD" --layout-features='*' --flavor=woff2 --output-file=<out>.woff2`
-- `next/font/google` fetches Lora during `npm run build`, so the build machine needs network access. No font request goes to Google at runtime.
+- Headings use normal mixed case ("Selected Work"). Instrument Serif is never used for body text.
+- Body: **Lora, 18px on phones up to 22px on desktop** (`clamp`), weight 400, line-height 1.7, `fg` (Maroon in light, Rose in dark). Text standing in the pond is 18px / 1.6.
+- Minimum size for any text: **16px**, except the small caps labels (`text-label`, 12 to 14px, Vedii 2026-12-10), always in `muted`. Tailwind's `text-xs` and `text-sm` are removed.
+- Theme tokens: `--font-heading` (Instrument Serif) and `--font-body` (Lora).
+- `font-synthesis: none`: weights and italics are never faked.
+- Font files on the page: about 166 KB, under the 250 KB budget. Both are SIL OFL 1.1. No font request goes to Google at run time; `npm run build` needs network access to fetch them.
+- `fonts/cormorant-garamond/` keeps the previous heading font's originals. Only the Open Graph image still uses it (static SemiBold TTF).
 
 ### Scale (base 16px; tokens in `app/globals.css`)
 | Token | Font | Size / line-height | Weight |
 |---|---|---|---|
-| Hero name | Bodoni Moda | clamp(4rem, …, 7.5rem): 64px phones to 120px desktop / 0.95 | 600 |
-| Hero tagline | Cormorant italic | clamp(1.75rem, …, 2.25rem): 28 to 36px / 1.2 | 500 |
+| The name | Instrument Serif | as wide as the scene allows in 3D; clamp(3.4rem, 9vw, 7.5rem) / 0.95 on the plain page | 400 |
+| Tagline | Instrument Serif italic | 1.72rem / 1.2 | 400 |
 | `text-label` | Lora, caps, tracked 0.14em | clamp(0.75rem, …, 0.875rem): 12 to 14px / 1.4 | 600 |
-| `text-hero` | Cormorant | clamp(3rem, 8vw, 6rem) / 1.0 | 600 (large numerals) |
-| `text-h2` | Cormorant | clamp(2.25rem, 4.5vw, 3.5rem) / 1.1 | 600 |
-| `text-h3` | Cormorant | 1.75rem / 1.2 | 600 |
+| `text-hero` | Instrument Serif | clamp(3rem, 8vw, 6rem) / 1.0 | 400 (large numerals) |
+| `text-h2` | Instrument Serif | clamp(2.25rem, 4.5vw, 3.5rem) / 1.1 | 400 |
+| `text-h3` | Instrument Serif | 1.75rem / 1.2 | 400 |
 | `text-lead` | Lora | 1.375rem / 1.6 | 400 |
 | `text-body` | Lora | clamp(1.125rem, 0.9rem + 0.75vw, 1.375rem): 18px phones, 20 to 22px desktop / 1.7 | 400 |
 | `text-meta` (caption, label, tag) | Lora | 1rem (16px) / 1.5 | 400, italic allowed |
@@ -127,7 +112,7 @@ Mixes are `color-mix(in srgb, …)`, so the numbers are exact. Text sits on soli
 
 ### `/type-specimen` page
 `app/type-specimen/page.dev.tsx`. Unlinked, `robots: noindex, nofollow`, excluded from the sitemap. Dev only: available in `npm run dev`, left out of the production build. Shows:
-- Hero name and section titles in plain Cormorant Garamond 600, in `fg`, in both themes.
+- Name and section titles in Instrument Serif, in `fg`, in both themes.
 - A short note that letter ornaments are deferred.
 - Body comparison: Lora (chosen) and Source Serif 4 (alternative, loaded only on this page) at 17, 18 and 20px, weight 400, line-height 1.7, plus italic and 600.
 - UI primitives: caption, buttons, link, tags, plain section heading.
@@ -154,69 +139,25 @@ Keep or delete after the body font is confirmed: TODO: ask Vedii.
 - **Link:** `fg` text, 1px underline, offset 4px. Hover: `accent` underline.
 - **Tag / stack chip:** `surface` fill, `fg` text, radius sm, Lora 16px.
 - **Small labels (eyebrows):** `muted`, never `accent` (too little contrast at 16px).
-- **Large numerals and the loading prompt:** `accent` (large text).
-- **Section divider:** `deco` alpona line, 1px, drawn on scroll; `deco-2` fills.
+- **Section divider:** none; the scene carries the eye from section to section.
 - **Theme toggle:** sun/moon icon button in the nav, 44px target, `fg` icon, `accent` focus ring.
 - **Navigation (V2 Phase 01):** sticky. Left: a compact geometric lotus mark (three petals on a base line, `deco`, 28px; a link to the top, labelled "Bedantika Mondal, back to top"). Right: Work, Story, Stack, Contact and the theme toggle. The current section's link gets `aria-current="true"` and a 2px `accent` underline 6px below the text (IntersectionObserver). At the top of the page the bar has no fill or border; after 8px of scroll it gets a solid `bg` fill and a `line` border (no blur, no glass). No hamburger: the four links and the toggle fit down to 360px. Focus: the site-wide 2px `accent` outline.
 
 ## Imagery
-- Portrait: natural light, no filters (see Hero layout).
+- Portrait: natural light, no filters, never altered. It stands in My Story's first chapter.
 - Screenshots: `line`-bordered frame, radius md, Lora italic caption (16px).
 - Illustrations: SVG only. `deco` line colour plus at most one `deco-2` fill.
 
-## Loading page lotus (Phase 8, reworked 2026-12-09)
-Our own procedural lotus, after two reference images Vedii gave (a pearl-white lotus with gold rims, a pink lotus with layered petals). Not copied from either.
-
-- **First paint:** the `bg` overlay with a tiny pulsing `accent` ring in the centre, until the 3D bud is ready (about 0.5 to 1s).
-- **Layout:** full-screen `bg` overlay, lotus centred in a square box of `min(78vw, 56svh, 34rem)`. A soft elliptical shadow (`--lotus-shadow`, a `color-mix`) sits under it. "Scroll To Load More" near the bottom centre, Skip bottom right.
-- **Shape, five layers, outside in:** 4 broad base petals lying nearly flat; 6 large cupped petals leaning out; 6 mid petals more upright; 5 tall inner petals nearly closed; a small closed bud in the centre. Each layer is offset by half a step so petals interleave. Match the pink reference lotus, not a star or a lily.
-- **Petal (reworked 2026-12-09, after Vedii's video review: the first version read as flat pointy stars):** a smooth, broad, cupped ovate petal from a parametric surface, 24 segments along the length and 12 across. Width profile is a superellipse, widest at about 40% of the length, with a rounded, softly pointed tip and a narrow base. A real cup across the width and a lengthwise curve: outer layers lie nearly flat with a slight tip curl out; inner layers curve in and stay upright. Smooth shading (computed vertex normals).
-- **Centre:** a small stamen crown around the bud, visible once open, and a warm glow (the `--lotus-pearl` light) that grows with the fill.
-- **Colour (lotus colours, 2026-12-10; role tokens `--lotus-*`, read live by the 3D worker on theme change):** base and shadows Shade #4E1221 and Deep #5D2222, body Wine #621841, tips and highlights Blush #AB6068; pearl and seed pod (stamen crown) Gold #D39237. A smooth three-stop gradient base → body → tip, no outlines.
-  - **Light (on Rose):** the dark lotus colours read richly (Shade 6.86, Wine 5.69, Blush 2.13 against Rose). Bud before the fill Blush; base Shade 60% + Deep; body Wine; tip Blush from about 60% of the length. Lights tinted Rose at normal strength; shadow Maroon at 18%; no halo.
-  - **Dark (on Maroon):** these colours alone sink into Maroon (Deep 1.30, Wine 1.31; Blush 3.50). So: a soft gold radial halo behind the lotus (Gold about 35% at the centre fading to nothing by the petal tips, so the dark centre reads as a silhouette against it); body Wine 65% + Blush; Blush on the tips from about 40% of the length and a brighter Blush 70% + Rose sheen; key and rim lights 1.45× stronger. Measured rendered contrast is in Memory.md.
-  - **Gold rim in orbit:** as petals pass near the pearl they catch a gold light on their grazing edges (a fresnel term weighted by distance to the pearl, only while orbiting): a light effect, not an outline.
-  - A colour front rises from base to tip, outer layers first; one soft darker midrib streak; a fresnel brightening toward the sheen at grazing angles. No dark edge shading.
-- **No outlines (2026-12-09):** no rim, edge or outline lines on the petals, in 3D or SVG.
-- **3D material:** `MeshStandardMaterial`, opaque (opacity 1, depth write on, so no sorting seams between overlapping petals), satin roughness 0.6, no hard speculars, smooth vertex normals, 24×12 segments. Hemisphere, key and a gentle rim light, plus the warm centre light. Antialiasing on, devicePixelRatio capped at 2. No environment map.
-- **Pearl (detailed 2026-12-09; Gold since 2026-12-10):** the visual anchor the petals orbit, at the centre, about the size of the centre bud. A smooth sphere (radius 0.11, 32×24 segments) in `--lotus-pearl` (Gold), lit from inside by a soft `--lotus-glow` emissive; around it a radial glow sprite from `--lotus-pearl` to `--lotus-glow` to transparent, drawn in code. No outline, no hard edge. Very slow 4s pulse. Interactive from the burst to 0.48 of the stage (follows the pointer within 35% of the shorter side, glows brighter near it, hold tightens the orbits; docs/Motion.md), then it stays where the cursor left it and hands over to the DOM pearl that descends to the portrait. Every petal's ellipse is centred on it (each with its own lag); petals pass in front of and behind it, nearer ones larger and brighter, farther ones smaller and softer.
-- **Orbit:** each petal on its own ellipse (semi-major about 1.3 to 2.3 lotus radii, flattened 35 to 70%, own tilt and phase): a soft halo or galaxy around the pearl. The 3D canvas covers the whole viewport square during the orbit so petals are never cut at a box edge.
-- **SVG fallback (never shown to capable browsers; no strokes since 2026-12-09: smooth gradient fills only, the burst cloud orbits the lotus centre, where the DOM pearl sits):** the same five layers in a three-quarter side view, each petal a teardrop path with a linear gradient (`--lotus-base` to `--lotus-tip`) (no strokes); the halo is the same CSS element as in 3D.
-- **Prompt:** "Scroll To Load More" in Cormorant Garamond italic, `accent` at 1.5rem (24px: large text, 4.37 light / 4.47 dark); Skip in `fg`, with a small chevron below. A real button.
-- **One accent per screen:** the overlay is its own screen; the lotus is the accent.
-
-## Pearl descent and portrait burst (step 4, 2026-12-10)
-The loading pearl carries the visitor from the lotus to the portrait (timing in `Motion.md`). No outline, no hard edge.
-- **DOM pearl:** a round core (radial gradient, lighter toward the top left) in a soft radial glow 3× its size, fading to transparent; 4s glow pulse. It takes over the 3D pearl's screen size (about 47px at 1440, 40px at 390) and keeps it; the glow grows 25% on the way down.
-- **Colour tokens** (decoration only, never text): `--pearl-core`, `--pearl-glow`, `--pearl-spark`.
-  - Dark (on Maroon): core Gold #D39237, glow the loading pearl's glow (Gold 70% + Rose).
-  - Light (on Rose): core Gold 60% + Tan (warmer), glow and halo Rust 55% + Gold.
-- **Burst:** a soft flash (radial `--pearl-glow` to transparent, about 3× the pearl), one thin ring (1.5px border) and 12 sparks (10×3px, along their path), both in `--pearl-spark` (light: the Rust-Gold glow mix, so they read on Rose; dark: Gold). All decorative, `aria-hidden`, inside the loading overlay, removed at `done`.
-- **Portrait forming:** a soft radial mask (opaque from the centre to `--pm`, fading over the next 25%) centred on the burst point grows past the box while the portrait fades in. At `done` the mask is `none`: the portrait ends fully visible and unmasked, its space reserved throughout (no layout shift).
-- No pearl anywhere after the hero reveal.
-
-## Hero layout (V2 Phase 01, 2026-12-10)
-- **Order:** label "Creative developer · AI/ML" (`text-label`, `muted`), the name (Bodoni Moda, two lines, `fg`, solid), the tagline (Cormorant italic, `fg`), the intro "Creating intelligent systems and expressive digital experiences." (body, `muted`), then the actions: a solid primary "Explore my work" and an underlined text link "Get in touch".
-- **Asymmetry:** desktop (1024px and up) text spans columns 1 to 7, the portrait columns 8 to 12, set 4rem lower than the text block. The portrait has a thin `deco` offset frame (1px, 16px up and left of the photo) that the photo overlaps. Nothing decorative sits behind any text.
-- **Portrait:** 4:5 box reserved from the start (no layout shift), radius md, no border and no surface fill. Behind it, a faint alpona halo: an inline SVG ring of 16 petals with dots and two circles, in `deco`, 35% opacity, 1.25× the portrait's width, centred on it (the hero clips it sideways on phones, so the page never scrolls sideways). It is the hero's only lotus motif: the corner lotus left the hero in V2 Phase 01. The pearl-burst reveal is unchanged (the halo and frame are inside the portrait wrapper, so they appear with it).
-- **Below 1024px:** one column, portrait under the text, no offset.
-
-## Hero name: photo in the letters (2026-12-10; hover-only since V2 Phase 01)
-- **V2 Phase 01:** the name is solid `fg` in Bodoni Moda. The photo fill below is kept only as an optional hover treatment on fine pointers (the text colour fades out over 400ms to show the photo; the drift runs only while hovered). Never on touch, never under reduced motion.
-- (Superseded where it differs from V2 Phase 01 above.) "BEDANTIKA MONDAL" in caps (CSS `uppercase`; the text stays "Bedantika Mondal" for the accessible name), Cormorant Garamond 700, two lines (first name, last name), line-height 0.9. Sized to its column with container units (`clamp(3rem, 17cqi, 9rem)`; "BEDANTIKA" is 5.74em wide, so it fills 98% of the column), so "BEDANTIKA" never overflows; at 1024px and up the name sits left and the portrait right, below that the name stacks above the portrait.
-- **Fill:** Vedii's landscape photo (night skyline), pre-rendered as a palette duotone, fills the letters with `background-clip: text` (each line shows its own band of the photo). Stops (Vedii, 2026-12-10), switched with the theme: dark theme Rust (shadows) to Rose (highlights); light theme Maroon to Tan. Never the lotus-only colours, never true grey. The colour portrait beside it stays untouched: monochrome type and colour portrait read as a pair.
-- **Why pre-rendered:** a CSS filter can't apply to just the clipped image, an SVG `<text>` mask can't wrap lines responsively, and a filter on the whole heading would be recomputed every frame of the drift. Two WebP files (`public/images/landscape-dark.webp`, `-light.webp`, 1600×900, about 27 KB each) render the same in Chrome, Safari and Firefox. The source is `public/images/landscape.jpg`, saved with no metadata.
-- **Fallbacks:** a `background-color` of `fg` sits under the photo, so the name is solid `fg` until the photo loads (the tiny blur placeholder shows first) or if it fails. Without `background-clip: text` support, the name is plain `fg` text.
-- **Legibility:** the dark-theme shadows (Rust) are close to Maroon, so each line is aimed at a bright band of the photo: the first at the skyline lights (`--band: 38%`), the second at the light shirt (70%). Checked on screenshots in both themes.
-
-## Backdrops (added 2026-12-10)
-Original artwork in our own SVG, after the mood of hand-painted Indian lotus illustration (a warm parchment page, a lotus-and-vine frame, corner lotuses on stems, soft watercolour lotuses). Nothing copied or traced. All decorative: `aria-hidden`, `pointer-events: none`, behind content, never under text beyond the grain's alpha, each SVG under 20 KB, no image files, both theme colourways from tokens.
-
-- **Parchment grain: removed (V2 Phase 01, 2026-12-10).** No texture may sit behind text.
-- **Vine frame (the golden border):** a thin hand-drawn vine with small lotus blossoms and curling tendrils, `deco` vine and `deco-2` blossoms (light: Rust and Gold; dark: Gold and Tan). Full frame on desktop (`md` and up: four corner pieces joined by repeating vine edges), corner pieces only on mobile. On My Story and Contact (on Contact it wipes in once, V2 Phase 03).
-- **Corner lotuses:** one large painterly lotus on a curved stem entering from the top-right of Contact (the hero's bottom-left one was removed in V2 Phase 01: its box reached under the hero text). Lotus colours with a gold seed pod, leaves in Rust and Tan (no green, no hands), and an `feTurbulence` + `feDisplacementMap` on the edges plus a soft blur wash for a watercolour look.
-- **Work wash: removed (V2 Phase 02).** The project screenshots are the focal point; florals stay in framing only (one alpona accent in the gallery).
-- **Shared defs:** gradients, filters and patterns live once in an always-rendered hidden SVG in the layout (never `display: none`, so references keep working while sections are hidden during the intro).
+## The pond (2026-12-28)
+Chosen by Vedii: the "pond" and "alpona" directions combined. The lotuses follow pictures Vedii sent (full, many-petalled, pink with warm centres), made in our own code; nothing is copied. Timing and states are in `Motion.md`.
+- **Water:** dark and still, in the page's own `bg` colour, with a soft gold horizon and a real reflection. Never blue.
+- **Alpona:** thousands of rice grains, Rose with Tan and Gold (Maroon and Gold on the light theme), poured in rings of petals around the lotus.
+- **Lotuses:** pink petals from the lotus-only colours and Rose, gold stamens, a warm glow inside.
+- **Garlands:** marigold balls in Gold with one plate per tool, `fg` with `bg` text; group plates in Gold with Maroon text.
+- **Layout over it:** desktop text stands bottom left and the scene fills the rest; on narrow screens the scene is above and the text below. Section padding is 7vw, 22 to 110px, in line with the header.
+- **Text patches:** a gradient of `bg` behind each text block, only as large as the text needs.
+- **Plain page (no 3D):** the same text in one column, with a faint alpona ring beside the name on wide screens.
+- **Rejected on the way:** a grain vine for My Story and four grain tiers for Tech Stack (Vedii: "i don't like this two screen").
 
 ## Open design questions
 - Body font: Lora confirmed, or switch to Source Serif 4 after comparing on `/type-specimen`?
@@ -226,9 +167,9 @@ Original artwork in our own SVG, after the mood of hand-painted Indian lotus ill
 
 (Colour names below are from the old palette; with the five-colour palette, Petal Dust and Powder Rose read as `deco` and `deco-2`.)
 
-> **Status: deferred (2026-12-09).** Not in any phase, task or "done when" check. Headings are plain Cormorant Garamond 600. The code is kept in the repo, unused: `components/illustrations/ornaments.tsx`, `components/typography/OrnamentedHeading.tsx`, `content/ornaments.ts`. The spec below is kept as it was when shelved, so the feature can be picked up again. If it is revisited, the artwork stays our own, never copied from the reference image.
+> **Status: deferred (2026-12-09).** Not in any phase, task or "done when" check. Headings are plain Instrument Serif; the placements below were made for Cormorant Garamond and would need measuring again. The code is kept in the repo, unused: `components/illustrations/ornaments.tsx`, `components/typography/OrnamentedHeading.tsx`, `content/ornaments.ts`. The spec below is kept as it was when shelved, so the feature can be picked up again. If it is revisited, the artwork stays our own, never copied from the reference image.
 >
-> Not affected: the loading-page lotus, the alpona section dividers and the My Story vine with one lotus per chapter all stay in the plan.
+> Not affected: the pond.
 
 
 Small hand-drawn ornaments live inside a few headline letters, and a small flourish sits above the hero name. All artwork is our own lotus and alpona line art. Do not trace or copy the reference image, and do not imitate any existing font's ornament artwork.
@@ -302,8 +243,8 @@ Stroke-draw on `stroke-dashoffset` (details and timing in `Motion.md`):
 ## Selected Work gallery (V2 Phase 02, handbook Option B)
 - **Two layouts, one HTML.** The server renders five `<article id="work-1…5">` cards in normal flow (the fallback). After hydration, fonts and a media check, a small client component switches the section to the **pinned** layout. Fallback whenever any of: narrower than 1024px or shorter than 700px, no fine pointer (touch), reduced motion, or no JS.
 - **Pinned (desktop):** a stage stuck under the 3rem header, 100svh − 3rem tall, for 350vh of extra scroll (70vh per project). Top bar: odometer "01 / 05", a 2px progress bar (`action`, `scaleX`, origin left), chapter buttons 01 to 05 (the active one `aria-current`, filled), and "View all projects" (a link to the plain list after the gallery). Below: media column 57% and info column 43%, gap 4rem.
-- **Media:** the real 16:10 desktop screenshot in a radius-md frame with a 1px `line` border on `surface`; native screenshot colours, palette only on the frame. Behind it one alpona ring (the hero halo shape, `deco`, 20% opacity, 76% of the stage height, kept inside the media column) that turns 10° per project. No other floral.
-- **Info:** "Project 01" (`text-label`, caps, `muted`), title (Cormorant 600, `text-h2`) in an overflow-hidden mask, one-line outcome (`text-lead`), then a meta line (category · role · Team or Solo project) and a status chip (`Tag`: Shipped or Prototype). The GitHub (secondary) and Live (primary) buttons are always visible. Then a compact `dl` (Problem, What I built, My contribution, Stack, Results), 1.0625rem, each row as a run-in label ("Problem: …") clamped to 2 lines in pinned mode only (1 line when the window is under 820px tall) (full text in the panel and the fallback), and the text button "Read the case study".
+- **Media:** the real 16:10 desktop screenshot in a radius-md frame with a 1px `line` border on `surface`; native screenshot colours, palette only on the frame. Behind it one alpona ring (the plain landing's ring, `deco`, 20% opacity, 76% of the stage height, kept inside the media column) that turns 10° per project. No other floral.
+- **Info:** "Project 01" (`text-label`, caps, `muted`), title (`text-h2`) in an overflow-hidden mask, one-line outcome (`text-lead`), then a meta line (category · role · Team or Solo project) and a status chip (`Tag`: Shipped or Prototype). The GitHub (secondary) and Live (primary) buttons are always visible. Then a compact `dl` (Problem, What I built, My contribution, Stack, Results), 1.0625rem, each row as a run-in label ("Problem: …") clamped to 2 lines in pinned mode only (1 line when the window is under 820px tall) (full text in the panel and the fallback), and the text button "Read the case study".
 - **Tint:** each project has its own very faint stage tint from tokens only: `color-mix()` of `deco`, `accent` or `deco-2` at 6 to 8% into `bg`, alternating. Text contrast stays at the `bg` values (tints change luminance by under 2%).
 - **Fallback cards:** media on top (full width), info below; on `lg` without pin (reduced motion): media 7 columns, info 5. All content and actions visible, nothing clamped, every control focusable, 44px targets, no hover dependency.
 - **Placeholder (no real capture):** the same 16:10 frame on `surface` with a dashed `line` border and the text "Screenshot coming" (`muted`), and screen-reader text saying no screenshot is available yet.
@@ -312,9 +253,6 @@ Stroke-draw on `stroke-dashoffset` (details and timing in `Motion.md`):
 ## V2 Phase 03: remaining sections (handbook pages 10 to 12, 2026-12-10)
 Same overrides: the five colours plus the lotus-only four, Motion not GSAP, no dependencies, nothing invented.
 
-### Transition into Selected Work
-- The alpona divider between the hero and Selected Work is replaced by one thin golden line at the top of Selected Work: 1px on dark, 2px on light (Gold on Rose is decoration only, 1.24:1), the container width, growing from the left as it scrolls in (Motion.md).
-
 ### The Creative Lab (replaces Minor Project Works and Fun)
 - Heading "The Creative Lab" (`SectionHeading`). Three cards in one row from `lg` (one column below), each an `article`: the miniature on top (a 16:10 visual and a control row under it, radius md, 1px `line` border, `bg` inside), then title (`text-h3`), summary (body), stack (`text-meta`, `muted`), and GitHub (link) and Live (link), always visible. The cards are `surface` with a 1px `line` border, radius md.
 - **Chroma Lab:** five equal swatches filling the miniature, with "Generate palette" (secondary button) under the strip. Swatch colours are demo content: OKLCH values made in the browser (not site colours, never text). The first palette (server) is a fixed OKLCH ramp.
@@ -322,17 +260,5 @@ Same overrides: the five colours plus the lotus-only four, Motion not GSAP, no d
 - **Pengu:** a real screenshot of the live page as the poster, with "Meet Pengu" (secondary button) in the row under it, like the other two cards; a tap or click on the poster does the same. Once pressed the poster is replaced by the live page in a sandboxed iframe of the same 16:10 size, and the row reads "Running from its live site."
 - Buttons that need JS exist only after hydration or are hidden without JS; the cards, text and links never depend on JS.
 
-### My Story (simplified)
-- Kept: the oversized year (Cormorant 600, `fg`), the milestones, the golden vine border (`VineFrame`).
-- Removed: the sliding lotus marker, the mobile sticky band and the dimming of inactive chapters (everything reads at full strength).
-- Body text: subtitles, bullets and links at the site's body size (`text-body`, 18 to 22px); titles `text-h3`.
-- **Desktop (motion allowed):** the left column is sticky (label, heading, the big year as an odometer, the date range, "01 / 03" and a short progress bar). The right column has the vine (wavy, `deco`: Gold on dark, Rust on light) and one lotus bud per milestone (`deco` strokes, `deco-2` centre petal: gold on light, tan on dark).
-- **Mobile, reduced motion and no JS:** one column. Each milestone shows its own year (Cormorant 600, `text-h2`, `accent`) above the date range; no sticky year. On mobile the vine is a straight 1px `deco` line on the left.
-
-### Tech Stack ("Tools I reach for.")
-- Four editorial cards (2 columns from `md`, 4 from `xl`; one below `md`): `surface`, 1px `line` border, radius md, padding 2rem. Each has its own Alpona-inspired line icon (48px, `deco`, 1.5px round strokes): Languages: two petal-curved chevrons around a bindu; Creative development: an unrolling curl with a leaf; AI/ML and backend: three bindu nodes joined by petal arcs; Tools and deployment: a lotus bud on a stem rising from a base line. Then the card title (`text-h3`), the chips (`Tag`), and "Used in: …" (`text-meta`, `muted`) when there is a match. No bars, percentages or levels.
-
-### Contact and footer
-- Kept: the heading, the vine frame (the golden border), the large serif email, GitHub and LinkedIn as large text links.
-- Added: "Copy email" (secondary button) beside the email; it reads "Copied" for 2s. The lotus above the heading is a five-petal `LotusBud` (64 to 80px) that blooms once.
-- Footer: "Back to top" with an up-arrow icon, a 44px link, focus outline as everywhere.
+### Footer
+- "Back to top" with an up-arrow icon, a 44px link, focus outline as everywhere.
