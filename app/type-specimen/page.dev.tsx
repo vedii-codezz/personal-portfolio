@@ -54,14 +54,14 @@ export default function TypeSpecimen() {
         <header className="max-w-[65ch] space-y-4">
           <h1 className="font-heading text-h3 font-semibold text-fg">Type specimen</h1>
           <p>
-            Unlinked and not indexed. Headings are Cormorant Garamond 600; body is Lora, compared
+            Unlinked and not indexed. Headings are Instrument Serif; body is Lora, compared
             here with Source Serif 4.
           </p>
         </header>
 
         <section aria-labelledby="headings" className="space-y-8">
           <h2 id="headings" className="font-heading text-h3 font-semibold text-fg">
-            Headings: Cormorant Garamond 600
+            Headings: Instrument Serif
           </h2>
           <div>
             <Label>On Ivory Bloom</Label>

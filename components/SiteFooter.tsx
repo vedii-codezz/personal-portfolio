@@ -20,7 +20,7 @@ async function Year() {
 export function SiteFooter() {
   return (
     <footer className="pb-10">
-      {/* thin alpona line echoing the preloader lotus */}
+      {/* thin alpona line with a small lotus */}
       <Container aria-hidden="true" className="flex items-center gap-3 pb-8">
         <span className="h-px flex-1 bg-deco-2" />
         <span className="size-1 rounded-full bg-deco-2" />

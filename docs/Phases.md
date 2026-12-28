@@ -183,7 +183,7 @@ Split into two steps on 2026-12-09.
 - **Done when:** lint and build pass; the desktop gallery pins; cards and dialogs checked at desktop and phone sizes.
 
 ## The pond: one 3D scene behind the page (approved by Vedii 2026-12-28)
-Vedii asked for 3D across the page and a stronger landing, picked the "pond" and "alpona" previews combined with Instrument Serif, and approved the last preview: "i like this one, create a pull request for each work, almost 6-7 pr and then merge it after it passes all the test". **Not live until pull request 7:** until then Rules, Design, Motion and Architecture describe the live site.
+Vedii asked for 3D across the page and a stronger landing, picked the "pond" and "alpona" previews combined with Instrument Serif, and approved the last preview: "i like this one, create a pull request for each work, almost 6-7 pr and then merge it after it passes all the test". **Built 2026-12-28 in seven pull requests.** Rules, Design, Motion and Architecture describe it.
 
 - **What it is:** one `three` scene on a fixed canvas behind the page. Rice grains pour an alpona onto dark water around a lotus, with the name standing behind it. The camera dives with the scroll: the grains become Assay's balance, then write each My Story date beside a lotus that opens chapter by chapter; the stack hangs from marigold garlands; Contact resurfaces over the alpona. It replaces the loading page, the pearl and the portrait burst. The portrait moves to My Story.
 - **Rules for it:**
@@ -192,7 +192,7 @@ Vedii asked for 3D across the page and a stronger landing, picked the "pond" and
   - No model files and no new dependencies. Palette colours only, read from the CSS tokens.
   - Reduced motion: a still per section, cross-faded.
   - Everything stays: five project cards, case-study dialogs, "All projects", `#work-N` links, Creative Lab, certificates and links, "Used in", Copy email, GitHub, LinkedIn.
-- **Switch:** `NEXT_PUBLIC_POND=1` at build time shows the new page; unset (Vercel) keeps the live one. Pull request 7 removes the switch and the old code.
+- **Switch (gone):** a build-time setting kept it off until pull request 7.
 - **Pull requests:** 1 this plan · 2 the scene engine · 3 landing and Instrument Serif · 4 Selected Work and Creative Lab · 5 My Story · 6 Tech Stack and Contact · 7 switch on, remove the old intro, docs.
 - **Before every merge:** lint, `tsc --noEmit`, build, green Vercel deployment; with the switch off, the page looks the same and its first-load JS has not grown.
 - **Before pull request 7 merges:**

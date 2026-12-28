@@ -113,8 +113,7 @@ export function WorkGallery({ titles, children }: { titles: string[]; children: 
     };
     toHash("instant");
     // Pinning changes the page's height, so a deep link on a fresh load lands again, once the browser has settled.
-    // (Behind the loading page, the effect below does it.)
-    if (!landed.current && location.hash && !document.documentElement.dataset.intro) {
+    if (!landed.current && location.hash) {
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (/^#work-\d$/.test(location.hash)) toHash("instant");
         else document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
@@ -135,26 +134,6 @@ export function WorkGallery({ titles, children }: { titles: string[]; children: 
       });
     };
   }, [pin, apply, chapterTop, n]);
-
-  // A deep link (#work-3) on a fresh load waits behind the loader: honour it once the intro is done.
-  useEffect(() => {
-    const html = document.documentElement;
-    if (!html.dataset.intro || html.dataset.intro === "done") return;
-    const mo = new MutationObserver(() => {
-      if (html.dataset.intro !== "done") return;
-      mo.disconnect();
-      const m = location.hash.match(/^#work-(\d)$/);
-      if (!m || Number(m[1]) < 1 || Number(m[1]) > n) return;
-      const i = Number(m[1]) - 1;
-      requestAnimationFrame(() =>
-        current.current >= 0
-          ? scrollTo({ top: chapterTop(i), behavior: "instant" })
-          : document.getElementById(`work-${i + 1}`)?.scrollIntoView({ behavior: "instant" }),
-      );
-    });
-    mo.observe(html, { attributes: true, attributeFilter: ["data-intro"] });
-    return () => mo.disconnect();
-  }, [chapterTop, n]);
 
   // Fine-pointer tilt of the active screenshot (up to 2°, scale 1.02; back in 0.25s via CSS).
   useEffect(() => {

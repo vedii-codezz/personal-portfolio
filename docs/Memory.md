@@ -2,12 +2,28 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
-## 2026-12-28: The pond, 2 of 7: the scene engine (not used by the page yet)
-- **Built:** `components/pond/`: a Web Worker (`pond.worker.ts`) draws the scene, `host.ts` tells it where the page is, `Pond.tsx` mounts it. Page sections are marked `data-stop`; anything opaque over the scene is marked `data-cover` and pauses it.
-- **Slow start fixed:** the preview blocked on a 2.1 MB script and five images. Now the script is minified and lazy, and the images load after the first frame: 1.4 to 3.5s from page load on Vedii's laptop.
-- **Contact fixed:** simpler grain shapes and a lighter mirror. On the laptop's Intel graphics: about 9ms of drawing per frame at Contact, against about 16 to 17ms available. The resolution drops by itself on slower devices.
-- **Size:** 131 KB brotli (three 119, scene 12), over the old 120 KB budget for one lotus. It is never part of the first load.
-- **Not checked:** real phones, Safari, Firefox.
+## 2026-12-28: The pond, 7 of 7: switched on, old intro removed
+- **Live from this change:** the pond replaces the loading page, pearl, portrait burst, hero photo, golden vine and stack cards. The build switch is gone; `app/page.tsx` is the new page.
+- **Removed:** the old intro, 3D lotus, Hero, My Story, Tech Stack and Contact components, their drawings and about 700 lines of CSS, Bodoni Moda and the Cormorant webfonts. All in git before this change.
+- **Kept on purpose:** the static Cormorant TTF (Open Graph image), the deferred letter ornaments, and Vedii's landscape photo in `public/images/` (no page uses it now; Vedii decides).
+- **Checked on the final build:** all 33 links of the old page; five case studies, Escape and focus; Creative Lab; deep links; 49 keyboard stops; theme change, also clicked quickly; reduced motion (still); no JS, no WebGL and a blocked 3D download (plain page); resizing and rotating; text contrast on rendered pixels at 375 to 1920px in both themes; layout shift 0.
+- **Smoothness on Vedii's laptop (integrated graphics):** 60 frames a second at most stops; the landing and Contact drop some frames at times.
+- **Lighthouse mobile:** accessibility, best practices and SEO 100. Performance with the 3D running 83, 89, 93, 97, 98 (median 93; the page before: 91, 94, 97); without it 96, 100, 100. Runs vary with the laptop's load.
+- **Fixed on the way, found by Lighthouse:** on a device without graphics support the landing's text jumped when the 3D gave up (layout shift 1.0). The landing now keeps its frame in every state. The 3D's words are drawn one per task, so they don't hold up the page.
+- **Not checked:** real phones, Safari, Firefox, a screen reader.
+
+## 2026-12-28: The pond, 6 of 7: Tech Stack and Contact (switched off)
+- **Built:** the tools hang on marigold garlands, one per group; the list itself stays real text for screen readers, and the "used in" lines are kept. Contact closes on the alpona seen from above, with the same email, copy button and links.
+- **Phones:** garlands take two rows, framed to the screen's height; the "used in" lines follow below them.
+- **Text over the 3D:** measured on rendered pixels at 375, 390, 820, 1024 and 1440 px, both themes: 4.5:1 or better, 3:1 for large text.
+
+## 2026-12-28: The pond, 5 of 7: My Story (switched off)
+- **Built:** each chapter is a pinned stop: grains write its date, and its lotus is further open each time (bud, half open, full bloom). The portrait moves here from the hero. Every fact, link and certificate is unchanged.
+- **Short dates in the grains** (2025, July 2026, Sept 2026); the full dates stay in the text.
+
+## 2026-12-28: The pond, 4 of 7: Selected Work and The Creative Lab (switched off)
+- **Built:** Selected Work opens on Assay's balance made of grains; then the existing gallery slides over the scene, unchanged: five projects, dialogs, "All projects", `#work-N`. The Creative Lab is unchanged too. The scene stops drawing while they cover it.
+- **Fixed:** a deep link on a fresh load landed in the wrong place once the gallery pinned (the loading page used to hide this); `WorkGallery` lands it again.
 
 ## 2026-12-28: The pond, 3 of 7: landing and Instrument Serif (switched off)
 - **Built:** `PondPage`, shown only when the site is built with `NEXT_PUBLIC_POND=1`; the landing over the pond; Instrument Serif for the name and headings; `pond.css` (tall pinned stops with the 3D, a plain page without it).
@@ -15,18 +31,12 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - **Theme toggle:** the lotus bloom now waits, up to 0.7s, for the scene in the new theme, so it opens onto the finished picture.
 - **Text over the 3D** sits on a soft patch of the page's own colour; contrast is measured on the rendered pixels.
 
-## 2026-12-28: The pond, 4 of 7: Selected Work and The Creative Lab (switched off)
-- **Built:** Selected Work opens on Assay's balance made of grains; then the existing gallery slides over the scene, unchanged: five projects, dialogs, "All projects", `#work-N`. The Creative Lab is unchanged too. The scene stops drawing while they cover it.
-- **Fixed:** a deep link on a fresh load landed in the wrong place once the gallery pinned (the loading page used to hide this); `WorkGallery` lands it again.
-
-## 2026-12-28: The pond, 5 of 7: My Story (switched off)
-- **Built:** each chapter is a pinned stop: grains write its date, and its lotus is further open each time (bud, half open, full bloom). The portrait moves here from the hero. Every fact, link and certificate is unchanged.
-- **Short dates in the grains** (2025, July 2026, Sept 2026); the full dates stay in the text.
-
-## 2026-12-28: The pond, 6 of 7: Tech Stack and Contact (switched off)
-- **Built:** the tools hang on marigold garlands, one per group; the list itself stays real text for screen readers, and the "used in" lines are kept. Contact closes on the alpona seen from above, with the same email, copy button and links.
-- **Phones:** garlands take two rows, framed to the screen's height; the "used in" lines follow below them.
-- **Text over the 3D:** measured on rendered pixels at 375, 390, 820, 1024 and 1440 px, both themes: 4.5:1 or better, 3:1 for large text.
+## 2026-12-28: The pond, 2 of 7: the scene engine (not used by the page yet)
+- **Built:** `components/pond/`: a Web Worker (`pond.worker.ts`) draws the scene, `host.ts` tells it where the page is, `Pond.tsx` mounts it. Page sections are marked `data-stop`; anything opaque over the scene is marked `data-cover` and pauses it.
+- **Slow start fixed:** the preview blocked on a 2.1 MB script and five images. Now the script is minified and lazy, and the images load after the first frame: 1.4 to 3.5s from page load on Vedii's laptop.
+- **Contact fixed:** simpler grain shapes and a lighter mirror. On the laptop's Intel graphics: about 9ms of drawing per frame at Contact, against about 16 to 17ms available. The resolution drops by itself on slower devices.
+- **Size:** 131 KB brotli (three 119, scene 12), over the old 120 KB budget for one lotus. It is never part of the first load.
+- **Not checked:** real phones, Safari, Firefox.
 
 ## 2026-12-28: The pond (3D behind the whole page) approved
 - **Decision (Vedii):** pond and alpona combined, Instrument Serif for the name and headings (Lora stays for body text), lotuses inspired by Vedii's reference pictures but made in code. Rejected on the way: a grain vine for My Story and four grain tiers for Tech Stack ("i don't like this two screen").

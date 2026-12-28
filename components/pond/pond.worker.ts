@@ -18,10 +18,13 @@ let dprWanted = 1, scale = 0, still = false, run = true, looping = false, poured
 let goal = 0, at = 0, born = 0, last = 0, frames = 0, spent = 0;
 
 function init(canvas: OffscreenCanvas) {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }), gl = renderer.getContext();
+  // asked for here, not by three, which fills the console with errors when there is none
+  const gl = canvas.getContext("webgl2", { antialias: true, powerPreference: "high-performance" });
+  if (!gl) throw new Error("no WebGL 2");
   const info = gl.getExtension("WEBGL_debug_renderer_info");
   const gpu = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpu)) throw new Error("no graphics hardware");
+  const renderer = new WebGLRenderer({ canvas, context: gl });
   canvas.addEventListener("webglcontextlost", () => send({ type: "fail", why: "context lost" }));
   renderer.toneMapping = CustomToneMapping;
   renderer.shadowMap.enabled = true;

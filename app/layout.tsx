@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { BackdropDefs } from "@/components/illustrations/backdrops";
 import { THEME_SCRIPT } from "@/components/theme/theme-script";
 import { PALETTE } from "@/lib/palette";
 import { site } from "@/content/site";
-import { bodoni, cormorant, lora } from "./fonts";
+import { instrument, lora } from "./fonts";
 import "./globals.css";
 
 const title = `${site.fullName} · creative developer`;
@@ -28,15 +27,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // suppressHydrationWarning: the theme and intro scripts set data-theme and data-intro on <html> before React hydrates.
+    // suppressHydrationWarning: the inline scripts set data-theme, data-js and data-pond on <html> before React hydrates.
     <html
       lang="en"
-      className={`${bodoni.variable} ${cormorant.variable} ${lora.variable}`}
+      className={`${instrument.variable} ${lora.variable}`}
       suppressHydrationWarning
     >
       <body>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-        <BackdropDefs />
         {children}
       </body>
     </html>

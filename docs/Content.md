@@ -14,14 +14,14 @@ Warm, specific, short. Plain words. Avoid buzzwords such as "passionate develope
 - **Friendly name (everywhere else):** Vedii
 - **Meta description (under 160 characters, draft, confirm):** I'm Vedii (Bedantika Mondal), a CSE student in AI/ML. I build creative frontends and AI tools, like Aptly and Veyra. Built to think. Made to feel. (146 characters)
 - **Site URL:** https://bedantikamondal-personalportfolio.vercel.app (current Vercel URL; changes with a custom domain)
-- **Favicon and Open Graph image:** the preloader lotus in Wineblossom on Ivory Bloom; the OG image adds "Bedantika Mondal" and "creative developer".
+- **Favicon and Open Graph image:** a line-art lotus in Rust and Gold on Rose; the OG image adds "Bedantika Mondal" and "creative developer".
 - **Location:** never shown: not in the copy, the metadata or structured data (Vedii, 2026-12-09).
 - **Email:** bedantikamondal28@gmail.com
 - **GitHub:** https://github.com/vedii-codezz
 - **LinkedIn:** https://www.linkedin.com/in/bedantikamondal2007/
 
 ## Section order (one long scroll)
-Hero → Selected Work → The Creative Lab (Chroma Lab, Itera, Pengu) → My Story → Tech Stack → Contact → Footer (V2 Phase 03).
+Landing → Selected Work → The Creative Lab (Chroma Lab, Itera, Pengu) → My Story → Tech Stack → Contact → Footer (V2 Phase 03).
 No click-to-reveal, carousels or tabs: everything is readable by scrolling. The clicks are links and buttons, plus the case-study dialog (V2 Phase 02) and the Creative Lab's demo buttons (V2 Phase 03), which only play demos and never hide content.
 
 ## Header
@@ -29,15 +29,15 @@ No click-to-reveal, carousels or tabs: everything is readable by scrolling. The 
 - **Nav (anchor links):** Work (#work), Story (#story), Stack (#stack), Contact (#contact)
 - **Scroll progress:** thin Petal Dust line at the very top (see `Motion.md`)
 
-## Hero (V2 Phase 01, copy from Vedii's handbook, 2026-12-10)
+## Landing (V2 Phase 01, copy from Vedii's handbook, 2026-12-10)
 In this order:
 - **Label:** Creative developer · AI/ML (shown in caps)
-- **Heading:** Bedantika Mondal (Bodoni Moda; Design.md)
+- **Heading:** Bedantika Mondal
 - **Tagline:** Built to think. Made to feel.
 - **Intro:** Creating intelligent systems and expressive digital experiences.
 - **Actions:** Explore my work (solid primary, #work) · Get in touch (underlined text link, #contact).
 - The old "Vedii · creative developer" line stays only in the Open Graph image; "CSE student specializing in AI/ML." is no longer shown.
-- **Portrait:** `public/images/profile.jpg` (675×1200, 111 KB, resized from Vedii's 2304×4096 original; no crop, no filters, EXIF removed). Alt text: "Portrait of Bedantika Mondal". Shown in a 4:5 frame (no border since V2 Phase 01; a thin offset frame and a faint alpona halo behind it), radius md, `object-cover` focused on the face (`object-[50%_18%]`). The original lives in `images/originals/profile.jpg`, git-ignored and outside the build.
+- **Portrait (in My Story, chapter 1, since 2026-12-28):** `public/images/profile.jpg` (675×1200, 111 KB, resized from Vedii's 2304×4096 original; no filters, EXIF removed). Alt text: "Portrait of Bedantika Mondal". Shown in a small frame focused on the face. The original lives in `images/originals/profile.jpg`, git-ignored and outside the build.
 - No Resume button for now (see Resume).
 
 ## Selected Work
@@ -155,11 +155,10 @@ Facts from Vedii, checked against the Assay repo (README, docs) and the app on a
 - **Miniature:** a real screenshot of the live page as a static poster (`public/projects/pengu/poster.webp`, 480×300, 1.6 KB, captured 2026-12-10, no metadata; alt "Pengu, a small blocky penguin, standing on its dark page"). "Meet Pengu" loads the real pet from its live URL in a sandboxed iframe (the site allows framing; checked 2026-12-10: no X-Frame-Options or frame-ancestors).
 
 ## My Story
-A scroll timeline in our own style (V2 Phase 03): a sticky year column on desktop, a golden vine with a bud per chapter beside the chapters; one column on mobile with each chapter's year above it. No chapter cards, no "Continued" control, no clicks needed. Chapters run forward in time so the vine grows. There is no separate Certificates section: certificates are plain links inside their chapter.
+Three chapters, forward in time, each a stop in the pond (since 2026-12-28): grains write a short date (2025, July 2026, Sept 2026) and the full date stands in the text. No clicks needed. There is no separate Certificates section: certificates are plain links inside their chapter.
 
 - **Label:** My Story
 - **Heading:** The journey so far.
-- **Counter:** "01 / 03" while scrolling (desktop, motion allowed); otherwise each chapter shows its own year and there is no counter.
 - **V2 Phase 03:** every fact, date, score, claim, certificate and link below is unchanged.
 
 All chapter facts were supplied by Vedii (2026-12-09) and carry a dev-only "from Vedii, confirm" tag. Nothing else is claimed.
@@ -188,13 +187,13 @@ All chapter facts were supplied by Vedii (2026-12-09) and carry a dev-only "from
 ## Tech Stack
 - **Heading:** Tools I reach for.
 
-Exactly 19 items in 4 editorial cards (V2 Phase 03), all visible at once (no flipping, no hover-to-reveal, no percentages or skill levels). Each card has its own Alpona-inspired line icon.
+Exactly 19 items in 4 groups, one garland each, all visible at once (no flipping, no hover-to-reveal, no percentages or skill levels).
 - **Languages (6):** Python, JavaScript, HTML5, CSS3, C, Java
 - **Creative development (3):** GSAP, Framer Motion, Spline
 - **AI/ML and backend (5):** Generative AI, Gemini API, Multi-Agent Systems, NumPy, FastAPI
 - **Tools and deployment (5):** Git, GitHub, VS Code, Vercel, Kaggle
 
-**"Used in:"** under each card lists the projects (selected and Creative Lab) whose `stack` field in `content/work.ts` names one of the card's items as a whole word (case-insensitive; "Gemini API" matches "Google Gemini API", "Java" doesn't match "JavaScript", "Git" doesn't match "GitHub"). Computed at build, nothing guessed; a card with no match shows no line. Today: Languages → Assay, Finora, Itera; Creative development → Assay, Aptly, Veyra, Luma, Chroma Lab; AI/ML and backend → Assay, Aptly, Finora; Tools and deployment → Aptly, Finora. ("Motion" in Itera's stack is not counted as "Framer Motion", and Finora's "multi-agent orchestrator" is not counted as "Multi-Agent Systems": not the same words.)
+**"Used in"** below the garlands lists, per group, the projects (selected and Creative Lab) whose `stack` field in `content/work.ts` names one of the group's items as a whole word (case-insensitive; "Gemini API" matches "Google Gemini API", "Java" doesn't match "JavaScript", "Git" doesn't match "GitHub"). Computed at build, nothing guessed; a group with no match shows no line. Today: Languages → Assay, Finora, Itera; Creative development → Assay, Aptly, Veyra, Luma, Chroma Lab; AI/ML and backend → Assay, Aptly, Finora; Tools and deployment → Aptly, Finora. ("Motion" in Itera's stack is not counted as "Framer Motion", and Finora's "multi-agent orchestrator" is not counted as "Multi-Agent Systems": not the same words.)
 
 These are Vedii's skills. They don't change this site's own stack (no GSAP here).
 
@@ -206,10 +205,10 @@ These are Vedii's skills. They don't change this site's own stack (no GSAP here)
 - **Email (large serif mailto link):** bedantikamondal28@gmail.com
 - **Copy button (V2 Phase 03):** "Copy email"; after a copy it reads "Copied" for 2s (announced in an `aria-live` region). If the clipboard is unavailable, it reads "Copy failed" and the mailto link still works.
 - **Then (large text links):** GitHub https://github.com/vedii-codezz · LinkedIn https://www.linkedin.com/in/bedantikamondal2007/
-- Hover: accent underline. A lotus that blooms once on first entry. No contact form.
+- Hover: accent underline. No contact form.
 
 ## Footer
-- A thin alpona line above it, echoing the preloader lotus.
+- A thin alpona line above it, with a small lotus.
 - Lotus mark, "© {year} Bedantika Mondal" (year computed at build or revalidation), social links (Email, GitHub, LinkedIn), and a "Back to top" link with an up arrow (to `#main`, so focus moves back to the page start).
 
 ## Link-preview metadata (invisible; nothing visible on the page)
@@ -220,8 +219,5 @@ These are Vedii's skills. They don't change this site's own stack (no GSAP here)
 
 ## Accessibility and SEO copy
 - **Skip link:** Skip to content
-- **Loading page prompt (visible, a button):** Scroll To Load More (from Vedii, 2026-12-09)
-- **Loading page skip:** Skip (jumps to the end of the hero reveal)
 - **Theme toggle (aria-label, not visible):** "Dark theme" (pressed when dark). Labels written by Claude for accessibility; Vedii to confirm.
-- (The old "Loading" screen-reader label is gone: the prompt and Skip are the overlay's only accessible content.)
 - **Alt text rule:** every image gets alt text from this file. Project screenshots have descriptive alt text; a missing one is a labelled placeholder.
