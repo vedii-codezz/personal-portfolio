@@ -26,6 +26,7 @@ export function WorkGallery({ titles, children }: { titles: string[]; children: 
   const [pin, setPin] = useState(false);
   const [active, setActive] = useState(0);
   const current = useRef(-1);
+  const landed = useRef(false);
   const shots = useRef<HTMLElement[]>([]);
   const { scrollYProgress } = useScroll({ target: root, offset: [`start ${HEADER}px`, "end end"] });
 
@@ -111,6 +112,15 @@ export function WorkGallery({ titles, children }: { titles: string[]; children: 
       if (m && Number(m[1]) >= 1 && Number(m[1]) <= n) scrollTo({ top: chapterTop(Number(m[1]) - 1), behavior });
     };
     toHash("instant");
+    // Pinning changes the page's height, so a deep link on a fresh load lands again, once the browser has settled.
+    // (Behind the loading page, the effect below does it.)
+    if (!landed.current && location.hash && !document.documentElement.dataset.intro) {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (/^#work-\d$/.test(location.hash)) toHash("instant");
+        else document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+      }));
+    }
+    landed.current = true;
     const onHash = () => toHash("smooth");
     addEventListener("hashchange", onHash);
     return () => {

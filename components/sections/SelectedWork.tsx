@@ -13,6 +13,15 @@ export function SelectedWork() {
         <div aria-hidden="true" className="work-line mb-12" />
         <SectionHeading id="work-title">Selected Work</SectionHeading>
       </Container>
+      <WorkProjects />
+    </section>
+  );
+}
+
+/** The five projects: gallery, "All projects" and the case-study dialogs. Inside #work. */
+export function WorkProjects() {
+  return (
+    <>
       <WorkGallery titles={projects.map((p) => p.title)}>
         {projects.map((project, i) => (
           <ProjectCard key={project.slug} project={project} index={i} />
@@ -40,6 +49,6 @@ export function SelectedWork() {
       {projects.map((project) => (
         <CaseStudy key={project.slug} project={project} />
       ))}
-    </section>
+    </>
   );
 }
