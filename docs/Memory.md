@@ -2,6 +2,10 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-28: Assay, Aptly, Veyra and Luma marked solo
+- **Decision (Vedii):** all four are solo projects. Contribution is "Solo build." for Aptly, Veyra and Luma (no longer a draft); Assay keeps its own text. Finora unchanged.
+- **Changes:** `content/work.ts`, LAUNCH (completed items removed; Assay added to the empty `area` and Results lists), Content, Phases. Assay's left-out-peers text already matched the README on `main`; the Excel image stays.
+
 ## 2026-12-28: Assay case study follows the README on the left-out peers
 - **Source:** the Assay README in open PR #24 (not merged when copied). If it changes before merging, update `content/work.ts` to match.
 - **Changes:** reasons for BILL and Marqeta, the with-Marqeta value and range, and the warnings sentence; dialog images replaced with the README's (scale frame, Toast valuation, Block source panel). The card cover is unchanged.
@@ -742,7 +746,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Roles for the 12 reserved colours, or leave unused.
 - Keep or delete `/type-specimen` once fonts and ornaments are approved.
 - Any Bengali text in headings? (Cormorant subset is Latin only.)
-- Project details: confirm the README drafts (Finora, Veyra, Aptly, Luma, Chroma Lab, Itera); areas for Veyra, Aptly, Luma; results; contribution for Veyra and Luma (solo or team?).
+- Project details: confirm the README drafts (Finora, Veyra, Aptly, Luma, Chroma Lab, Itera); areas for Veyra, Aptly, Luma; results.
 - Confirm the My Story facts (tagged "from Vedii, confirm").
 - Confirm the meta description draft.
 - Custom domain and GitHub repo name.

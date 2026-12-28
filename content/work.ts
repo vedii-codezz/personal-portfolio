@@ -67,7 +67,7 @@ export const projects: Project[] = [
     category: null,
     role: null,
     status: null,
-    teamOrSolo: null,
+    teamOrSolo: "solo", // confirmed by Vedii
     cover: {
       desktop: "/projects/assay/cover.webp",
       mobile: "/projects/assay/mobile.webp",
@@ -154,7 +154,7 @@ export const projects: Project[] = [
       draft: true,
     },
     builtLabel: "What I built",
-    contribution: { text: "Solo build (the README credits Bedantika Mondal).", draft: true },
+    contribution: { text: "Solo build." },
     stack: {
       text: "Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Google Gemini API, Zod, Zustand, pdf-parse, Mammoth, Vercel.",
       draft: true,
@@ -176,7 +176,7 @@ export const projects: Project[] = [
     category: null,
     role: null,
     status: null,
-    teamOrSolo: null,
+    teamOrSolo: "solo", // confirmed by Vedii
     cover: {
       desktop: "/projects/aptly/cover.webp",
       mobile: "/projects/aptly/mobile.webp",
@@ -201,7 +201,7 @@ export const projects: Project[] = [
       draft: true,
     },
     builtLabel: "What I built",
-    contribution: null,
+    contribution: { text: "Solo build." },
     stack: {
       text: "Next.js (App Router, TypeScript), Tailwind CSS, Zustand, GSAP and ScrollTrigger, Framer Motion, Lenis.",
       draft: true,
@@ -223,7 +223,7 @@ export const projects: Project[] = [
     category: null,
     role: null,
     status: null,
-    teamOrSolo: null,
+    teamOrSolo: "solo", // confirmed by Vedii
     cover: {
       desktop: "/projects/veyra/cover.webp",
       mobile: "/projects/veyra/mobile.webp",
@@ -254,7 +254,7 @@ export const projects: Project[] = [
       text: "AI tutoring with Gemini, RAG over notes, PDF text extraction, AI-generated quizzes and computed mastery.",
       draft: true,
     },
-    contribution: null,
+    contribution: { text: "Solo build." },
     stack: {
       text: "Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion, Supabase.",
       draft: true,
@@ -276,7 +276,7 @@ export const projects: Project[] = [
     category: null,
     role: null,
     status: null,
-    teamOrSolo: null,
+    teamOrSolo: "solo", // confirmed by Vedii
     cover: {
       desktop: "/projects/luma/cover.webp",
       mobile: "/projects/luma/mobile.webp",

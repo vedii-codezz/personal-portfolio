@@ -47,7 +47,7 @@ Five projects, in this order (Vedii, 2026-12-28): **1 Assay, 2 Aptly, 3 Veyra, 4
 
 **Case study panel:** Problem, What I built, Planned, not built yet (Luma), My contribution, Technical decisions, Architecture, Results, Limitations, Stack, then the real desktop and mobile screenshots. A project with a `study` (Assay) shows that instead. Only facts from the project READMEs or Vedii's own fields. An unknown field shows nothing in production (no heading, no "TODO").
 
-**Fields** (`content/work.ts`): `oneLine`, `category`, `role`, `status` (`"shipped"` or `"prototype"`), `teamOrSolo` (`"team"` or `"solo"`) and `demo` are `null` (TODO: ask Vedii) except Finora `teamOrSolo: "team"`. V2 Phase 02 adds `decisions`, `architecture` and `limitations` (drafted from the READMEs, below), and `cover` became `{ desktop, mobile, alt, mobileAlt }` or `null`. Optional: `liveLabel` (the live link's text, default "Live") and `study` (case-study `sections` and captioned `shots`).
+**Fields** (`content/work.ts`): `oneLine`, `category`, `role`, `status` (`"shipped"` or `"prototype"`), `teamOrSolo` (`"team"` or `"solo"`) and `demo` are `null` (TODO: ask Vedii), except `teamOrSolo`: `"solo"` for Assay, Aptly, Veyra and Luma (confirmed by Vedii, 2026-12-28) and `"team"` for Finora. V2 Phase 02 adds `decisions`, `architecture` and `limitations` (drafted from the READMEs, below), and `cover` became `{ desktop, mobile, alt, mobileAlt }` or `null`. Optional: `liveLabel` (the live link's text, default "Live") and `study` (case-study `sections` and captioned `shots`).
 
 **Visuals (V2 Phase 02):** real screenshots of each project's public live page only (no logins), captured with Playwright on 2026-12-10 at 1440×900 (the 16:10 cover, also the poster for a future demo) and 390×844, saved as WebP in `public/projects/<slug>/` (`cover.webp`, `mobile.webp`, each under 120 KB, no metadata). A project without a usable capture shows an honest labelled placeholder: **"Screenshot coming"**. Never a made-up interface, never the old abstract `ProjectMark`. Exception (Vedii, 2026-12-28): Assay, whose app is not online (cover: its 3D still; case study: local app screenshots).
 - Real captures: Aptly, Veyra, Luma, Finora.
@@ -63,6 +63,8 @@ Field status labels:
 ### 01. Assay
 Facts from Vedii, checked against the Assay repo (README, docs) and the app on a database copy, 2026-12-28. The full case-study text and image captions are in `content/work.ts` (`study`), which replaces the standard dialog sections for this project.
 - **Tagline:** Estimates what a company is worth, with sources for its figures.
+- **Team or solo:** Solo (Vedii, 2026-12-28)
+- **My contribution:** Product decisions, design direction and testing, built with Claude Code.
 - **GitHub:** https://github.com/vedii-codezz/assay (public)
 - **Live, labelled "Landing page":** https://assay-tan.vercel.app (the app itself is not online)
 - **Images:** `public/projects/assay/`: card cover: the 3D scale; case study: the README's scale frame, Toast valuation and Block source panel, then the Excel summary (not in the README). Real SEC data, no sample data.
@@ -76,7 +78,7 @@ Facts from Vedii, checked against the Assay repo (README, docs) and the app on a
 - **Live:** https://aptly-chi.vercel.app/
 - **Problem:** Job and internship tools give a single "match score" without showing the evidence behind it. (draft from README, confirm)
 - **What I built:** A system that compares a profile and resume with an opportunity's requirements. Gemini interprets the text, and a deterministic TypeScript engine decides eligibility and shows the evidence, gaps, strategy and ATS risks. (draft from README, confirm)
-- **My contribution:** Solo build; the README credits Bedantika Mondal. (draft from README, confirm)
+- **My contribution:** Solo build. (Vedii, 2026-12-28)
 - **Stack:** Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Google Gemini API, Zod, Zustand, pdf-parse, Mammoth, Vercel. (draft from README, confirm)
 - **Result:** TODO: ask Vedii
 - **Technical decisions:** Gemini only interprets messy language; a deterministic TypeScript engine decides eligibility, so mandatory rules give the same answer every time. Missing evidence stays UNKNOWN instead of becoming FAILED. (draft from README, confirm)
@@ -90,7 +92,7 @@ Facts from Vedii, checked against the Assay repo (README, docs) and the app on a
 - **Live:** https://budget-analysis-veyra.vercel.app/
 - **Problem:** Raw transaction lists make it hard to see spending patterns, budget pressure and cash flow. (draft from README, confirm)
 - **What I built:** An interactive budget-analysis site that turns one ledger into a cash-flow view, category budgets, savings tracking, a health score and insights, told as a scroll-driven story. (draft from README, confirm)
-- **My contribution:** TODO: ask Vedii (solo or team?)
+- **My contribution:** Solo build. (Vedii, 2026-12-28)
 - **Stack:** Next.js (App Router, TypeScript), Tailwind CSS, Zustand, GSAP and ScrollTrigger, Framer Motion, Lenis. (draft from README, confirm)
 - **Result:** TODO: ask Vedii
 - **Technical decisions:** The hero, the cash-flow river and the story all derive from one ledger in a pure finance module instead of separate illustrative totals. ₹3,840 of small charges were split out of bundled demo purchases, so the micro-purchase insight has real ledger rows while category totals and the ₹17,920 cash retained stay the same. (draft from README, confirm)
@@ -108,7 +110,7 @@ Facts from Vedii, checked against the Assay repo (README, docs) and the app on a
 - **Technical decisions:** Live accounts never receive demo subjects or mastery scores; the sample workspace at /demo is kept separate. Uploaded PDFs are stored privately but not yet extracted or indexed. (draft from README, confirm)
 - **Architecture:** Next.js App Router with Supabase SSR auth and a session proxy, per-request clients, four owner-scoped tables with row-level security and composite foreign keys, a private PDF bucket, and pgTAP ownership checks. (draft from README, confirm)
 - **Limitations:** The README says live sign-in, row-level security and storage tests have not been run yet. (draft from README, confirm)
-- **My contribution:** TODO: ask Vedii
+- **My contribution:** Solo build. (Vedii, 2026-12-28)
 - **Stack:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion, Supabase. (draft from README, confirm)
 - **Result:** TODO: ask Vedii
 

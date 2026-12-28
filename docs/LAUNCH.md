@@ -1,6 +1,6 @@
 # Launch checklist
 
-What still needs Vedii before the site is ready to share. Last checked 2026-12-10 (V2 Phase 03).
+What still needs Vedii before the site is ready to share. Last checked 2026-12-28.
 
 ## Files to supply
 - [ ] **Resume** (later; Vedii is rebuilding it): no button or link on the site until then.
@@ -8,13 +8,11 @@ What still needs Vedii before the site is ready to share. Last checked 2026-12-1
 
 ## Copy to confirm or fill (details in `docs/Content.md`)
 - [ ] **Meta description** (draft): "I'm Vedii (Bedantika Mondal), a CSE student in AI/ML. I build creative frontends and AI tools, like Aptly and Veyra. Built to think. Made to feel."
-- [ ] **Project fields drafted from READMEs** (22 fields across Finora, Veyra, Aptly, Luma, Chroma Lab and Itera): confirm or correct.
-- [ ] **Unknown project fields** (hidden in production until filled; from `content/work.ts`, 2026-12-10):
+- [ ] **Project fields drafted from READMEs** (30 fields across Finora, Veyra, Aptly, Luma, Chroma Lab and Itera): confirm or correct.
+- [ ] **Unknown project fields** (hidden in production until filled; from `content/work.ts`, 2026-12-28):
   - All five projects: `oneLine`, `category`, `role`, `status`, `demo` (optional loop).
-  - `teamOrSolo`: Aptly, Veyra, Luma (Finora is "team").
-  - `area`: Aptly, Veyra, Luma.
-  - Contribution: Veyra, Luma.
-  - Results: Aptly, Veyra, Luma.
+  - `area`: Assay, Aptly, Veyra, Luma.
+  - Results: Assay, Aptly, Veyra, Luma.
   - Limitations: Finora.
   - Optional Pengu one-liner.
 - [ ] **Missing media:** demo loops for any project.
