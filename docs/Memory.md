@@ -7,7 +7,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - **Changes:** reasons for BILL and Marqeta, the with-Marqeta value and range, and the warnings sentence; dialog images replaced with the README's (scale frame, Toast valuation, Block source panel). The card cover is unchanged.
 - **Differences left:** the page has the Excel summary, which the README lacks; the README has three sample-data stills, which the page lacks.
 - **Closed:** why Marqeta was left out.
-- **Confirmed by Vedii:** Marqeta was judged the loosest match at about 6:30 PM IST on 27 December 2026, and the share prices were entered after midnight. Keep "before any share prices were entered" on the page and in the README.
+- **Confirmed by Vedii:** Marqeta was judged the loosest match at about 6:30 PM IST on 27 December 2026, and the share prices were entered after midnight. Keep "before any share prices were entered" on the page and in the README. PR #24 is now merged with reworded text ("judged by hand", "although the Peer Finder scored it highest of the seven"); the page matches it.
 
 ## 2026-12-28: Nikot-e-Metro removed (branch `assay-case-study`, committed, not pushed)
 - **Decision (Vedii):** Selected Work is Assay, Aptly, Veyra, Luma, Finora. The "no screenshot shows a location" rule stays.

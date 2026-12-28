@@ -90,7 +90,7 @@ export const projects: Project[] = [
         ]],
         ["One real example", [
           "Toast, valued from five peers on EV/Revenue, came out at $33.25 a share, with a range of $24.44 to $43.66, against a $34.37 price on 24 December 2026. Five peers were counted: Flywire, Block, Agilysys, Shift4 and PAR.",
-          "Two more on the list were left out. BILL is being bought, so its price follows the offer. Marqeta mainly provides card issuing technology, while Toast sells point of sale, software and payments to restaurants; it was judged the loosest business match before any share prices were entered. With Marqeta included, the value would be $30.88 and the range $24.01 to $40.47.",
+          "Two more on the list were left out. BILL is being bought, so its price follows the offer. Marqeta mainly provides card issuing technology, while Toast sells point of sale, software and payments to restaurants. It was judged by hand to be the loosest business match before any share prices were entered, although the Peer Finder scored it highest of the seven. With Marqeta included, the value would be $30.88 and the range $24.01 to $40.47.",
           "This is one test, not proof of accuracy. Some figures behind it still carry warnings and no person has reviewed them.",
         ]],
         ["Evidence", [
