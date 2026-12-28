@@ -21,7 +21,7 @@ What still needs Vedii before the site is ready to share. Last checked 2026-12-2
 
 ## Domain and hosting
 - [ ] **Custom domain**: when connected, change `site.url` in `content/site.ts`. Canonical, Open Graph, sitemap and robots.txt all follow it.
-- [ ] **Vercel production branch**: the repo's main branch is `main`, but Vercel's production branch was still `master` on 2026-12-28. Set it to `main` before merging.
+- [x] **Vercel production branch**: `main`, the same as the repo (checked 2026-12-28).
 
 ## Check by hand
 - [ ] **LinkedIn link**: LinkedIn blocks automated checks (HTTP 999), so open it in a browser once.
