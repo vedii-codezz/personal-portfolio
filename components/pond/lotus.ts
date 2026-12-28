@@ -94,14 +94,17 @@ export function lotuses(count: number, dark: boolean, fine: boolean) {
   const seeds = add(new InstancedMesh(new SphereGeometry(0.017, fine ? 10 : 5, fine ? 8 : 4), gold, SEEDS * count));
 
   const M = new Matrix4(), A = new Matrix4(), q = new Quaternion(), e = new Euler(0, 0, 0, "YXZ"), S = new Vector3(), P = new Vector3();
-  /** Poses lotus k. open: 0 bud, 1 bloom, above 1 wider still. */
-  function set(k: number, root: Matrix4, open: number, sway = 0) {
+  /** Poses lotus k. open: 0 bud, 1 bloom, above 1 wider still. bloom under 1: still opening, petal by petal. lean: [x, z] towards. */
+  function set(k: number, root: Matrix4, open: number, sway = 0, bloom = 1, lean = [0, 0]) {
     const r = rng(11 + k * 7);
     LAYERS.forEach((L, li) => {
-      const o = clamp(open * 1.7 - li * 0.14 * Math.max(0, 1 - open * 0.4), 0, 1.7), k1 = o < 1 ? 1 - Math.pow(1 - o, 3) : o, k2 = Math.min(k1, 1);
       for (let i = 0; i < L.n; i++) {
-        const tilt = L.bud + (L.bloom - L.bud) * k2 + Math.max(0, k1 - 1) * 0.35 * (li / 4) + (r() - 0.5) * 0.14 * k2 + Math.sin(sway + i * 1.7 + li) * 0.012;
+        // outer layers first, and round each layer every other petal in turn
+        const wait = li * 0.1 + (((i * 3) % L.n) / L.n) * 0.18, open1 = bloom < 1 ? open * ss(wait, wait + 0.42, bloom) : open;
+        const o = clamp(open1 * 1.7 - li * 0.14 * Math.max(0, 1 - open1 * 0.4), 0, 1.7), k1 = o < 1 ? 1 - Math.pow(1 - o, 3) : o, k2 = Math.min(k1, 1);
+        let tilt = L.bud + (L.bloom - L.bud) * k2 + Math.max(0, k1 - 1) * 0.35 * (li / 4) + (r() - 0.5) * 0.14 * k2 + Math.sin(sway + i * 1.7 + li) * 0.012;
         const yaw = L.turn + (i / L.n) * Math.PI * 2 + (r() - 0.5) * 0.12, size = 0.94 + r() * 0.12, off = 0.1 - li * 0.012;
+        tilt += Math.sin(yaw) * lean[0] + Math.cos(yaw) * lean[1];
         q.setFromEuler(e.set(tilt, yaw, (r() - 0.5) * 0.12));
         M.compose(P.set(Math.sin(yaw) * off, 0, Math.cos(yaw) * off), q, S.setScalar(size)).premultiply(root);
         layers[li].setMatrixAt(k * L.n + i, M);

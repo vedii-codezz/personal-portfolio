@@ -28,6 +28,10 @@
 [data-pond="on"] .pond-canvas > canvas:not(.pond-away) {
   opacity: 1;
 }
+/* the first appearance: the bud comes out of the glow */
+[data-pond="on"]:not([data-words]) .pond-canvas > canvas {
+  transition-duration: 700ms;
+}
 
 /* The plain page */
 .pond-pin {
@@ -41,23 +45,41 @@
   font-size: 1.125rem;
   line-height: 1.6;
 }
-.pond h1 {
-  margin-bottom: 0.3em;
-  font-size: clamp(3.4rem, 9vw, 7.5rem);
+/* The name: centred and at its final size from the first paint, with or without the 3D */
+.pond h1.pond-name {
+  margin-inline: auto;
+  font-size: min(13.5vw, 21.7svh);
   line-height: 0.95;
+  text-align: center;
+  white-space: nowrap;
 }
-.pond-ring {
-  position: absolute;
-  top: 50%;
-  right: 4%;
-  z-index: -1;
-  width: min(30rem, 44vw);
-  translate: 0 -50%;
-  opacity: 0.5;
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  .pond h1.pond-name {
+    width: min-content;
+    font-size: min(21.5vw, 12svh);
+    line-height: 0.86;
+    white-space: normal;
+  }
 }
-@media (max-width: 64rem) {
-  .pond-ring {
-    display: none; /* no lines behind the text */
+/* Where the lotus will be */
+.pond-bud {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: min(30rem, 76vw, 40svh);
+  aspect-ratio: 5 / 4;
+  pointer-events: none;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -30%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--color-gold) 55%, transparent), color-mix(in srgb, var(--color-gold) 18%, transparent) 55%, transparent);
+  }
+  & svg {
+    position: relative;
+    width: 100%;
+    opacity: 0.7;
   }
 }
 .pond-tagline {
@@ -136,32 +158,37 @@
       max-width: none;
       height: 100svh;
       padding-block: 4rem 5.5rem;
-      & > div {
-        width: 17.5rem;
-      }
     }
-    & h1 {
-      width: 60vw;
+    & .pond-intro {
+      position: relative;
+      width: 17.5rem;
+    }
+    & .pond h1.pond-name {
+      position: absolute;
+      inset: 26svh 0 auto;
+      translate: 0 -50%;
+      margin-block: 0;
+    }
+    & .pond-bud {
+      position: absolute;
+      inset: 66svh auto auto 50%;
+      translate: -50% -50%;
     }
     @media (max-width: 800px), (max-aspect-ratio: 1/1) {
       & .pond-landing .pond-pin {
         padding: 3.75rem 1.375rem 2.25rem;
         font-size: 1.0625rem;
         line-height: 1.5;
-        & > div {
-          width: 100%;
-        }
       }
-      & .pond-ring {
-        display: block; /* stands where the lotus would */
-        top: 26%;
-        right: 50%;
-        width: min(70vw, 30svh);
-        translate: 50% -50%;
+      & .pond-intro {
+        width: 100%;
       }
-      & h1 {
-        width: auto;
-        font-size: clamp(3.4rem, 17vw, 5rem);
+      & .pond h1.pond-name {
+        inset: 17svh 0 auto;
+      }
+      & .pond-bud {
+        inset: 46svh auto auto 50%;
+        width: min(60vw, 24svh);
       }
     }
   }
@@ -209,6 +236,10 @@
     & :is(.pond-work, .pond-reach) .pond-pin > div {
       width: min(27rem, 40vw);
     }
+    /* it scrolls in as the dive's gold clears: no hard top edge across the scene */
+    & .pond-work .pond-pin::before {
+      mask-image: linear-gradient(transparent, var(--bg) 25%);
+    }
     & :is(.pond-chapter, .pond-stack) .pond-pin {
       justify-content: space-between;
     }
@@ -245,11 +276,36 @@
       }
     }
 
+    /* The glow gives way to the lotus; its drawing is only for the page without 3D */
+    & .pond-bud {
+      transition: opacity 900ms;
+      & svg {
+        visibility: hidden;
+      }
+    }
+    &[data-pond="on"] .pond-bud {
+      opacity: 0;
+    }
+    /* Text and its patch step aside while the dive's gold fills the view (host.ts) */
+    & .pond .pond-landing .pond-pin {
+      opacity: calc(1 - var(--left, 0));
+    }
+    & .pond .pond-work .pond-pin {
+      opacity: calc(1 - var(--gold, 0));
+    }
+    /* The name leaves as the dive starts (host.ts) */
+    & .pond h1.pond-name {
+      opacity: var(--name, 1);
+    }
     /* Words the 3D draws: hidden from sight, still there for readers and search */
+    &[data-name="3d"] .pond h1.pond-name {
+      opacity: 0;
+      transition: opacity 350ms;
+    }
     & .pond-word {
       transition: opacity 350ms;
     }
-    &[data-pond="on"] .pond-word {
+    &[data-pond="on"][data-words="3d"] .pond-word {
       opacity: 0;
     }
     /* one line per garland, under it: the same spacing as the camera's (stage.ts, stop 5) */

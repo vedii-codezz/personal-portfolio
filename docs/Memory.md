@@ -2,6 +2,15 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-28: The lotus landing (branch `lotus-landing`, pull request open, not merged)
+- **Decisions (Vedii):** one continuous 3D opening; the name large and centred; new canvas and worker on retry; a time limit on shader compiles too; numbers reported as they are, the opening not cut to hit a target.
+- **Built:** see `Motion.md`, "The pond". Also removed the unused images in `tmp/` (their own commit).
+- **The missing 3D:** reproduced on the live site, 1 of 60 loads: the request for the worker's script never finished and raised no error, so the page waited for ever. Why the request hangs is not known, so this is **not called fixed**: the 12s limit and retry cover it. Tested with a simulated hang (once: 3D after about 19s; twice: plain page after about 25s).
+- **Choices made while building (check):** the landing and opener text fade out while the gold fills the view (an exception to a rule in `Rules.md`); the 3D name takes over only at full screen resolution, so most phones keep the HTML name.
+- **Measured:** `Motion.md`, "The lotus landing". 30 of 30 fresh local loads showed the 3D, both on mains and on battery.
+- **Open:** bud over 1.5s on battery and in busy runs; hitches while stage two compiles; live-site rate with this change unmeasured.
+- **Not checked:** real phones, Safari, Firefox, a screen reader, Lighthouse.
+
 ## 2026-12-28: The pond, 7 of 7: switched on, old intro removed
 - **Live from this change:** the pond replaces the loading page, pearl, portrait burst, hero photo, golden vine and stack cards. The build switch is gone; `app/page.tsx` is the new page.
 - **Removed:** the old intro, 3D lotus, Hero, My Story, Tech Stack and Contact components, their drawings and about 700 lines of CSS, Bodoni Moda and the Cormorant webfonts. All in git before this change.
@@ -44,6 +53,9 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - **Decision (Vedii):** pond and alpona combined, Instrument Serif for the name and headings (Lora stays for body text), lotuses inspired by Vedii's reference pictures but made in code. Rejected on the way: a grain vine for My Story and four grain tiers for Tech Stack ("i don't like this two screen").
 - **How:** seven pull requests behind a build-time switch, each merged once its checks pass (Vedii). Scope, rules and checks: `Phases.md`, "The pond".
 - **Changes the earlier rules on:** 3D only on the loading page, no constant motion, no decoration behind text, the five-step pearl sequence. They are rewritten in pull request 7, when it goes live.
+
+## 2026-12-28: PR #1 merged and live
+- Merged `assay-case-study` into `main` with a merge commit (`ca08afe`) after Vedii checked the preview on a phone. The production site shows Assay as 01, Finora as 05 and no Nikot-e-Metro (checked in Chromium at 1440×900).
 
 ## 2026-12-28: Main branch renamed from `master` to `main`
 - **Decision (Vedii):** renamed on GitHub and locally; README and LAUNCH updated. Older entries keep the old name.

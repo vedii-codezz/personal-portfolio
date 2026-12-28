@@ -1,19 +1,24 @@
-import { AlponaRing } from "@/components/illustrations/AlponaRing";
+import { LOTUS } from "@/components/illustrations/lotus";
 import { Button } from "@/components/ui/Button";
 import { Link } from "@/components/ui/Link";
 import { site } from "@/content/site";
 import { Stop } from "./Stop";
 
-/** The name is real text until the 3D has drawn it standing on the water (.pond-word), and stays the page's <h1>. */
+/** The name stands large and centred from the first paint; the 3D draws it in the same place (host.ts, drawName). */
 export function Landing() {
   return (
     <section aria-labelledby="hero-title">
       <Stop at={0} className="pond-landing">
-        <AlponaRing className="pond-word pond-ring text-deco" />
-        <div>
-          <h1 id="hero-title" className="pond-word font-heading text-fg">
-            {site.fullName}
-          </h1>
+        {/* where the lotus will be: a soft glow, and a drawing of it when there is no 3D */}
+        <div aria-hidden="true" className="pond-bud">
+          <svg viewBox="0 0 120 96" className="text-deco">
+            <path d={LOTUS} fill="none" stroke="currentColor" strokeWidth={0.6} strokeLinejoin="round" />
+          </svg>
+        </div>
+        <h1 id="hero-title" className="pond-name font-heading text-fg">
+          {site.fullName}
+        </h1>
+        <div className="pond-intro">
           <p className="text-label font-semibold tracking-[0.14em] text-muted uppercase">{site.label}</p>
           <p className="pond-tagline mt-3 font-heading text-fg italic">{site.tagline}</p>
           <p className="mt-3">{site.intro}</p>
