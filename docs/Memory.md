@@ -2,6 +2,11 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-28: The pond (3D behind the whole page) approved
+- **Decision (Vedii):** pond and alpona combined, Instrument Serif for the name and headings (Lora stays for body text), lotuses inspired by Vedii's reference pictures but made in code. Rejected on the way: a grain vine for My Story and four grain tiers for Tech Stack ("i don't like this two screen").
+- **How:** seven pull requests behind a build-time switch, each merged once its checks pass (Vedii). Scope, rules and checks: `Phases.md`, "The pond".
+- **Changes the earlier rules on:** 3D only on the loading page, no constant motion, no decoration behind text, the five-step pearl sequence. They are rewritten in pull request 7, when it goes live.
+
 ## 2026-12-28: Main branch renamed from `master` to `main`
 - **Decision (Vedii):** renamed on GitHub and locally; README and LAUNCH updated. Older entries keep the old name.
 - **Closed:** Vercel's production branch was still `master` just after the rename; checked again later the same day, it is `main`.

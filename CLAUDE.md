@@ -15,6 +15,6 @@ This is Vedii's personal portfolio (Next.js App Router, TypeScript, Tailwind CSS
 - Exactly five steps (docs/Motion.md): user scroll, petal burst, petals orbit the pearl, the pearl descends to the portrait and bursts it into view, then normal scrolling. No pearl anywhere after the burst (the site-wide pearl was removed 2026-12-10).
 
 ## Hard limits
-- Do not add dependencies without asking first. Approved so far: `motion`, and `three` (Phase 8, approved by Vedii 2026-12-09, for the one 3D lotus only, now the loading page).
+- Do not add dependencies without asking first. Approved so far: `motion`, and `three` (Phase 8, approved by Vedii 2026-12-09, for the one 3D lotus only, now the loading page; extended to the pond scene 2026-12-28, see `docs/Phases.md`).
 - Do not write site code until the phase in `docs/Phases.md` is approved.
 - Do not invent copy or facts. Use `TODO: ask Vedii` for anything unknown.
