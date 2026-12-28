@@ -11,14 +11,13 @@ What still needs Vedii before the site is ready to share. Last checked 2026-12-1
 - [ ] **Project fields drafted from READMEs** (22 fields across Finora, Veyra, Aptly, Luma, Chroma Lab and Itera): confirm or correct.
 - [ ] **Unknown project fields** (hidden in production until filled; from `content/work.ts`, 2026-12-10):
   - All five projects: `oneLine`, `category`, `role`, `status`, `demo` (optional loop).
-  - `teamOrSolo`: Aptly, Veyra, Luma, Nikot-e-Metro (Finora is "team").
-  - `area`: Aptly, Veyra, Luma, Nikot-e-Metro.
-  - Contribution: Veyra, Luma, Nikot-e-Metro.
-  - Results: Aptly, Veyra, Luma, Nikot-e-Metro.
+  - `teamOrSolo`: Aptly, Veyra, Luma (Finora is "team").
+  - `area`: Aptly, Veyra, Luma.
+  - Contribution: Veyra, Luma.
+  - Results: Aptly, Veyra, Luma.
   - Limitations: Finora.
-  - Nikot-e-Metro: everything except the links (tagline, problem, built, stack, decisions, architecture, limitations; no README).
   - Optional Pengu one-liner.
-- [ ] **Missing media:** Nikot-e-Metro screenshots (the live page shows a city map: location rule); demo loops for any project.
+- [ ] **Missing media:** demo loops for any project.
 - [ ] **Drafts to confirm:** every "draft from README" field (Aptly, Veyra, Luma, Finora case studies; Chroma Lab and Itera summaries and stacks).
 - [ ] **My Story facts** (from Vedii, marked to confirm).
 

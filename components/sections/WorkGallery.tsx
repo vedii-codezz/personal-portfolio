@@ -10,7 +10,7 @@ const HEADER = 48; // the sticky header (3rem); the stage pins right under it
 const PIN_QUERY =
   "(min-width: 1024px) and (min-height: 640px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 // Stage tints, tokens only (alternating, very faint)
-const TINTS = ["var(--color-deco)", "var(--color-accent)", "var(--color-deco-2)", "var(--color-accent)", "var(--color-deco)", "var(--color-accent)"];
+const TINTS = ["var(--color-deco)", "var(--color-accent)", "var(--color-deco-2)", "var(--color-accent)", "var(--color-deco)"];
 const pad = (n: number) => String(n).padStart(2, "0");
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 

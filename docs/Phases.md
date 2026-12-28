@@ -174,6 +174,10 @@ Split into two steps on 2026-12-09.
 - **Tasks:** Assay as project 01 in Selected Work (card, "Landing page" link, the existing case-study dialog, four images); gallery, list and docs from five to six. No new dependencies, no new page. Commit locally; no push.
 - **Done when:** lint and build pass; pinned and stacked layouts checked; the dialog scrolls on a phone and by keyboard.
 
+## Remove Nikot-e-Metro (approved by Vedii 2026-12-28)
+- **Tasks:** remove the project; Selected Work from six to five (Assay, Aptly, Veyra, Luma, Finora); pin height 420vh to 350vh; docs. No new dependencies. Commit locally; no push or merge.
+- **Done when:** lint and build pass; the desktop gallery runs 01 to 05 and releases after Finora; `#work-5` opens Finora; phone cards and all five case-study dialogs work.
+
 ## Phase 7: Deploy (launch checks run with Phase 6; the custom domain and final smoke test wait for Vedii)
 - **Goal:** Live on Vercel.
 - **Tasks:**

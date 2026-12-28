@@ -1,4 +1,4 @@
-// Projects, in page order (Vedii, 2026-12-28: Assay, Aptly, Veyra, Luma, Nikot-e-Metro, Finora). Source of truth: docs/Content.md.
+// Projects, in page order (Vedii, 2026-12-28: Assay, Aptly, Veyra, Luma, Finora). Source of truth: docs/Content.md.
 // Field: null = TODO: ask Vedii. draft: true = drafted from the repo README, to confirm with Vedii.
 
 export type Field = { text: string; draft?: true } | null;
@@ -281,30 +281,6 @@ export const projects: Project[] = [
       alt: "Luma’s public sample workspace on desktop, with demo data: a sidebar of subjects, “Your learning today”, a continue card and concepts that need review.",
       mobileAlt: "Luma’s sample workspace on a phone, with demo data: “Your learning today” and a continue card.",
     },
-    demo: null,
-  },
-  {
-    slug: "nikot-e-metro",
-    title: "Nikot-e-Metro",
-    area: null,
-    tagline: null,
-    github: "https://github.com/vedii-codezz/nikot-e-metro",
-    live: "https://nikot-e-metro.vercel.app/",
-    problem: null,
-    built: null,
-    builtLabel: "What I built",
-    contribution: null,
-    stack: null,
-    result: null,
-    decisions: null,
-    architecture: null,
-    limitations: null,
-    oneLine: null,
-    category: null,
-    role: null,
-    status: null,
-    teamOrSolo: null,
-    cover: null,
     demo: null,
   },
   {

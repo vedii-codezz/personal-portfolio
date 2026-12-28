@@ -41,7 +41,7 @@ In this order:
 - No Resume button for now (see Resume).
 
 ## Selected Work
-Six projects, in this order (Vedii, 2026-12-28): **1 Assay, 2 Aptly, 3 Veyra, 4 Luma, 5 Nikot-e-Metro, 6 Finora**. Since V2 Phase 02 they are shown as a **pinned gallery** on desktop and as stacked cards elsewhere (see `Design.md` and `Motion.md`).
+Five projects, in this order (Vedii, 2026-12-28): **1 Assay, 2 Aptly, 3 Veyra, 4 Luma, 5 Finora**. Since V2 Phase 02 they are shown as a **pinned gallery** on desktop and as stacked cards elsewhere (see `Design.md` and `Motion.md`).
 
 **Gallery card (always visible):** chapter marker ("Project 01"), title, one-line outcome (`oneLine`, falling back to the tagline until Vedii fills it), category, role, "Team project" or "Solo project", a status chip (Shipped or Prototype), and two actions: **GitHub** and **Live**. Under that: **Problem, What I built (or What the team built), My contribution, Stack**, and **Results** only when there is a real result. Then the button **Read the case study**.
 
@@ -51,7 +51,6 @@ Six projects, in this order (Vedii, 2026-12-28): **1 Assay, 2 Aptly, 3 Veyra, 4 
 
 **Visuals (V2 Phase 02):** real screenshots of each project's public live page only (no logins), captured with Playwright on 2026-12-10 at 1440×900 (the 16:10 cover, also the poster for a future demo) and 390×844, saved as WebP in `public/projects/<slug>/` (`cover.webp`, `mobile.webp`, each under 120 KB, no metadata). A project without a usable capture shows an honest labelled placeholder: **"Screenshot coming"**. Never a made-up interface, never the old abstract `ProjectMark`. Exception (Vedii, 2026-12-28): Assay, whose app is not online (cover: its 3D still; case study: local app screenshots).
 - Real captures: Aptly, Veyra, Luma, Finora.
-- Placeholder: **Nikot-e-Metro.** Its live page is a labelled street map of one city, and the Rules forbid showing a location; the capture was taken but not published. Needs Vedii's decision or her own media.
 - **Demo loop (optional):** `demo` takes a silent 6 to 10s WebM or MP4 that Vedii provides; it uses the cover as its poster and plays only while its project is active.
 
 **Unknown fields:** shown as a dashed TODO in `npm run dev`, left out entirely in production.
@@ -113,13 +112,7 @@ Facts from Vedii, checked against the Assay repo (README, docs) and the app on a
 - **Stack:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion, Supabase. (draft from README, confirm)
 - **Result:** TODO: ask Vedii
 
-### 05. Nikot-e-Metro
-- **Area / tagline:** TODO: ask Vedii
-- **GitHub:** https://github.com/vedii-codezz/nikot-e-metro
-- **Live:** https://nikot-e-metro.vercel.app/
-- **Problem, What I built, My contribution, Stack, Result:** TODO: ask Vedii (the repo has no README, so nothing was drafted)
-
-### 06. Finora
+### 05. Finora
 - **Area:** AI / multi-agent systems
 - **Tagline:** Team project, Build with Gemma buildathon, 2nd runner-up.
 - **GitHub:** https://github.com/Adhirajsingh2507/Error-404-Not-Found (a teammate's repository)

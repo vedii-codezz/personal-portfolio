@@ -2,6 +2,12 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-28: Nikot-e-Metro removed (branch `assay-case-study`, committed, not pushed)
+- **Decision (Vedii):** Selected Work is Assay, Aptly, Veyra, Luma, Finora. The "no screenshot shows a location" rule stays.
+- **Changes:** its entry in `content/work.ts`; pin height 420vh → 350vh; the sixth gallery tint; docs. No project uses the "Screenshot coming" placeholder now (code and spec kept). `#work-5` is now Finora and `#work-6` points nowhere.
+- **Checked:** lint, build; pinned at 1440×900, 1280×720, 1024×700 (01 to 05, `#work-5`, release after Finora); 390×844 in both themes with reduced motion; all five dialogs open, scroll, close and return focus. Not checked: real phones, Safari, Firefox, screen reader.
+- **Left naming it:** history only (older entries here, completed phases, the handbook PDF).
+
 ## 2026-12-10: V2 Phase 03, remaining sections (handbook pages 10 to 12)
 - **Asked:** The Creative Lab (replacing Minor Project Works), My Story simplified with a sticky year and a growing golden vine, Tech Stack as four cards with icons and "Used in", Contact copy-email, back-to-top and a final lotus bloom, hero recede and a golden line into Selected Work, `/type-specimen` out of production, no dev text in production. Same overrides; motion words Bloom, Grow, Unfold, Drift.
 - **Docs updated before code:** Content, Design, Motion (motion words, Lab, Story, Stack, Contact, transitions, reduced motion), Rules, PRD, Architecture, Phases.
