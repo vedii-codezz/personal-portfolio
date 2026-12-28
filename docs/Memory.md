@@ -735,7 +735,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - Roles for the 12 reserved colours, or leave unused.
 - Keep or delete `/type-specimen` once fonts and ornaments are approved.
 - Any Bengali text in headings? (Cormorant subset is Latin only.)
-- Project details: confirm the README drafts (Finora, Veyra, Aptly, Luma, Chroma Lab, Itera); fill Nikot-e-Metro (no README); areas for Veyra, Aptly, Luma; results; contribution for Veyra and Luma (solo or team?).
+- Project details: confirm the README drafts (Finora, Veyra, Aptly, Luma, Chroma Lab, Itera); areas for Veyra, Aptly, Luma; results; contribution for Veyra and Luma (solo or team?).
 - Confirm the My Story facts (tagged "from Vedii, confirm").
 - Confirm the meta description draft.
 - Custom domain and GitHub repo name.
