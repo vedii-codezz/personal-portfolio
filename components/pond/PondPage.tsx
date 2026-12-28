@@ -2,7 +2,6 @@ import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { CreativeLab } from "@/components/sections/CreativeLab";
 import { Contact } from "@/components/sections/Contact";
 import { MyStory } from "@/components/sections/MyStory";
-import { SelectedWork } from "@/components/sections/SelectedWork";
 import { TechStack } from "@/components/sections/TechStack";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -14,6 +13,7 @@ import { Landing } from "./Landing";
 import { Pond } from "./Pond";
 import { POND_SCRIPT } from "./pond-script";
 import "./pond.css";
+import { Work } from "./Work";
 
 /** Each chapter's date, short enough for the grains to write; the full dates are in the text. */
 const DATES = ["2025", "July 2026", "Sept 2026"];
@@ -28,8 +28,8 @@ export function PondPage() {
       <SiteHeader />
       <main id="main">
         <Landing />
+        <Work />
         <div data-cover className="relative bg-bg">
-          <SelectedWork />
           <CreativeLab />
           <MyStory />
           <TechStack />
