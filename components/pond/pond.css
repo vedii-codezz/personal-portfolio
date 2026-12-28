@@ -73,6 +73,10 @@
     white-space: normal;
   }
 }
+/* Only where scrolling opens the lotus */
+.pond-cue {
+  display: none;
+}
 /* Where the lotus will be */
 .pond-bud {
   position: relative;
@@ -206,7 +210,43 @@
       }
     }
   }
+  @media (prefers-reduced-motion: no-preference) {
+    /* the opening: extra length on the landing, --open of it, before the dive starts */
+    html:is([data-pond="wait"], [data-pond="on"]) .pond {
+      & .pond-stop.pond-landing {
+        --open: 130svh;
+        height: calc(190svh + var(--open));
+      }
+      & .pond-cue {
+        display: block;
+        position: absolute;
+        inset: auto 0 0.6rem;
+        text-align: center;
+        font-size: var(--text-label);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+        transition: opacity 300ms;
+      }
+      @media (max-width: 800px), (max-aspect-ratio: 1/1) {
+        & .pond-stop.pond-landing {
+          --open: 110svh;
+          height: calc(175svh + var(--open));
+        }
+      }
+    }
+    html[data-scrolled] .pond .pond-cue {
+      opacity: 0;
+    }
+  }
   html:is([data-pond="wait"], [data-pond="on"]) {
+    & .pond-stop {
+      position: relative;
+    }
+    & .pond-open {
+      position: absolute;
+      inset: var(--open, 0px) 0 auto;
+    }
     & .pond :is(#work, #story, #stack, #contact) {
       scroll-margin-top: 0;
     }

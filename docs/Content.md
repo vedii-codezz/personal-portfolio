@@ -36,6 +36,7 @@ In this order:
 - **Tagline:** Built to think. Made to feel.
 - **Intro:** Creating intelligent systems and expressive digital experiences.
 - **Actions:** Explore my work (solid primary, #work) · Get in touch (underlined text link, #contact).
+- **Scroll cue (2026-12-29, Vedii):** Scroll (decorative, goes at the first scroll).
 - The old "Vedii · creative developer" line stays only in the Open Graph image; "CSE student specializing in AI/ML." is no longer shown.
 - **Portrait (in My Story, chapter 1, since 2026-12-28):** `public/images/profile.jpg` (675×1200, 111 KB, resized from Vedii's 2304×4096 original; no filters, EXIF removed). Alt text: "Portrait of Bedantika Mondal". Shown in a small frame focused on the face. The original lives in `images/originals/profile.jpg`, git-ignored and outside the build.
 - No Resume button for now (see Resume).

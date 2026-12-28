@@ -8,7 +8,7 @@ import { Stop } from "./Stop";
 export function Landing() {
   return (
     <section aria-labelledby="hero-title">
-      <Stop at={0} className="pond-landing">
+      <Stop at={-1} className="pond-landing">
         {/* where the lotus will be: a soft glow, and a drawing of it when there is no 3D */}
         <div aria-hidden="true" className="pond-bud">
           <svg viewBox="0 0 120 96" className="text-deco">
@@ -29,6 +29,9 @@ export function Landing() {
             </Link>
           </div>
         </div>
+        <p aria-hidden="true" className="pond-cue">
+          Scroll
+        </p>
       </Stop>
     </section>
   );

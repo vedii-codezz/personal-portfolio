@@ -11,17 +11,18 @@ Motion must communicate, orient or reveal. The 3D pond is the site's one big ges
 ## The pond (2026-12-28; replaces the loading page, the pearl and the portrait burst)
 One `three` scene on a fixed canvas behind the whole page (`components/pond/`). There is no loading page and no scroll lock: the name, tagline and buttons are readable and usable from the first paint.
 
-**The opening (about 4s, `flight.ts`).** The name stands centred at its final size over a soft gold glow. One bud fades in from the glow, close up (0.7s); it opens layer by layer, outer first and each layer all round at once, with light from its centre (0.3 to 2.3s); the camera pulls back and the light reaches the water, the other lotuses and the horizon (1.8 to 3.7s); grains pour out of the flower and draw the alpona (2.5 to 4.2s).
-- If the rest of the scene isn't built by 1.8s, the clock eases to a wait and the lotus breathes until it is.
-- Scrolling runs the clock four times faster; the camera leaves for the dive as the opening arrives.
-- A background tab keeps its opening for when it is shown.
-- A theme or layout change, a direct link (`#story`), a restored scroll position and reduced motion all skip it.
+**The opening follows the scroll (2026-12-29, `flight.ts`).** At the top: the name, the intro and a closed bud, swaying gently. The landing is longer by `--open` (130svh, 110svh on narrow screens; `pond.css`), and that length is one stop before the landing: -1 the closed bud, 0 the finished view (`data-stop` on the landing and on a marker inside it). One eased value runs from -1 through the dive and on, so scrolling back reverses everything.
+- Across the opening: the petals open layer by layer (first half), the light from the centre rises and falls, the camera pulls back and the other lotuses drift in out of the fog (from 36%), the grains pour and draw the alpona (from 60%). All done at 88%: the rest of it holds the finished view.
+- The name and intro stay readable until the dive starts. A small "Scroll" cue goes at the first scroll.
+- If the rest of the scene isn't built, the scene holds on the open flower, then catches up at a steady pace.
+- On narrow screens most grains are hidden and the rest shrunk while they fly (the pour and the dive), so the lotus stays visible.
+- Reduced motion: no extra length, the finished view as a still.
 
 **The bud** is a smooth closed shell the main lotus's petals are wrapped on (a morph target, `lotus.ts`), gone once a petal is open, so the open flower is the petals alone.
 
 **Loading, two stages in one worker.** Stage one is the main lotus with its pad, stem, light and camera: no fonts, words or covers, and only the screen shaders, compiled together. Its reflection and the dive's gold compile in stage two. Stage two is everything else, one small step per frame while the bud is on screen, with shaders compiled (for the screen and the water's mirror) before anything is shown.
 
-**Stalls.** If the worker says nothing for 12s while building (download, fonts, shader compile), or it fails, the page starts one retry with a new canvas and a new worker, then stays plain. `host.ts` ships with the page's own scripts, so it has no download of its own that can hang. `html[data-pond-error]` names the step.
+**Stalls.** If the worker says nothing for 12s while building (download, fonts, shader compile), or it fails, the page starts one retry with a new canvas and a new worker, then stays plain. `host.ts` ships with the page's own scripts, so it has no download of its own that can hang. `html[data-pond-error]` names the step. If the page's scripts themselves haven't started the 3D 12s after the page, the inline script shows the plain page, keeping the reader's section in place, and a late start is ignored.
 
 **The name** is the HTML `h1`. The 3D draws a copy at the same pixels (`masks.ts`) and takes over only when the canvas renders at the screen's full resolution; otherwise the HTML name stays.
 
@@ -31,12 +32,12 @@ One `three` scene on a fixed canvas behind the whole page (`components/pond/`). 
 | unset | no JS, no WebGL 2 or OffscreenCanvas, Save-Data | Plain page: every word is HTML, no pinned stops |
 | `wait` | the inline script, before first paint; again during a theme change | Tall, pinned stops; every word is still HTML |
 | `on` | `host.ts`, once a frame is on screen | The canvas shows. `data-words` (all built) hides the tools list visually, `data-name` hides the `h1` (both stay for screen readers) |
-| `off` | `host.ts`, when the worker fails, finds software rendering or loses its context | Plain page; the landing keeps its frame, so giving up shifts nothing on screen |
+| `off` | `host.ts`, when the worker fails, finds software rendering or loses its context; the inline script after 12s with no scripts | Plain page; the landing keeps its frame, so giving up shifts nothing on screen |
 
 Because `wait` and `on` share one layout, the 3D never shifts it. Windows shorter than 34rem (a phone on its side) always get the plain page.
 
 **The seven stops.** Each pinned section carries `data-stop`; the camera moves between them with the scroll, in both directions, and the same rice grains re-form at each one.
-1. **Landing (0):** the finished opening. The petals lean towards the pointer or a finger and ease back; the pointer makes ripples.
+1. **Landing (-1 to 0):** the opening, then the finished view. The petals lean towards the pointer or a finger and ease back; the pointer makes ripples.
 2. **Selected Work (1):** the camera moves over the flower and down through its gold centre; gold fills the view briefly as it crosses the water (at least 90% gold for about 0.1 of the stop), with petals and grains streaming out of it, then clears. It depends only on the scroll, so it reverses exactly. The landing and opener text step aside while the gold is up. The grains become Assay's balance, with the project covers drifting behind. Then the gallery slides over the scene.
 3. **My Story (2, 3, 4):** the grains write 2025, July 2026, Sept 2026. The lotus beside them is a bud, then half open, then in full bloom.
 4. **Tech Stack (5):** the tools hang on marigold garlands. Two rows on narrow screens.
@@ -44,8 +45,8 @@ Because `wait` and `on` share one layout, the 3D never shifts it. Windows shorte
 
 **Rules of the scene:**
 - **Pauses** while something opaque covers it (`data-cover`: the gallery and the Creative Lab), in a hidden tab, and when the canvas isn't shown.
-- **Slow devices:** after the opening, if frames average over 26ms, or over 1.15 times the screen's own pace, twice in a row (90 frames each), the resolution drops to 0.8, then 0.6.
-- **Theme change:** the scene is redrawn in the new colours without replaying the opening. The theme bloom waits for it, 0.7s at most.
+- **Slow devices:** once everything is built, if frames average over 26ms, or over 1.15 times the screen's own pace, twice in a row (90 frames each), the resolution drops to 0.8, then 0.6.
+- **Theme change:** the scene is redrawn in the new colours at the same scroll position. The theme bloom waits for it, 0.7s at most.
 - **Reduced motion:** a still per stop (the landing: the finished lotus), cross-faded over the change of section. No opening or dive.
 
 **Files:** `flight.ts` (opening, dive, gold) · `fade.ts` (shared by page and worker) · `masks.ts` (words as pictures) · `around.ts` · `pond-script.ts` (inline, before paint) · `Pond.tsx` (mounts it) · `host.ts` (main thread: words, theme, scroll position) · `pond.worker.ts` (the loop) · `scene.ts`, `stage.ts` (camera and stops), `grains.ts`, `shapes.ts`, `lotus.ts`, `water.ts`, `depths.ts`, `words.ts`, `kit.ts`.
@@ -91,7 +92,7 @@ The page is one continuous scroll. Scroll-linked effects outside the pond use Mo
 |---|---|---|
 | Micro (hover, focus) | 150ms | ease-out |
 | Theme bloom | 1s (inner ring, outer ring +120ms, gap fill) | cubic ease-in-out per layer |
-| Pond | the opening 4.2s; the camera and the grains follow the scroll | eased between stops |
+| Pond | the opening, camera and grains all follow the scroll | eased (about 140ms), then between stops |
 
 Do not animate: layout properties (width, height, top, left), box-shadow, or filter on large areas.
 
@@ -126,7 +127,7 @@ Older measurements, for pages that no longer exist, are in `Memory.md` and in gi
 - Outside the scene, only `transform` and `opacity` animate (exceptions are named above).
 - No video or Lottie files.
 
-**The lotus landing, measured 2026-12-28/29** (production build, integrated graphics, cold shader cache, on battery, busy laptop). Opening 37 to 53 frames a second on average, lowest at 1440, with 150 to 500ms hitches while stage two compiles; dive 42 to 59 (59 at 390, 42 to 47 at 1440). The gold holds at least 90% of the view for about 0.35 to 0.43s at a steady 0.26 stops a second (0.85 to 0.97s before). Compiling the mirror and the gold after the first frame brought the bud about 0.4s sooner and cost about 5 frames a second during the opening. JS sizes and Lighthouse were not re-measured.
+**The scroll-driven landing, measured 2026-12-29** (production build, localhost, integrated graphics, on mains). A steady scroll through the opening holds 59 to 60 frames a second at 1440, 1280, 1024 and 390. The dive: 49 to 56 at 1440, 55 to 60 below that, the same as the build before it side by side. 30 of 30 fresh loads showed the 3D (first frame 1.3 to 2.0s, median 1.7s). JS sizes and Lighthouse were not re-measured.
 
 ## Deferred: letter ornaments (revisit after launch)
 The letter-ornament and hero-flourish stroke-draws (flourish 900ms, then each letter ornament 600ms with a 120ms stagger, between the name and the portrait; section-title ornaments drawn once on enter) are shelved. They are not in any phase. Spec kept in `Design.md`.

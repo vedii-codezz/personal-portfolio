@@ -832,3 +832,9 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 **Changes:** `content/work.ts` (entry, optional `liveLabel` and `study`), `ProjectCard` (study sections and captioned images; sticky dialog heading for all projects), `SelectedWork` (label), `WorkGallery` (count comes from the project list), `globals.css` (pin 350vh → 420vh), `public/projects/assay/`, docs. Existing `#work-N` links shift by one.
 **Checked:** lint, build; pinned at 1440×900, 1280×720, 1024×700; 390×844 in both themes with reduced motion (dialog scrolls by keyboard, Escape returns focus). Toast figures matched the app on a database copy. Not checked: real phones, Safari, Firefox, screen reader.
 **Open questions:** why Marqeta was left out of the Toast average (with it, the value would be lower); Assay category, role and status are empty.
+
+## 2026-12-29: scroll-driven opening and rounder petals (branch `lotus-landing`, PR #10, not merged)
+**Decisions (Vedii):** the opening follows the scroll instead of playing; rounder petal tips on every lotus; plain page if the 3D code hasn't started after 12s; fewer grains over the lotus on phones. Earlier merge instruction withdrawn.
+**Changes:** stop -1 to 0 is the opening (`flight.ts` `opening()`, the clock is gone); `.pond-open` marker and `--open` length; `window.pondOff` in `pond-script.ts` (one way to the plain page, also used by `host.ts`); separate petal outlines for open and bud; other lotuses, pads and stems wait in the fog while the bud is shut; grains thinned on narrow screens.
+**Fixed:** a comment added on 2026-12-28 had swallowed the line that tints the backs of petals (commit 83d571f).
+**Not checked:** real phones and touch, Safari, Firefox, screen reader, keyboard, Lighthouse.

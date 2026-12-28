@@ -48,7 +48,10 @@ export function createPond(ctx: Ctx, environment: Texture) {
   main.group.traverse((o) => (o.castShadow = o.receiveShadow = !mobile));
   // the bud stands nearly upright, and tips towards the lens as it opens
   const root = new Matrix4(), seat = new Vector3(home.x, 0.08, home.z), tip = new Quaternion(), big = new Vector3().setScalar(home.size), euler = new Euler();
-  const tipped = (bloom: number) => root.compose(seat, tip.setFromEuler(euler.set(0.1 + 0.3 * bloom, 0, 0)), big);
+  const tipped = (bloom: number, time = 0) => { // the bud sways gently; the open flower sits still on its pad
+    const loose = 1 - bloom;
+    return root.compose(seat, tip.setFromEuler(euler.set(0.1 + 0.3 * bloom + Math.sin(time * 0.7) * 0.025 * loose, 0, Math.sin(time * 0.9) * 0.045 * loose)), big);
+  };
   const spot = glowTexture(), blending = dark ? AdditiveBlending : NormalBlending;
   const spill = createSpill(ctx, spot), veil = createVeil(), water = createWater(ctx, cam);
   const core = [main.group, pad.mesh, stem(green, home.x, home.z, 0.045, 0.9, 0.12, 3), spill.sprite, veil.mesh];
@@ -119,14 +122,14 @@ export function createPond(ctx: Ctx, environment: Texture) {
     }
     await pause("textures");
     renderer.initTexture(grains.texture);
-    return { parts, others, pads, haze, pollen, light, shots, blooms, tools, grains };
+    return { parts, others, pads, stems, haze, pollen, light, shots, blooms, tools, grains };
   }
   let rest: Awaited<ReturnType<typeof build>> | undefined, disposed = false;
 
   let go = rail(cam, cameraStops(ctx), ctx), bend = flight(ctx), named: Name | undefined, name: ReturnType<typeof wordMesh> | undefined;
   const ray = new Raycaster(), surface = new Plane(new Vector3(0, 1, 0), 0);
   const hit = new Vector3(), last = { x: 0, z: 0, at: -9 }, at = new Vector3(), lean = [0, 0];
-  let drawnOpen = -9, drawnLean = 0, drawnAt = 0, textures: Texture[] = [];
+  let drawnOpen = -9, drawnLean = 0, drawnAt = 0, drawnPour = 0, textures: Texture[] = [];
 
   /** The name, parallel to the lens and exactly over the <h1>: it rides on the camera. Petals nearer than the flower may touch it. */
   function placeName() {
@@ -146,7 +149,7 @@ export function createPond(ctx: Ctx, environment: Texture) {
     if (point && ctx.moved && since > 0.13 && Math.hypot(point.x - last.x, point.z - last.z) > 0.16) {
       ring(point.x, point.z);
       Object.assign(last, { x: point.x, z: point.z });
-    } else if (intro > 0.12 && intro < 1) {
+    } else if (intro > 0.12 && intro < 1 && Math.abs(intro - drawnPour) > 0.001) { // only while the grains are moving
       if (since > 0.3) ring(home.x + Math.cos(time * 7) * (1.2 + 1.5 * intro), home.z + Math.sin(time * 7) * (1.2 + 1.5 * intro));
     } else if (since > 3.6) ring(home.x, home.z);
     return point;
@@ -215,18 +218,18 @@ export function createPond(ctx: Ctx, environment: Texture) {
       bend = flight(ctx);
       water.resize();
     },
-    /** t: the stop, in between while travelling. p: the opening's clock. named: draw the name too. */
+    /** t: the stop, in between while travelling. p: how far through the opening (0 to 1). named: draw the name too. */
     draw(t: number, time: number, p: number, withName: boolean) {
       const dt = Math.min(0.1, Math.max(0, time - drawnAt)), o = opening(p);
       drawnAt = time;
       if (!cam.parent) scene.add(cam); // so the name, its child, is drawn
       const target = go(t, ctx.px, ctx.py, bend(t, o.pull)), above = cam.position.y > 0;
       // the lotus breathes while it waits for the rest, opens wider for the dive, and again at Contact
-      const open = 0.74 + 0.7 * ss(0, 0.42, t) + 0.55 * ss(5.2, 6, t) + (o.pull > 0 ? 0 : 0.015 * Math.sin(time * 2));
+      const open = 0.74 + 0.7 * ss(0, 0.42, t) + 0.55 * ss(5.2, 6, t) + 0.015 * (1 - o.pull) * Math.sin(time * 2);
       main.group.visible = above;
       main.glow.value = 0.7 + 0.5 * o.bloom + 0.9 * o.light + 0.08 * Math.sin(time * 1.1);
       leaning(dt);
-      if (above) main.set(0, tipped(o.bloom), open, time * 0.8, o.bloom, lean);
+      if (above) main.set(0, tipped(o.bloom, time), open, time * 0.8, o.bloom, lean);
       const moved = lean[0] + lean[1];
       if (Math.abs(open * o.bloom - drawnOpen) > 0.004 || Math.abs(moved - drawnLean) > 0.03) {
         renderer.shadowMap.needsUpdate = true; // only when it opens or leans: its sway is too small to show in the shadow
@@ -252,7 +255,9 @@ export function createPond(ctx: Ctx, environment: Texture) {
         fog.far = far + 2 + (fog.far - far - 2) * k;
       }
       if (rest) {
-        const { others, pads, haze, pollen, light, shots, blooms, tools, grains } = rest;
+        const { others, pads, stems, haze, pollen, light, shots, blooms, tools, grains } = rest;
+        // behind the close-up's fog while the bud is shut, or they float beside it with no water; they drift in with the pull back
+        for (const g of [others.group, pads.mesh, stems]) g.position.z = -9 * (1 - ss(0, 0.6, o.pull));
         others.group.visible = above;
         others.glow.value = main.glow.value;
         blooms.group.visible = !above && t > 1.3 && t < 4.8;
@@ -276,6 +281,7 @@ export function createPond(ctx: Ctx, environment: Texture) {
         if (above && water.mesh.visible) water.reflect(scene, [cam, grains.group, veil.mesh, spill.sprite]);
       }
       ctx.moved = false;
+      drawnPour = o.pour;
       renderer.render(scene, cam);
     },
     dispose() {

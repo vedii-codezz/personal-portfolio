@@ -1,8 +1,8 @@
 // The only file that starts three. It runs in a Web Worker on an OffscreenCanvas (started by host.ts), so loading three,
 // building the scene, compiling shaders and drawing never block the page.
 import { CustomToneMapping, PCFShadowMap, PerspectiveCamera, Plane, Scene, SRGBColorSpace, Texture, Vector2, Vector3, WebGLRenderer, type WebGLRenderTarget } from "three";
-import { createClock, END } from "./flight";
-import { col, setPalette, ss, studio, type Ctx } from "./kit";
+import { HOLD } from "./flight";
+import { clamp, col, setPalette, studio, type Ctx } from "./kit";
 import type { FromWorker, Name, ToWorker, Words } from "./protocol";
 import { createPond, frame, task } from "./scene";
 
@@ -18,8 +18,10 @@ let ctx: Ctx, pond: ReturnType<typeof createPond> | undefined, latest: typeof po
 let covers: Texture[] = [], coverUrls: string[] = [], name: Name | undefined, named = false;
 let words: Promise<Words>, bring: ((w: Words) => void) | undefined;
 let dprWanted = 1, scale = 0, still = false, run = true, looping = false, job = 0;
-let goal = 0, at = 0, born = 0, last = 0, uneven = 0, settled = 0;
-const times: number[] = [], clock = createClock();
+// Stops: -1 the closed bud, 0 the finished landing, then on. goal: where the page is. at: where the scene is. cap: as far
+// as it may go; it holds at HOLD until the rest is built, then lets the scene catch up at a steady pace.
+let goal = 0, at = 0, cap = 7, born = 0, last = 0, uneven = 0, settled = 0;
+const times: number[] = [];
 const awaitWords = () => (words = new Promise<Words>((r) => (bring = r)));
 awaitWords();
 
@@ -49,7 +51,7 @@ function resize() {
   pond?.resize();
 }
 
-/** Builds the scene for the current theme and size. While the opening is still to play, it starts as soon as the lotus is ready. */
+/** Builds the scene for the current theme and size. On the landing it shows as soon as the lotus is ready. */
 async function build() {
   const me = ++job;
   pond?.dispose();
@@ -60,9 +62,10 @@ async function build() {
   ctx.renderer.setClearColor(col(ctx.dark ? "maroon" : "rose"), 1);
   const next = (latest = createPond(ctx, light.texture)); // the name may arrive while it is still being built
   if (name) next.setName(name);
-  at = goal;
   const show = () => {
     pond = next;
+    cap = next.grown ? 7 : HOLD;
+    at = Math.min(goal, cap);
     resize();
     last = 0;
     draw(performance.now());
@@ -72,7 +75,8 @@ async function build() {
   say("lotus");
   await next.open();
   if (me !== job) return next.dispose(); // a newer build is on its way
-  if (!still && clock.p < END) {
+  // after the first build, only before the hold point: past it, showing early would replay the pull back
+  if (!still && goal < (me === 1 ? 0 : HOLD)) {
     born = performance.now();
     show();
   }
@@ -102,28 +106,26 @@ async function loadCovers(urls: string[]) {
   await pond?.addCovers(covers);
 }
 
-/** The name is handed to the canvas only when the canvas is as sharp as the page. */
-const nameOn = () => !!pond?.named && pond.grown && clock.p >= END && ctx.dpr >= ctx.screen - 0.01;
+/** The name is handed to the canvas on the finished view, and only when the canvas is as sharp as the page. */
+const nameOn = () => !!pond?.named && pond.grown && (still || at > -0.1) && ctx.dpr >= ctx.screen - 0.01;
 
 function draw(now: number) {
   if (!pond) return;
   const dt = last ? Math.min(0.1, (now - last) / 1000) : 0, time = (now - born) / 1000;
   last = now;
   if (still) {
-    clock.skip();
-    pond.draw(Math.round(goal), 2, clock.p, nameOn());
+    pond.draw(Math.max(0, Math.round(goal)), 2, 1, nameOn());
     return tell();
   }
-  // Scrolling hurries the opening; the camera leaves for the dive as the opening arrives.
-  if (goal > 0.02) clock.rush = true;
-  clock.step(Math.min(dt, 0.05), pond.grown);
-  at += (goal - at) * (1 - Math.exp(-dt * 7));
+  cap = pond.grown ? Math.min(7, cap + Math.min(dt, 0.05) * 1.2) : HOLD;
+  at += (Math.min(goal, cap) - at) * (1 - Math.exp(-dt * 7)); // smooths a mouse wheel's steps
   const ease = 1 - Math.exp(-dt * 3);
   ctx.px += ((ctx.hover ? ctx.ndc.x : 0) - ctx.px) * ease;
   ctx.py += ((ctx.hover ? ctx.ndc.y : 0) - ctx.py) * ease;
-  pond.draw(at * ss(END - 1.2, END, clock.p), time, clock.p, nameOn());
+  const paint = () => pond!.draw(Math.max(0, at), time, clamp(at + 1), nameOn());
+  paint();
   tell();
-  if (clock.p < END || now - settled < 1000 || scale === SCALES.length - 1 || !dt) return;
+  if (!pond.grown || now - settled < 1000 || scale === SCALES.length - 1 || !dt) return;
   if (times.push(dt) < 90) return;
   const mean = times.reduce((a, b) => a + b) / times.length, refresh = times.sort((a, b) => a - b)[9]; // the screen's own pace
   times.length = 0;
@@ -132,7 +134,7 @@ function draw(now: number) {
     uneven = 0;
     scale++;
     resize();
-    pond.draw(at, time, clock.p, nameOn());
+    paint();
     tell();
   }
 }
@@ -160,14 +162,12 @@ function handle(msg: ToWorker) {
       init(msg.canvas);
       still = msg.still;
       coverUrls = msg.covers;
-      if (msg.skip || still) clock.skip();
       break;
     case "scene": {
       setPalette(msg.theme.colours);
       Object.assign(ctx, msg.view, { dark: msg.theme.dark });
       dprWanted = msg.view.dpr;
       if (msg.fresh && !bring) awaitWords();
-      if (job && clock.p > 0) clock.skip(); // a theme or layout change never replays the opening
       named = false;
       return build().then(() => {
         const urls = coverUrls;
@@ -185,6 +185,8 @@ function handle(msg: ToWorker) {
       if (pond && (still || !run)) draw(performance.now());
       break;
     case "view":
+      // a phone's address bar fires resize mid-scroll: don't reallocate the canvas for nothing
+      if (msg.view.w === ctx.w && msg.view.h === ctx.h && msg.view.screen === ctx.screen && msg.view.mobile === ctx.mobile) break;
       Object.assign(ctx, msg.view);
       dprWanted = msg.view.dpr;
       resize();
@@ -192,6 +194,7 @@ function handle(msg: ToWorker) {
       break;
     case "at":
       goal = msg.t;
+      if (!pond) at = goal;
       if (still && pond) {
         draw(performance.now());
         send({ type: "painted" });
@@ -209,9 +212,9 @@ function handle(msg: ToWorker) {
     case "run":
       run = msg.run;
       if (run) {
-        at = goal; // it was hidden: no need to show the way
+        at = Math.min(goal, cap); // it was hidden: no need to show the way
         loop();
-      } else if (msg.covered) clock.skip(); // the opening has been scrolled past
+      }
   }
 }
 

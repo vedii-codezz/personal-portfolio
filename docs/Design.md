@@ -157,7 +157,7 @@ Chosen by Vedii: the "pond" and "alpona" directions combined. The lotuses follow
 - **Layout over it:** desktop text stands bottom left and the scene fills the rest; on narrow screens the scene is above and the text below. Section padding is 7vw, 22 to 110px, in line with the header.
 - **Text patches:** a gradient of `bg` behind each text block, only as large as the text needs.
 - **The name's face:** its letters are cut from Instrument Serif and inlined in `pond.css` ("Name Serif"), so it is never drawn in a fallback font. Redo the cut if the name changes.
-- **The landing (2026-12-28):** the name centred and large (`min(12.3vw, 19.8svh)`, one line; two on narrow screens), label, tagline and actions bottom left, over a soft patch of the page colour sized from the text itself. Where the lotus will be: a soft gold glow.
+- **The landing (2026-12-28):** the name centred and large (`min(12.3vw, 19.8svh)`, one line; two on narrow screens), label, tagline and actions bottom left, over a soft patch of the page colour sized from the text itself. Where the lotus will be: a soft gold glow; then a closed bud that opens as the visitor scrolls, with a small "Scroll" cue (label size, `muted`) at the bottom. The open petals have broad, rounded tips; the bud keeps a gentle point.
 - **Plain page (no 3D):** the name centred, over the glow with a one-stroke line lotus (`lotus.ts`) in `deco`.
 - **Rejected on the way:** a grain vine for My Story and four grain tiers for Tech Stack (Vedii: "i don't like this two screen").
 

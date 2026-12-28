@@ -16,17 +16,20 @@ const LAYERS = [
 type Layer = (typeof LAYERS)[number];
 const STAMENS = 120, SEEDS = 13, DEW = 12;
 
-/** Half the outline's width, 0 to 1, base to tip. */
-const half = (v: number) => {
-  const [y, n, e] = v < 0.42 ? [(0.42 - v) / 0.42, 1.7, 0.57] : [(v - 0.42) / 0.58, 1.6, 0.72];
-  return Math.pow(Math.max(0, 1 - Math.pow(y, n)), e);
+/** Half the outline's width, 0 to 1, base to tip. The open petal ends broad and round; the bud keeps a gentle point. */
+const outline = (v: number, n: number, e: number) => {
+  const [y, m, f] = v < 0.42 ? [(0.42 - v) / 0.42, 1.7, 0.57] : [(v - 0.42) / 0.58, n, e];
+  return Math.pow(Math.max(0, 1 - Math.pow(y, m)), f);
 };
+const half = (v: number) => outline(v, 2.4, 0.5), pointed = (v: number) => outline(v, 1.6, 0.72);
 function petalPoint(L: Layer, u: number, v: number): [number, number, number] {
   const w = half(v) * L.w * 0.5;
-  const cross = -(1 - Math.sqrt(Math.max(0, 1 - u * u * 0.9))) * w * L.cup * 1.8;
+  // towards the tip the cup and the fold both ease off, or the petal looks sharp from the side
+  const cross = -(1 - Math.sqrt(Math.max(0, 1 - u * u * 0.9))) * w * L.cup * 1.8 * (1 - 0.65 * ss(0.55, 1, v));
+  const fold = v * v - 0.9 * Math.pow(Math.max(0, v - 0.55), 2);
   const ruffle = 0.012 * Math.sin(v * 17 + u * 2) * u * u * L.len;
   const rib = -0.006 * Math.cos(u * 26) * (1 - v) * half(v);
-  return [u * w, v * L.len, cross + L.bend * L.len * v * v + ruffle + rib + 0.05 * Math.pow(v, 9)];
+  return [u * w, v * L.len, cross + L.bend * L.len * fold + ruffle + rib + 0.012 * Math.pow(v, 9)];
 }
 /* The closed bud: every petal of a layer wrapped on one smooth, pointed shell, the layers nested and reaching higher
    inwards. Given in the petal's own space, so that the pose set() gives a closed petal puts it on the shell. */
@@ -34,7 +37,7 @@ const BUD = { width: 0.64, height: 1.22, reach: [0.8, 0.94, 1.02, 0.9, 0.7], ins
 function budPoint(L: Layer, li: number, u: number, v: number): [number, number, number] {
   const h = v * BUD.reach[li] * BUD.height, t = Math.min(1, h / BUD.height), off = 0.1 - li * 0.012;
   const wide = BUD.width * Math.pow(t + 0.03, 0.55) * Math.pow(1 - t, 0.85) * BUD.inset[li];
-  const a = u * half(v) * (Math.PI / L.n) * 1.5; // wider than its share: neighbours overlap
+  const a = u * pointed(v) * (Math.PI / L.n) * 1.5; // wider than its share: neighbours overlap
   const r = wide * (1 + 0.05 * u + 0.07 * v * v * v * v); // one edge over the next, and the tip just free of the petals above
   const x = r * Math.sin(a), y = h, z = r * Math.cos(a) - off, cos = Math.cos(L.bud), sin = Math.sin(L.bud);
   return [x, y * cos + z * sin, -y * sin + z * cos];
@@ -80,7 +83,8 @@ function petalMaterial(dark: boolean, glow: { value: number }) {
         float a = abs(vP.x - 0.5) * 2.0;
         vec3 pc = mix(uBase, uBody, smoothstep(0.1, 0.6, vP.y)); pc = mix(pc, uTip, smoothstep(0.55, 1.02, vP.y + a * a * 0.14));
         float vein = pow(0.5 + 0.5 * cos((vP.x - 0.5) * 95.0 / (0.55 + 0.45 * sin(vP.y * 3.14159))), 7.0) * (1.0 - smoothstep(0.5, 0.95, vP.y));
-        pc = mix(pc, uVein, vein * 0.34 * (1.0 - vShut)); // squeezed into the bud they turn to hatching if (!gl_FrontFacing) pc = mix(pc, uTip, 0.45);
+        pc = mix(pc, uVein, vein * 0.34 * (1.0 - vShut)); // squeezed into the bud they turn to hatching
+        if (!gl_FrontFacing) pc = mix(pc, uTip, 0.45);
         vec4 diffuseColor = vec4(pc, opacity);`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
         float thin = pow(max(0.0, 1.0 - abs(dot(normal, normalize(vViewPosition)))), 3.0);

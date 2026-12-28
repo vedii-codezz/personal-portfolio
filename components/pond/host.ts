@@ -16,8 +16,8 @@ const readTheme = () => {
 };
 
 export type Copy = { dates: string[]; stack: Group[]; covers: string[] };
-/** skip: don't play the opening. again: takes over after a failure; false if this was the last try. */
-export function mountPond(canvas: HTMLCanvasElement, copy: Copy, skip: boolean, again: (seen: boolean) => boolean) {
+/** again: takes over after a failure; false if this was the last try. */
+export function mountPond(canvas: HTMLCanvasElement, copy: Copy, again: () => boolean) {
   const html = document.documentElement;
   const worker = new Worker(new URL("./pond.worker.ts", import.meta.url), { type: "module" });
   const send = (msg: ToWorker, transfer: Transferable[] = []) => worker.postMessage(msg, transfer);
@@ -78,15 +78,16 @@ export function mountPond(canvas: HTMLCanvasElement, copy: Copy, skip: boolean, 
   let frame = 0, timer = 0, shown = -1, running = true;
   function update() {
     frame = 0;
+    if (scrollY > 8) html.dataset.scrolled = ""; // the "Scroll" cue has done its job
     const t = stopAt(scrollY), covered = scrollY >= cover[0] && scrollY <= cover[1], run = !document.hidden && canvas.clientHeight > 0 && !covered;
     h1.style.setProperty("--name", String(reduce.matches ? 1 : nameShown(t)));
     page.style.setProperty("--gold", String(reduce.matches ? 0 : gold(t)));
     page.style.setProperty("--left", String(reduce.matches ? 0 : left(t)));
     if (!reduce.matches) send({ type: "at", t });
-    else if (Math.round(t) !== shown) {
+    else if (Math.max(0, Math.round(t)) !== shown) {
       // A still per stop: fade out, redraw, fade in.
       const first = shown < 0;
-      shown = Math.round(t);
+      shown = Math.max(0, Math.round(t));
       canvas.classList.toggle("pond-away", !first);
       clearTimeout(timer);
       timer = window.setTimeout(() => {
@@ -121,24 +122,6 @@ export function mountPond(canvas: HTMLCanvasElement, copy: Copy, skip: boolean, 
   }
 
   let seen = false; // the 3D has been on screen
-  /** The plain page is shorter: keep the visitor at the section they were reading. */
-  function giveUp() {
-    // Still arriving at a direct link (#story): finish that instead.
-    const target = seen ? null : document.getElementById(location.hash.slice(1));
-    if (target) {
-      const land = () => target.scrollIntoView({ behavior: "instant" });
-      state("off");
-      land();
-      requestAnimationFrame(land); // the browser's own smooth jump can still add a step
-      return;
-    }
-    const top = (el: Element) => el.getBoundingClientRect().top;
-    const here = [...document.querySelectorAll<HTMLElement>("[data-stop], [data-cover]")].filter((el) => top(el) <= innerHeight / 2).pop();
-    const before = here ? top(here) : 0;
-    state("off");
-    // inside a cover, the exact spot; at a stop, its top (its extra height is gone)
-    if (here) scrollBy({ top: top(here) - ("cover" in here.dataset ? before : Math.max(before, 0)), behavior: "instant" });
-  }
 
   /** One clean retry (Pond.tsx: new canvas, new worker), then the plain page. */
   function fail(why: string) {
@@ -146,8 +129,8 @@ export function mountPond(canvas: HTMLCanvasElement, copy: Copy, skip: boolean, 
     html.dataset.pondError = why;
     console.warn(`pond: ${why}`);
     // a device that can't draw it won't on a second try
-    if (!/no WebGL|no graphics hardware/.test(why) && again(seen)) return void state("wait");
-    giveUp();
+    if (!/no WebGL|no graphics hardware/.test(why) && again()) return void state("wait");
+    window.pondOff(seen); // the plain page, without losing the reader's place (pond-script.ts)
   }
 
   worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
@@ -175,8 +158,8 @@ export function mountPond(canvas: HTMLCanvasElement, copy: Copy, skip: boolean, 
   worker.onerror = (e) => fail(`worker error: ${e.message || step}`);
 
   const offscreen = canvas.transferControlToOffscreen();
-  // a direct link or a restored scroll position lands past the opening
-  send({ type: "init", canvas: offscreen, covers: copy.covers, still: reduce.matches, skip: skip || location.hash.length > 1 || scrollY > 10 }, [offscreen]);
+  send({ type: "init", canvas: offscreen, covers: copy.covers, still: reduce.matches }, [offscreen]);
+  measure(); // a direct link or a restored scroll position must be known before anything is drawn
   void build(true);
 
   const sizes = new ResizeObserver(measure); // the page's height changes when the gallery pins, fonts load, a demo opens

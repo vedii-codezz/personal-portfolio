@@ -1,35 +1,19 @@
-// The landing's two camera moves and their light: the opening (bud, bloom, pull back; runs on a clock) and the dive
-// through the lotus's gold centre (follows the scroll). Both are pure functions of the clock and the stop.
+// The landing's two camera moves and their light: the opening (bud, bloom, pull back; stops -1 to 0) and the dive through
+// the lotus's gold centre (0 to 1). Both follow the scroll, so scrolling back runs them backwards.
 import { AdditiveBlending, Mesh, NormalBlending, PlaneGeometry, ShaderMaterial, Sprite, SpriteMaterial, Vector3, type Texture } from "three";
 import { clamp, col, ss, type Ctx } from "./kit";
 import { heart } from "./stage";
 
-/** Seconds. HOLD: the clock waits here until the rest of the scene is built. */
-export const END = 4.2, HOLD = 1.8, RUSH = 4;
+/** While the rest of the scene is still being built, the scroll is held here: the flower open, the camera still close. */
+export const HOLD = -0.55;
 
-/** The opening's clock. It eases into a wait and out of it, and runs faster once the visitor scrolls. */
-export function createClock() {
-  let v = 0;
-  const clock = {
-    p: 0,
-    rush: false,
-    skip: () => void (clock.p = END),
-    step(dt: number, ready: boolean) {
-      let to = clock.rush ? RUSH : 1;
-      if (!ready) to = Math.min(to, Math.max(0, HOLD - clock.p) * 3);
-      v += (to - v) * (1 - Math.exp(-dt * 8));
-      clock.p = Math.min(END, clock.p + v * dt);
-    },
-  };
-  return clock;
-}
-
-/** What the clock drives: petals, the camera's way back, the grains' pour and the light from the centre (each 0 to 1). */
+/** The opening, by how far the visitor has scrolled through it (0 to 1): petals, the camera's way back, the grains' pour
+    and the light from the centre (each 0 to 1). All done by 0.88: the finished view rests for the last of it. */
 export const opening = (p: number) => ({
-  bloom: ss(0.3, 2.3, p),
-  pull: ss(HOLD, 3.7, p),
-  pour: clamp((p - 2.5) / (END - 2.5)),
-  light: ss(0.5, 1.6, p) * (1 - ss(2.6, END, p)),
+  bloom: ss(0, 0.5, p),
+  pull: ss(0.36, 0.88, p),
+  pour: clamp((p - 0.6) / 0.28),
+  light: ss(0.08, 0.35, p) * (1 - ss(0.65, 0.88, p)),
 });
 
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;

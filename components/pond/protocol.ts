@@ -10,12 +10,12 @@ export type Name = { mask: ImageBitmap; x: number; y: number; w: number; h: numb
 export type Theme = { dark: boolean; colours: Record<string, string> };
 
 export type ToWorker =
-  | { type: "init"; canvas: OffscreenCanvas; covers: string[]; still: boolean; skip: boolean } // skip: no opening
+  | { type: "init"; canvas: OffscreenCanvas; covers: string[]; still: boolean }
   | { type: "scene"; view: View; theme: Theme; fresh: boolean } // (re)builds; fresh: new words are on their way
   | { type: "words"; words: Words }
   | { type: "name"; name: Name }
   | { type: "view"; view: View }
-  | { type: "at"; t: number } // where the page is: one unit per stop
+  | { type: "at"; t: number } // where the page is: one unit per stop, -1 at the top (closed bud)
   | { type: "still"; still: boolean }
   | { type: "pointer"; x: number; y: number; on: boolean } // normalised device coordinates
   | { type: "run"; run: boolean; covered: boolean }; // covered: scrolled past; not just a hidden tab
