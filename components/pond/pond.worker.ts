@@ -117,7 +117,9 @@ function draw(now: number) {
     pond.draw(Math.max(0, Math.round(goal)), 2, 1, nameOn());
     return tell();
   }
-  cap = pond.grown ? Math.min(7, cap + Math.min(dt, 0.05) * 1.2) : HOLD;
+  // the steady pace is only for catching up through the opening and the dive; a jump further down goes straight there
+  if (pond.grown && goal > 1 && cap < 1) at = goal;
+  cap = !pond.grown ? HOLD : cap >= 1 || goal > 1 ? 7 : cap + Math.min(dt, 0.05) * 1.2;
   at += (Math.min(goal, cap) - at) * (1 - Math.exp(-dt * 7)); // smooths a mouse wheel's steps
   const ease = 1 - Math.exp(-dt * 3);
   ctx.px += ((ctx.hover ? ctx.ndc.x : 0) - ctx.px) * ease;
@@ -212,6 +214,7 @@ function handle(msg: ToWorker) {
     case "run":
       run = msg.run;
       if (run) {
+        if (pond?.grown) cap = 7;
         at = Math.min(goal, cap); // it was hidden: no need to show the way
         loop();
       }

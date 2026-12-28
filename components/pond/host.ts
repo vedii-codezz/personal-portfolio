@@ -8,6 +8,7 @@ import type { FromWorker, Group, ToWorker, View } from "./protocol";
 const NARROW = "(max-width: 800px), (max-aspect-ratio: 1/1)"; // the same test as pond.css
 const FADE = 350; // ms, the canvas's opacity transition (pond.css)
 const STALL = 12000; // ms without a word from the worker while it is building: it is stuck
+const DOWNLOAD = 5500; // the same for its own script: short enough that both tries end within 12s
 const COLOURS = { rose: "--color-rose", rust: "--color-rust", tan: "--color-tan", maroon: "--color-maroon", gold: "--color-gold", shade: "--lotus-shade", deep: "--lotus-deep", wine: "--lotus-wine", blush: "--lotus-blush" };
 
 const readTheme = () => {
@@ -33,7 +34,7 @@ export function mountPond(canvas: HTMLCanvasElement, copy: Copy, again: () => bo
   let step = "downloading the worker", building = true, stall = 0;
   function watch() {
     clearTimeout(stall);
-    if (building && !document.hidden) stall = window.setTimeout(() => fail(`stalled: ${step}`), STALL);
+    if (building && !document.hidden) stall = window.setTimeout(() => fail(`stalled: ${step}`), step === "downloading the worker" ? DOWNLOAD : STALL);
   }
   const stop = () => {
     off.abort();
@@ -95,7 +96,7 @@ export function mountPond(canvas: HTMLCanvasElement, copy: Copy, again: () => bo
         send({ type: "at", t: shown });
       }, first ? 0 : FADE);
     }
-    if (run !== running) send({ type: "run", run: (running = run), covered });
+    if (run !== running) send({ type: "run", run: (running = run) });
   }
   const soon = () => (frame ||= requestAnimationFrame(update));
 

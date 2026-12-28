@@ -836,5 +836,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 ## 2026-12-29: scroll-driven opening and rounder petals (branch `lotus-landing`, PR #10, not merged)
 **Decisions (Vedii):** the opening follows the scroll instead of playing; rounder petal tips on every lotus; plain page if the 3D code hasn't started after 12s; fewer grains over the lotus on phones. Earlier merge instruction withdrawn.
 **Changes:** stop -1 to 0 is the opening (`flight.ts` `opening()`, the clock is gone); `.pond-open` marker and `--open` length; `window.pondOff` in `pond-script.ts` (one way to the plain page, also used by `host.ts`); separate petal outlines for open and bud; other lotuses, pads and stems wait in the fog while the bud is shut; grains thinned on narrow screens.
+**Also:** the worker's own download now stalls out after 5.5s (was 12s), so a hung one reaches the plain page in about 12s; on a very slow link a working download could be cut off. Jumps past the dive skip the catch-up pace.
+**Open:** thin blades where inner petals cut through each other near the centre (flattening the cup made it worse; fixing it means re-posing the layers). Header turns solid at first scroll, over the finished view.
 **Fixed:** a comment added on 2026-12-28 had swallowed the line that tints the backs of petals (commit 83d571f).
 **Not checked:** real phones and touch, Safari, Firefox, screen reader, keyboard, Lighthouse.

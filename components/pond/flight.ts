@@ -10,7 +10,7 @@ export const HOLD = -0.55;
 /** The opening, by how far the visitor has scrolled through it (0 to 1): petals, the camera's way back, the grains' pour
     and the light from the centre (each 0 to 1). All done by 0.88: the finished view rests for the last of it. */
 export const opening = (p: number) => ({
-  bloom: ss(0, 0.5, p),
+  bloom: ss(0, 0.62, p), // visibly open well before the end of this
   pull: ss(0.36, 0.88, p),
   pour: clamp((p - 0.6) / 0.28),
   light: ss(0.08, 0.35, p) * (1 - ss(0.65, 0.88, p)),

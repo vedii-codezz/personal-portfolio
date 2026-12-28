@@ -22,7 +22,7 @@ One `three` scene on a fixed canvas behind the whole page (`components/pond/`). 
 
 **Loading, two stages in one worker.** Stage one is the main lotus with its pad, stem, light and camera: no fonts, words or covers, and only the screen shaders, compiled together. Its reflection and the dive's gold compile in stage two. Stage two is everything else, one small step per frame while the bud is on screen, with shaders compiled (for the screen and the water's mirror) before anything is shown.
 
-**Stalls.** If the worker says nothing for 12s while building (download, fonts, shader compile), or it fails, the page starts one retry with a new canvas and a new worker, then stays plain. `host.ts` ships with the page's own scripts, so it has no download of its own that can hang. `html[data-pond-error]` names the step. If the page's scripts themselves haven't started the 3D 12s after the page, the inline script shows the plain page, keeping the reader's section in place, and a late start is ignored.
+**Stalls.** If the worker says nothing while building (5.5s for its own download, so both tries fit in 12s; 12s for fonts and shader compiles), or it fails, the page starts one retry with a new canvas and a new worker, then stays plain. `host.ts` ships with the page's own scripts, so it has no download of its own that can hang. `html[data-pond-error]` names the step. If the page's scripts themselves haven't started the 3D 12s after the page, the inline script shows the plain page, keeping the reader's section in place, and a late start is ignored.
 
 **The name** is the HTML `h1`. The 3D draws a copy at the same pixels (`masks.ts`) and takes over only when the canvas renders at the screen's full resolution; otherwise the HTML name stays.
 
