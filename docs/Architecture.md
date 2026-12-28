@@ -81,8 +81,8 @@ Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noi
 | Component | Used in | Responsibility |
 |---|---|---|
 | `ScrollProgress` | `page.tsx` | Fixed 2px Petal Dust line, `scaleX` from Motion `useScroll()`. Hidden with reduced motion |
-| `Pond` | `page.tsx` | Client. Makes the canvas and loads `host.ts`; after a stall or failure, one retry with a new canvas. The page is complete without it |
-| `host.ts` | `Pond` (dynamic import) | Main thread: the stall timer; draws the words and the name as masks (`masks.ts`), reads the theme's colours, measures `data-stop` and `data-cover`, tells the worker where the page is, sets `html[data-pond]` |
+| `Pond` | `page.tsx` | Client. Makes the canvas and mounts `host.ts`; after a stall or failure, one retry with a new canvas. The page is complete without it |
+| `host.ts` | `Pond` (static import) | Main thread: the stall timer; draws the words and the name as masks (`masks.ts`), reads the theme's colours, measures `data-stop` and `data-cover`, tells the worker where the page is, sets `html[data-pond]` |
 | `pond.worker.ts` | `host.ts` (`new Worker`) | The render loop, resolution steps, software-GL check. `scene.ts` builds the scene in two stages from `grains`, `shapes`, `lotus`, `water`, `depths`, `around` and `words`; `stage.ts` holds the camera's stops, `flight.ts` the opening and the dive |
 | `Stop` | the pond's sections | One pinned stop (`data-stop`) |
 | `Landing`, `Work`, `Story`, `Stack`, `Reach` | `page.tsx` | Server. The five sections that stand in the pond: landing, Selected Work's opener, My Story, Tech Stack, Contact |

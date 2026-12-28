@@ -247,11 +247,12 @@
     & .pond-intro::before {
       content: "";
       position: absolute;
-      inset: -0.5rem -0.75rem;
+      /* soft on all four sides, and no higher than just above the label: the name is drawn under it */
+      inset: -1.5rem -5rem -5rem -8rem;
       z-index: -1;
-      border-radius: 3rem;
       background: var(--bg);
-      box-shadow: 0 0 3rem 2rem var(--bg);
+      mask-image: linear-gradient(transparent, var(--bg) 1.5rem, var(--bg) calc(100% - 4.5rem), transparent), linear-gradient(90deg, transparent, var(--bg) 6rem, var(--bg) calc(100% - 5rem), transparent);
+      mask-composite: intersect;
       opacity: 0.9;
     }
     & :is(.pond-work, .pond-reach) .pond-pin > div {

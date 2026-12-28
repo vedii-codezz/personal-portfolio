@@ -10,16 +10,15 @@ const FADE = 350; // ms, the canvas's opacity transition (pond.css)
 const STALL = 12000; // ms without a word from the worker while it is building: it is stuck
 const COLOURS = { rose: "--color-rose", rust: "--color-rust", tan: "--color-tan", maroon: "--color-maroon", gold: "--color-gold", shade: "--lotus-shade", deep: "--lotus-deep", wine: "--lotus-wine", blush: "--lotus-blush" };
 
-const html = document.documentElement;
-
 const readTheme = () => {
-  const style = getComputedStyle(html);
+  const style = getComputedStyle(document.documentElement);
   return { dark: style.colorScheme === "dark", colours: Object.fromEntries(Object.entries(COLOURS).map(([k, v]) => [k, style.getPropertyValue(v).trim()])) };
 };
 
 export type Copy = { dates: string[]; stack: Group[]; covers: string[] };
 /** skip: don't play the opening. again: takes over after a failure; false if this was the last try. */
 export function mountPond(canvas: HTMLCanvasElement, copy: Copy, skip: boolean, again: (seen: boolean) => boolean) {
+  const html = document.documentElement;
   const worker = new Worker(new URL("./pond.worker.ts", import.meta.url), { type: "module" });
   const send = (msg: ToWorker, transfer: Transferable[] = []) => worker.postMessage(msg, transfer);
   const off = new AbortController(), on = { signal: off.signal, passive: true };

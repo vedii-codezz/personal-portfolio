@@ -72,15 +72,15 @@ function petalMaterial(dark: boolean, glow: { value: number }) {
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
     s.vertexShader = s.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec2 vP;")
-      .replace("#include <uv_vertex>", "#include <uv_vertex>\nvP = uv;");
+      .replace("#include <common>", "#include <common>\nvarying vec2 vP;varying float vShut;")
+      .replace("#include <uv_vertex>", "#include <uv_vertex>\nvP = uv; vShut = 0.0;\n#ifdef USE_MORPHTARGETS\nvShut = morphTargetInfluences[0];\n#endif");
     s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec2 vP;uniform vec3 uBase,uBody,uTip,uVein,uGold;uniform float uGlow;")
+      .replace("#include <common>", "#include <common>\nvarying vec2 vP;varying float vShut;uniform vec3 uBase,uBody,uTip,uVein,uGold;uniform float uGlow;")
       .replace("vec4 diffuseColor = vec4( diffuse, opacity );", `
         float a = abs(vP.x - 0.5) * 2.0;
         vec3 pc = mix(uBase, uBody, smoothstep(0.1, 0.6, vP.y)); pc = mix(pc, uTip, smoothstep(0.55, 1.02, vP.y + a * a * 0.14));
         float vein = pow(0.5 + 0.5 * cos((vP.x - 0.5) * 95.0 / (0.55 + 0.45 * sin(vP.y * 3.14159))), 7.0) * (1.0 - smoothstep(0.5, 0.95, vP.y));
-        pc = mix(pc, uVein, vein * 0.34); if (!gl_FrontFacing) pc = mix(pc, uTip, 0.45);
+        pc = mix(pc, uVein, vein * 0.34 * (1.0 - vShut)); // squeezed into the bud they turn to hatching if (!gl_FrontFacing) pc = mix(pc, uTip, 0.45);
         vec4 diffuseColor = vec4(pc, opacity);`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
         float thin = pow(max(0.0, 1.0 - abs(dot(normal, normalize(vViewPosition)))), 3.0);

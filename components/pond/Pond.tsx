@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { Copy } from "./host";
-
-const DOWNLOAD = 12000; // ms for the host's chunk
+import { mountPond, type Copy } from "./host";
 
 /** The 3D scene behind the page (docs/Motion.md). The page is complete without it. */
 export function Pond(copy: Copy) {
@@ -24,25 +22,20 @@ export function Pond(copy: Copy) {
       clear();
       canvas = document.createElement("canvas");
       box.current!.append(canvas);
-      const mine = canvas, attempt = ++tries;
-      let timer = 0;
+      const attempt = ++tries;
       const again = (seen: boolean) => {
         if (gone || attempt !== tries) return true;
         if (attempt > 1) return false;
         setTimeout(() => !gone && start(seen)); // after this one has stopped
         return true;
       };
-      const late = new Promise<never>((_, no) => (timer = window.setTimeout(() => no(new Error("stalled: downloading the 3D")), DOWNLOAD)));
-      Promise.race([import("./host"), late])
-        .then(({ mountPond }) => {
-          if (!gone && attempt === tries) stop = mountPond(mine, words.current, skip, again);
-        })
-        .catch((e) => {
-          html.dataset.pondError = String(e);
-          console.warn(`pond: ${e}`);
-          if (!again(false)) html.dataset.pond = "off";
-        })
-        .finally(() => clearTimeout(timer));
+      try {
+        stop = mountPond(canvas, words.current, skip, again);
+      } catch (e) {
+        html.dataset.pondError = String(e);
+        console.warn(`pond: ${e}`);
+        if (!again(false)) html.dataset.pond = "off";
+      }
     }
     start(false);
     return () => {

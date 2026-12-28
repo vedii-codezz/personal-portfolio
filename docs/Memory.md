@@ -8,6 +8,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - **Bud:** a smooth closed shell as a morph target; stamens grow as it opens; petals open per layer, not one by one. The open flower is unchanged.
 - **Dive:** gold narrowed to `t` 0.40 to 0.60, with petals and grains in it. More of the grains re-forming into the balance is now seen, which is busy on a phone.
 - **Intro text:** its patch is sized from the text, so it holds on short screens such as 960x600.
+- **Host chunk:** `host.ts` is now a static import of `Pond.tsx`. Its own download was where the slowest preview runs waited, and it hung once with no way to retry.
 - **Hard edges:** separate branch from `main`.
 
 ## 2026-12-28: The lotus landing (branch `lotus-landing`, pull request open, not merged)

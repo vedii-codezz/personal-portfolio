@@ -21,7 +21,7 @@ One `three` scene on a fixed canvas behind the whole page (`components/pond/`). 
 
 **Loading, two stages in one worker.** Stage one is the main lotus with its pad, stem, light and camera: no fonts, words or covers, and only the screen shaders, compiled together. Its reflection and the dive's gold compile in stage two. Stage two is everything else, one small step per frame while the bud is on screen, with shaders compiled (for the screen and the water's mirror) before anything is shown.
 
-**Stalls.** If the worker says nothing for 12s while building (download, fonts, shader compile), or it fails, the page starts one retry with a new canvas and a new worker, then stays plain. A hung download of `host.ts` itself is not recovered by the retry (the browser hands back the same pending import): the page stays plain. `html[data-pond-error]` names the step.
+**Stalls.** If the worker says nothing for 12s while building (download, fonts, shader compile), or it fails, the page starts one retry with a new canvas and a new worker, then stays plain. `host.ts` ships with the page's own scripts, so it has no download of its own that can hang. `html[data-pond-error]` names the step.
 
 **The name** is the HTML `h1`. The 3D draws a copy at the same pixels (`masks.ts`) and takes over only when the canvas renders at the screen's full resolution; otherwise the HTML name stays.
 
@@ -126,7 +126,7 @@ Older measurements, for pages that no longer exist, are in `Memory.md` and in gi
 - Outside the scene, only `transform` and `opacity` animate (exceptions are named above).
 - No video or Lottie files.
 
-**The lotus landing, measured 2026-12-28** (production build, localhost, integrated graphics, cold shader cache). The final build, on battery: first bud frame 1.8 to 2.5s; opening 42 to 54 frames a second on average, worst at 1440, with 100 to 280ms hitches in the first 2s while stage two compiles; dive 55 to 59 at 1280 and below, 41 to 43 at 1440. Earlier builds on mains had a bud at 1.0 to 1.3s and a dive at 54 to 60; the final build has not been timed on mains. Against `main`, side by side on battery: first 3D frame median 3.3s before, 2.5s after. JS sizes and Lighthouse were not re-measured.
+**The lotus landing, measured 2026-12-28/29** (production build, integrated graphics, cold shader cache, on battery, busy laptop). Opening 37 to 53 frames a second on average, lowest at 1440, with 150 to 500ms hitches while stage two compiles; dive 42 to 59 (59 at 390, 42 to 47 at 1440). The gold holds at least 90% of the view for about 0.35 to 0.43s at a steady 0.26 stops a second (0.85 to 0.97s before). Compiling the mirror and the gold after the first frame brought the bud about 0.4s sooner and cost about 5 frames a second during the opening. JS sizes and Lighthouse were not re-measured.
 
 ## Deferred: letter ornaments (revisit after launch)
 The letter-ornament and hero-flourish stroke-draws (flourish 900ms, then each letter ornament 600ms with a 120ms stagger, between the name and the portrait; section-title ornaments drawn once on enter) are shelved. They are not in any phase. Spec kept in `Design.md`.

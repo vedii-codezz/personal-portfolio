@@ -46,7 +46,7 @@
 
 ## Readability (V2 Phase 01, 2026-12-10)
 - No texture or line art directly behind body text; over the pond, text gets its patch of `bg` (see "The pond").
-- Body text never fades with the scroll: entrance animations only, once. One exception (2026-12-28): the landing and Selected Work opener text step aside while the dive's gold fills the view.
+- Body text never fades with the scroll: entrance animations only, once. One exception (2026-12-28): the landing text steps aside as the dive starts, just before the gold, and the Selected Work opener while the gold fills the view.
 - Body text 4.5:1 or better in both themes, enforced by `npm run lint`.
 - Dev markers ("TODO: ask Vedii", "draft from README, confirm") render only in `npm run dev`; production builds never show them (checked on the built HTML).
 
