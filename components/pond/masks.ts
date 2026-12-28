@@ -72,6 +72,7 @@ export function drawName(h1: HTMLElement): Name | undefined {
   g.scale(dpr, dpr);
   g.font = font;
   g.fillStyle = "white";
-  for (const l of lines) g.fillText(text.data.slice(l.from, l.to), l.rect.left - x, l.rect.top - y + g.measureText("x").fontBoundingBoxAscent);
+  // the browser puts each baseline on a whole pixel
+  for (const l of lines) g.fillText(text.data.slice(l.from, l.to), l.rect.left - x, Math.round((l.rect.top + g.measureText("x").fontBoundingBoxAscent) * dpr) / dpr - y);
   return { mask: canvas.transferToImageBitmap(), x: x - pin.left, y: y - pin.top, w, h };
 }

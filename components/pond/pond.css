@@ -48,8 +48,10 @@
 /* The name: centred and at its final size from the first paint, with or without the 3D */
 .pond h1.pond-name {
   margin-inline: auto;
-  font-size: min(13.5vw, 21.7svh);
+  font-size: min(12.3vw, 19.8svh);
+  font-size: round(down, min(12.3vw, 19.8svh), 1px);
   line-height: 0.95;
+  line-height: round(0.95em, 2px); /* even: centring it by half its height stays on a whole pixel */
   text-align: center;
   white-space: nowrap;
 }
@@ -57,7 +59,9 @@
   .pond h1.pond-name {
     width: min-content;
     font-size: min(21.5vw, 12svh);
+    font-size: round(down, min(21.5vw, 12svh), 1px);
     line-height: 0.86;
+    line-height: round(0.86em, 2px);
     white-space: normal;
   }
 }
@@ -166,6 +170,7 @@
     & .pond h1.pond-name {
       position: absolute;
       inset: 26svh 0 auto;
+      inset: round(26svh, 1px) 0 auto;
       translate: 0 -50%;
       margin-block: 0;
     }
@@ -185,6 +190,7 @@
       }
       & .pond h1.pond-name {
         inset: 17svh 0 auto;
+        inset: round(17svh, 1px) 0 auto;
       }
       & .pond-bud {
         inset: 46svh auto auto 50%;
@@ -292,6 +298,9 @@
     }
     & .pond .pond-work .pond-pin {
       opacity: calc(1 - var(--gold, 0));
+    }
+    & .pond :is(.pond-landing, .pond-work) .pond-pin:focus-within {
+      opacity: 1; /* never a focused link that can't be seen */
     }
     /* The name leaves as the dive starts (host.ts) */
     & .pond h1.pond-name {

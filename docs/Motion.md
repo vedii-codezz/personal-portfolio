@@ -14,11 +14,12 @@ One `three` scene on a fixed canvas behind the whole page (`components/pond/`). 
 **The opening (about 4s, `flight.ts`).** The name stands centred at its final size over a soft gold glow. One bud fades in from the glow, close up (0.7s); it opens petal by petal, outer layers first, with light from its centre (0.3 to 2.3s); the camera pulls back and the light reaches the water, the other lotuses and the horizon (1.8 to 3.7s); grains pour out of the flower and draw the alpona (2.5 to 4.2s).
 - If the rest of the scene isn't built by 1.8s, the clock eases to a wait and the lotus breathes until it is.
 - Scrolling runs the clock four times faster; the camera leaves for the dive as the opening arrives.
+- A background tab keeps its opening for when it is shown.
 - A theme or layout change, a direct link (`#story`), a restored scroll position and reduced motion all skip it.
 
 **Loading, two stages in one worker.** Stage one is the main lotus with its pad, stem, light and camera: no fonts, words or covers. Stage two is everything else, one small step per frame while the bud is on screen, with shaders compiled (for the screen and the water's mirror) before anything is shown.
 
-**Stalls.** If the worker says nothing for 12s while building (download, fonts, shader compile), or it fails, the page starts one retry with a new canvas and a new worker, then stays plain. `html[data-pond-error]` names the step.
+**Stalls.** If the worker says nothing for 12s while building (download, fonts, shader compile), or it fails, the page starts one retry with a new canvas and a new worker, then stays plain. A hung download of `host.ts` itself is not recovered by the retry (the browser hands back the same pending import): the page stays plain. `html[data-pond-error]` names the step.
 
 **The name** is the HTML `h1`. The 3D draws a copy at the same pixels (`masks.ts`) and takes over only when the canvas renders at the screen's full resolution; otherwise the HTML name stays.
 
@@ -123,7 +124,7 @@ Older measurements, for pages that no longer exist, are in `Memory.md` and in gi
 - Outside the scene, only `transform` and `opacity` animate (exceptions are named above).
 - No video or Lottie files.
 
-**The lotus landing, measured 2026-12-28** (production build, localhost, integrated graphics, cold shader cache). On mains: first bud frame 1.0 to 1.3s typical, up to 2.1s with the laptop busy (before this change the first 3D frame took 3.1 to 4.6s); dive 54 to 60 frames a second; opening about 60, with a few 80 to 150ms hitches in the first 1.5s while stage two compiles. On battery, side by side: before 3.3s median, after 2.5s; hitches up to 300ms. JS sizes and Lighthouse were not re-measured.
+**The lotus landing, measured 2026-12-28** (production build, localhost, integrated graphics, cold shader cache). The final build, on battery: first bud frame 1.8 to 2.5s; opening 42 to 54 frames a second on average, worst at 1440, with 100 to 280ms hitches in the first 2s while stage two compiles; dive 55 to 59 at 1280 and below, 41 to 43 at 1440. Earlier builds on mains had a bud at 1.0 to 1.3s and a dive at 54 to 60; the final build has not been timed on mains. Against `main`, side by side on battery: first 3D frame median 3.3s before, 2.5s after. JS sizes and Lighthouse were not re-measured.
 
 ## Deferred: letter ornaments (revisit after launch)
 The letter-ornament and hero-flourish stroke-draws (flourish 900ms, then each letter ornament 600ms with a 120ms stagger, between the name and the portrait; section-title ornaments drawn once on enter) are shelved. They are not in any phase. Spec kept in `Design.md`.

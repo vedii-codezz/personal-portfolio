@@ -211,7 +211,7 @@ function handle(msg: ToWorker) {
       if (run) {
         at = goal; // it was hidden: no need to show the way
         loop();
-      } else clock.skip(); // covered: the opening has been scrolled past
+      } else if (msg.covered) clock.skip(); // the opening has been scrolled past
   }
 }
 

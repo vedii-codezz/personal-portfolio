@@ -8,7 +8,7 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - **The missing 3D:** reproduced on the live site, 1 of 60 loads: the request for the worker's script never finished and raised no error, so the page waited for ever. Why the request hangs is not known, so this is **not called fixed**: the 12s limit and retry cover it. Tested with a simulated hang (once: 3D after about 19s; twice: plain page after about 25s).
 - **Choices made while building (check):** the landing and opener text fade out while the gold fills the view (an exception to a rule in `Rules.md`); the 3D name takes over only at full screen resolution, so most phones keep the HTML name.
 - **Measured:** `Motion.md`, "The lotus landing". 30 of 30 fresh local loads showed the 3D, both on mains and on battery.
-- **Open:** bud over 1.5s on battery and in busy runs; hitches while stage two compiles; live-site rate with this change unmeasured.
+- **Open:** bud over 1.5s on battery (mains not timed on the final build); opening 42 to 54fps on battery, with hitches while stage two compiles; a hung `host.ts` download falls back to the plain page without recovering; live-site rate with this change unmeasured.
 - **Not checked:** real phones, Safari, Firefox, a screen reader, Lighthouse.
 
 ## 2026-12-28: The pond, 7 of 7: switched on, old intro removed

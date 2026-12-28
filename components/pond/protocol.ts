@@ -18,7 +18,7 @@ export type ToWorker =
   | { type: "at"; t: number } // where the page is: one unit per stop
   | { type: "still"; still: boolean }
   | { type: "pointer"; x: number; y: number; on: boolean } // normalised device coordinates
-  | { type: "run"; run: boolean };
+  | { type: "run"; run: boolean; covered: boolean }; // covered: scrolled past; not just a hidden tab
 export type FromWorker =
   | { type: "step"; step: string } // still alive, and what it is doing now (the host's stall timer)
   | { type: "painted" } // a frame is on the canvas

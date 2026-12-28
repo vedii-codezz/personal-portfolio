@@ -95,7 +95,7 @@ Mixes are `color-mix(in srgb, …)`, so the numbers are exact. Text sits on soli
 ### Scale (base 16px; tokens in `app/globals.css`)
 | Token | Font | Size / line-height | Weight |
 |---|---|---|---|
-| The name | Instrument Serif | min(13.5vw, 21.7svh) / 0.95; narrow: min(21.5vw, 12svh) / 0.86. The same with and without 3D | 400 |
+| The name | Instrument Serif | min(12.3vw, 19.8svh) / 0.95; narrow: min(21.5vw, 12svh) / 0.86. The same with and without 3D | 400 |
 | Tagline | Instrument Serif italic | 1.72rem / 1.2 | 400 |
 | `text-label` | Lora, caps, tracked 0.14em | clamp(0.75rem, …, 0.875rem): 12 to 14px / 1.4 | 600 |
 | `text-hero` | Instrument Serif | clamp(3rem, 8vw, 6rem) / 1.0 | 400 (large numerals) |
@@ -156,7 +156,7 @@ Chosen by Vedii: the "pond" and "alpona" directions combined. The lotuses follow
 - **Garlands:** marigold balls in Gold with one plate per tool, `fg` with `bg` text; group plates in Gold with Maroon text.
 - **Layout over it:** desktop text stands bottom left and the scene fills the rest; on narrow screens the scene is above and the text below. Section padding is 7vw, 22 to 110px, in line with the header.
 - **Text patches:** a gradient of `bg` behind each text block, only as large as the text needs.
-- **The landing (2026-12-28):** the name centred and large (`min(13.5vw, 21.7svh)`, one line; two on narrow screens), label, tagline and actions bottom left. Where the lotus will be: a soft gold glow.
+- **The landing (2026-12-28):** the name centred and large (`min(12.3vw, 19.8svh)`, one line; two on narrow screens), label, tagline and actions bottom left. Where the lotus will be: a soft gold glow.
 - **Plain page (no 3D):** the name centred, over the glow with a one-stroke line lotus (`lotus.ts`) in `deco`.
 - **Rejected on the way:** a grain vine for My Story and four grain tiers for Tech Stack (Vedii: "i don't like this two screen").
 

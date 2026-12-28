@@ -79,7 +79,7 @@ export function mountPond(canvas: HTMLCanvasElement, copy: Copy, skip: boolean, 
   let frame = 0, timer = 0, shown = -1, running = true;
   function update() {
     frame = 0;
-    const t = stopAt(scrollY), run = !document.hidden && canvas.clientHeight > 0 && !(scrollY >= cover[0] && scrollY <= cover[1]);
+    const t = stopAt(scrollY), covered = scrollY >= cover[0] && scrollY <= cover[1], run = !document.hidden && canvas.clientHeight > 0 && !covered;
     h1.style.setProperty("--name", String(reduce.matches ? 1 : nameShown(t)));
     page.style.setProperty("--gold", String(reduce.matches ? 0 : gold(t)));
     page.style.setProperty("--left", String(reduce.matches ? 0 : left(t)));
@@ -95,7 +95,7 @@ export function mountPond(canvas: HTMLCanvasElement, copy: Copy, skip: boolean, 
         send({ type: "at", t: shown });
       }, first ? 0 : FADE);
     }
-    if (run !== running) send({ type: "run", run: (running = run) });
+    if (run !== running) send({ type: "run", run: (running = run), covered });
   }
   const soon = () => (frame ||= requestAnimationFrame(update));
 
