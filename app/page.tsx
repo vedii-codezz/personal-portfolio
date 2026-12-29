@@ -34,7 +34,7 @@ export default function Home() {
         <Stack />
         <Reach />
       </main>
-      <div className="relative bg-bg pt-10">
+      <div className="pond-foot relative bg-bg pt-10">
         <SiteFooter />
       </div>
     </div>
