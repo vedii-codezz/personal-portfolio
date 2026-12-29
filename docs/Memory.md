@@ -2,9 +2,25 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-29: 200 cold production loads to catch the missing 3D (no code changed)
+**Setup:** 1440x900, a fresh headless browser per load, one at a time, mains, 16 minutes.
+**Result:** 200 of 200 showed the 3D; no failed scripts, retries or `data-pond-error`. Page scripts had all arrived by 1.7s at worst; the 3D was on by 3.1s (median 1.6s).
+**Conclusion:** cause still unknown. The "12s timer gave up" idea is neither confirmed nor ruled out.
+**Next:** once PR #13 is live, a failure of that kind names itself.
+
+## 2026-12-29: the silent case is now marked (branch `pond-start`)
+**Change:** when the 12s timer in `pond-script.ts` gives up, it sets `data-pond-error="page scripts not started"`. Before, it left no trace.
+**Open:** why the 3D sometimes never starts on production.
+
+## 2026-12-29: PR #12 merged; the slow start of My Story (no code changed)
+**Merged and live:** PR #12 (new Aptly and Blub links, card renamed to Blub). The entries below that call it open are out of date.
+**1440x900, start of My Story, headless Chrome, Intel integrated graphics, mains:** 60fps on a quiet machine. About 9ms a frame with no frame cap (6.4ms with no 3D draws; the GPU timer gives grains 1.0ms, lotuses and stems 1.7ms, the rest 0.5ms). Quarter the pixels saves about 1ms. 12 busy CPU cores: still 60fps. Two more browsers drawing 3D: 53fps.
+**Conclusion:** the 36 to 45fps seen earlier is most likely other apps sharing the graphics chip; that exact figure was not reproduced.
+**Open:** check in a visible browser with other apps closed; the 2 production loads without 3D.
+
 ## 2026-12-29: 60 cold loads of production (after PR #10 and #11)
 **Setup:** mains power, but Chrome and the Claude desktop app open; 1440x900, 1280x720, 1024x700, 390x844, both themes.
-**3D:** 58 of 60; no retries, no script errors. The 2 without it (both 1440x900) never started a worker and recorded no error: cause unknown.
+**3D:** 58 of 60; no retries. (Page script errors were not checked: the test counted only its own failures.) The 2 without it (both 1440x900) never started a worker and had no `data-pond-error`: cause unknown.
 **First 3D frame:** median 2.14s, slowest 5.35s.
 **Frame rate (median, opening / dive):** 1440x900 37/40, 1280x720 45/46, 1024x700 50/51, 390x844 60/59.
 **Open:** reproduce the 2 failures; rerun timings with other apps closed.
