@@ -1,7 +1,7 @@
-// Everything under the water: stems, light shafts, the project covers, one lotus per story chapter, and the stack's plates.
+// Everything under the water: stems, light shafts, one lotus per story chapter, and the stack's plates.
 import {
   AdditiveBlending, CatmullRomCurve3, DoubleSide, Euler, ExtrudeGeometry, Group, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial,
-  NormalBlending, PlaneGeometry, Quaternion, ShaderMaterial, Shape, TubeGeometry, Vector3, type Texture,
+  NormalBlending, PlaneGeometry, Quaternion, ShaderMaterial, Shape, TubeGeometry, Vector3,
 } from "three";
 import { col, ss, type Ctx, type V3 } from "./kit";
 import { lotuses } from "./lotus";
@@ -42,32 +42,6 @@ export function shafts(dark: boolean, r: () => number) {
     group.add(m);
   }
   return { group, t };
-}
-
-/** Selected Work: the project covers, drifting behind Assay's balance. They arrive after the first frame. */
-export function covers(ctx: Ctx) {
-  const group = new Group();
-  const PLACES: V3[] = [[-1.95, -2.3, -4.4], [2, -2.2, -4.8], [-1.75, -4.35, -5], [2.1, -4.5, -5.2], [0.1, -5.9, -5.6]];
-  const TURNS = [0.22, -0.3, 0.05, 0.3, -0.35];
-  return {
-    group,
-    add(textures: Texture[]) {
-      textures.slice(0, PLACES.length).forEach((map, i) => {
-        const m = new Mesh(new PlaneGeometry(2.5, 1.5625, 24, 1), new MeshBasicMaterial({ map, side: DoubleSide })), p = m.geometry.attributes.position;
-        for (let j = 0; j < p.count; j++) p.setZ(j, -0.07 * p.getX(j) ** 2); // a gentle curve
-        const back = new Mesh(new PlaneGeometry(2.51, 1.62), new MeshBasicMaterial({ color: col("gold") }));
-        back.position.z = -0.13;
-        m.position.set(...PLACES[i]);
-        group.add(m.add(back));
-      });
-    },
-    update(time: number) {
-      group.children.forEach((m, i) => {
-        m.position.y = PLACES[i][1] + Math.sin(time * 0.5 + i * 2) * 0.035;
-        m.rotation.set(Math.sin(time * 0.4 + i) * 0.02, TURNS[i] + ctx.px * 0.08, 0);
-      });
-    },
-  };
 }
 
 /** My Story: one lotus per chapter on a single climbing stem, each further open than the last. */

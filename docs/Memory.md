@@ -2,6 +2,13 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-29: grain gallery, step 1 (branch `work-grains`, draft pull request, not merged)
+**Built:** Assay and Aptly form in grains over their HTML images in one pinned track (`--per` 150svh: 0.9 resting, 0.6 changing); the other three are plain cards below. Behaviour in `Motion.md`.
+**Changed from the approved plan:** one shared pinned track, not a section per project (with 0.6 screens to change, per-project pins would move the image mid-swap). The grain balance and floating covers are already gone; `WorkGallery.tsx`, its CSS and `SelectedWork.tsx` are unused and go in step 2.
+**Fit (all five, tried):** everything at 1440x900; Finora drops Stack at 1280x720; Aptly and Finora at 1024x700; at 390x844 Assay, Veyra, Luma drop Stack, Aptly and Finora also "What I built".
+**Measured (localhost, Intel integrated graphics, mains):** images line up within 1px at 4 sizes, 2 themes, DPR 1/1.5/2; Selected Work 60fps; landing and dive as `main` (dive 54 to 55 at 1440 on both); first 3D frame 0.87s on both; text at least 4.86:1.
+**Open:** Vedii picks Assay's picture (`cover.webp` or `valuation.webp`); no project has a status, so none shows; a real phone, Safari and Firefox not tried. `.next/cache/images` held the old Aptly cover locally (cleared); production was current.
+
 ## 2026-12-29: 200 cold production loads to catch the missing 3D (no code changed)
 **Setup:** 1440x900, a fresh headless browser per load, one at a time, mains, 16 minutes.
 **Result:** 200 of 200 showed the 3D; no failed scripts, retries or `data-pond-error`. Page scripts had all arrived by 1.7s at worst; the 3D was on by 3.1s (median 1.6s).

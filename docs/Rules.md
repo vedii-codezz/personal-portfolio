@@ -80,11 +80,13 @@
 - Keyboard pass and reduced-motion pass.
 - `docs/Memory.md` updated.
 
-## Selected Work gallery (V2 Phase 02)
+## Selected Work: the grain gallery (2026-12-29, replaces the V2 Phase 02 gallery)
 - Only real screenshots of public pages (no logins) or a labelled "Screenshot coming" placeholder. Never a made-up interface or cover. Exception (approved by Vedii 2026-12-28): Assay's app is not online, so its case study uses screenshots of the local app, on real data from a database copy, and its cover is its own 3D still. Images are WebP, under 120 KB, no metadata, with alt text and fixed dimensions; the first project's image is not lazy-loaded.
 - No screenshot may show a location.
-- The pinned layout is an enhancement of semantic HTML cards; with no JS, touch, small screens or reduced motion, the cards are the page. Actions (GitHub, Live) are always visible, never behind an animation or hover.
-- The active project is derived only from the scroll progress; chapter buttons and deep links scroll, they never set a separate state. No scroll hijacking, no forced snap.
+- Grains may take a screenshot's true colours (no light or tone mapping). Everything else stays on the palette.
+- The pinned layout is an enhancement of plain HTML cards; with no JS, no WebGL or reduced motion, the cards are the page. The HTML image is only ever hidden with opacity, and only while the grains own it.
+- Only the visible project's links can be clicked; they work during a change. No scroll hijacking, no forced snap.
+- Text is never shrunk or shortened to fit: Stack, then "What I built", go to the case study. "My contribution" always shows.
 - Case-study text comes only from the README or Vedii's fields; an unknown field shows nothing in production. Team work keeps its "What the team built" label; Luma's planned features stay labelled planned.
 - The case study is a native modal `<dialog>` (focus moves in, Escape closes, focus returns, background inert). This is the one exception to "no modals" in `Architecture.md`.
 

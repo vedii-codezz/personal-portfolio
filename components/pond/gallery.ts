@@ -1,0 +1,98 @@
+// The page's half of Selected Work in grains: which project is visible, how far one is into the next, where each picture
+// stands (for the grains), what text fits, and jumps that don't play the projects in between. Used by host.ts.
+import type { Box } from "./protocol";
+
+export function createGallery(signal: AbortSignal) {
+  const html = document.documentElement;
+  const gw = document.querySelector<HTMLElement>(".gw")!;
+  const items = [...gw.querySelectorAll<HTMLElement>(".gw-item")];
+  const chips = [...gw.querySelectorAll<HTMLAnchorElement>(".gw-chip")];
+  let marks: [number, number][] = [], top = 0, release = 0, active = -1;
+  const pinned = () => getComputedStyle(gw).display === "grid";
+  const pageTop = (el: Element) => el.getBoundingClientRect().top + scrollY;
+
+  /** Drops Stack, then "What I built", from a card too tall for the screen. The text is never shrunk. */
+  function fit(item: HTMLElement) {
+    const card = item.querySelector<HTMLElement>(".wg-card")!, info = item.querySelector<HTMLElement>(".wg-info")!;
+    delete card.dataset.cut;
+    for (const cut of ["1", "2"]) {
+      const last = info.lastElementChild as HTMLElement, pin = item.querySelector<HTMLElement>(".gw-pin")!;
+      if (last.getBoundingClientRect().bottom <= pin.getBoundingClientRect().bottom - 4) break;
+      card.dataset.cut = cut;
+    }
+  }
+
+  /** Re-reads the layout. Returns each picture's box in the pinned view (canvas pixels), or none if nothing is pinned. */
+  function measure(): Box[] {
+    if (!pinned()) {
+      active = -1;
+      marks = [];
+      items.forEach((item) => delete item.dataset.active);
+      return [];
+    }
+    top = pageTop(gw);
+    marks = items.flatMap((item, i): [number, number][] => [[pageTop(item.querySelector(".gw-from")!) - top, i], [pageTop(item.querySelector(".gw-to")!) - top, i]]);
+    release = marks[marks.length - 1]?.[0] ?? 0;
+    items.forEach(fit);
+    return items.map((item) => {
+      const img = item.querySelector(".wg-shot")!.getBoundingClientRect(), pin = item.querySelector(".gw-pin")!.getBoundingClientRect();
+      return { x: img.left - pin.left, y: img.top - pin.top, w: img.width, h: img.height };
+    });
+  }
+
+  /** s: which project, in between while one turns into the next. lift: how far the pinned view has left the screen. */
+  function at(y: number) {
+    if (!marks.length) return { s: 0, lift: 0 };
+    const d = y - top, i = marks.findIndex(([m]) => m > d);
+    let s = items.length - 1;
+    if (i === 0) s = 0;
+    else if (i > 0) {
+      const [[y0, a], [y1, b]] = [marks[i - 1], marks[i]];
+      s = a + ((b - a) * (d - y0)) / (y1 - y0);
+    }
+    const now = Math.round(s);
+    if (now !== active) {
+      active = now;
+      items.forEach((item, k) => item.toggleAttribute("data-active", k === now));
+    }
+    // past the track the plain cards are on screen: their number is lit by nothing
+    chips.forEach((c, k) => (k === now && d < release + innerHeight ? c.setAttribute("aria-current", "true") : c.removeAttribute("aria-current")));
+    return { s, lift: Math.max(0, d - release) };
+  }
+
+  /** ready: pictures the grains can draw. formed: the one they have finished drawing, or -1. */
+  function shot(ready: number[], formed: number) {
+    items.forEach((item, i) => {
+      item.toggleAttribute("data-grains", ready.includes(i));
+      item.toggleAttribute("data-formed", formed === i);
+    });
+  }
+
+  // A jump across the gallery is instant: a smooth scroll would play every project on the way.
+  document.addEventListener("click", (e) => {
+    const link = (e.target as Element).closest?.('a[href^="#"]');
+    const target = link && document.getElementById(link.getAttribute("href")!.slice(1));
+    if (!target || !pinned()) return;
+    const to = pageTop(target), [lo, hi] = [Math.min(to, scrollY), Math.max(to, scrollY)];
+    if (Math.min(hi, top + release) - Math.max(lo, top) < innerHeight * 0.5) return;
+    html.style.scrollBehavior = "auto";
+    setTimeout(() => (html.style.scrollBehavior = ""), 100);
+  }, { signal });
+
+  // A keyboard user is never on a link that can't be seen.
+  gw.addEventListener("focusin", (e) => {
+    const i = items.indexOf((e.target as Element).closest<HTMLElement>(".gw-item")!);
+    if (i < 0 || !marks.length || i === active) return;
+    scrollTo({ top: top + marks[i * 2][0], behavior: "instant" });
+  }, { signal });
+
+  signal.addEventListener("abort", () => {
+    items.forEach((item) => {
+      for (const a of ["data-active", "data-grains", "data-formed"]) item.removeAttribute(a);
+      delete item.querySelector<HTMLElement>(".wg-card")!.dataset.cut;
+    });
+    chips.forEach((c) => c.removeAttribute("aria-current"));
+  });
+
+  return { measure, at, shot, el: gw, /** page offset where the pinned view starts to leave */ end: () => top + release, pinned };
+}

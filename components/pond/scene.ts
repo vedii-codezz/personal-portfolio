@@ -2,17 +2,18 @@
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, DirectionalLight, Euler, Fog, Group, LinearFilter, Matrix4,
   NormalBlending, PerspectiveCamera, Plane, PlaneGeometry, Points, PointsMaterial, Quaternion, Raycaster, Scene, Sprite, SpriteMaterial, Vector3,
-  type Mesh, type Object3D, type Texture,
+  type Object3D, type Texture,
 } from "three";
 import { AROUND, createPads, LEAVES, TALL } from "./around";
-import { covers, plates, shafts, stem, stemMaterial, story } from "./depths";
+import { plates, shafts, stem, stemMaterial, story } from "./depths";
 import { gold, nameShown } from "./fade";
 import { createSpill, createVeil, flight, opening } from "./flight";
 import { createGrains, placeGrains } from "./grains";
 import { col, free, glowTexture, rail, rng, ss, type Ctx } from "./kit";
 import { lotuses } from "./lotus";
+import type { createPictures } from "./picture";
 import type { Name, Words } from "./protocol";
-import { alpona, balance, garlands, toran, writing } from "./shapes";
+import { alpona, garlands, toran, writing } from "./shapes";
 import { cameraStops, grainSpots, heart } from "./stage";
 import { createWater } from "./water";
 import { wordMesh } from "./words";
@@ -27,7 +28,7 @@ export const frame = () =>
   });
 
 /** The scene comes in two stages: the main lotus with its light and camera at once, everything else from grow(). */
-export function createPond(ctx: Ctx, environment: Texture) {
+export function createPond(ctx: Ctx, environment: Texture, pictures: ReturnType<typeof createPictures>) {
   const { renderer, dark, mobile } = ctx, r = rng(4), scene = new Scene(), cam = new PerspectiveCamera(36, 1, 0.05, 60), home = heart(mobile);
   const bg = col(dark ? "maroon" : "rose"), fog = new Fog(bg, 7, 21);
   scene.background = bg;
@@ -97,14 +98,14 @@ export function createPond(ctx: Ctx, environment: Texture) {
     tall.forEach(([x, y, z, s]) => stems.add(stem(green, x, z, 0.045 * s + 0.01, (r() - 0.5) * 2, y + 0.02)));
     if (!mobile) LEAVES.forEach(([x, z, , up]) => stems.add(stem(green, x, z, 0.017, (r() - 0.5) * 2.4, up + 0.015)));
     await pause("chapters");
-    const light = shafts(dark, r), shots = covers(ctx), blooms = story(ctx, green);
+    const light = shafts(dark, r), blooms = story(ctx, green);
     blooms.reset();
     await pause("garlands");
     const hung = garlands(words.stack.map((g) => g.items.length), mobile), tools = plates(ctx, hung, words.stack);
 
     await pause("grains");
     const spots = grainSpots(mobile);
-    const poses = [{ shape: alpona(), at: spots[0], swing: 0.08 }, { shape: balance(), at: spots[1], turn: 0.5, swing: 0.08 }];
+    const poses = [{ shape: alpona(), at: spots[0], swing: 0.08 }, { shape: alpona(), at: spots[1], turn: 0.5, swing: 0.08 }];
     for (const [i, d] of words.dates.entries()) {
       poses.push({ shape: mobile ? writing(d, 2.45, d.height > 420 ? 1.62 : 1) : writing(d, 4.2, 1.25), at: spots[2 + i], swing: 0.03 });
       await breathe();
@@ -115,21 +116,21 @@ export function createPond(ctx: Ctx, environment: Texture) {
     await pause("the lotus in the water");
     for (const part of [main.group, pad.mesh, core[2]]) await warm(part, "the lotus in the water");
     await warm(veil.mesh, "the gold", false);
-    const parts = [water.mesh, others.group, pads.mesh, haze, pollen, stems, light.group, shots.group, blooms.group, tools.group, grains.group];
+    const parts = [water.mesh, others.group, pads.mesh, haze, pollen, stems, light.group, blooms.group, tools.group, grains.group];
     for (const [i, part] of parts.entries()) {
       await pause(`shaders ${i}`);
       await warm(part, `part ${i}`, part !== grains.group); // the mirror never draws the grains
     }
     await pause("textures");
     renderer.initTexture(grains.texture);
-    return { parts, others, pads, stems, haze, pollen, light, shots, blooms, tools, grains };
+    return { parts, others, pads, stems, haze, pollen, light, blooms, tools, grains };
   }
   let rest: Awaited<ReturnType<typeof build>> | undefined, disposed = false;
 
   let go = rail(cam, cameraStops(ctx), ctx), bend = flight(ctx), named: Name | undefined, name: ReturnType<typeof wordMesh> | undefined;
   const ray = new Raycaster(), surface = new Plane(new Vector3(0, 1, 0), 0);
   const hit = new Vector3(), last = { x: 0, z: 0, at: -9 }, at = new Vector3(), lean = [0, 0];
-  let drawnOpen = -9, drawnLean = 0, drawnAt = 0, drawnPour = 0, textures: Texture[] = [];
+  let drawnOpen = -9, drawnLean = 0, drawnAt = 0, drawnPour = 0, share = 1;
 
   /** The name, parallel to the lens and exactly over the <h1>: it rides on the camera. Petals nearer than the flower may touch it. */
   function placeName() {
@@ -178,7 +179,7 @@ export function createPond(ctx: Ctx, environment: Texture) {
       if (disposed) return;
       scene.add(...built.parts);
       rest = built;
-      this.addCovers(textures).catch(() => {});
+      rest.grains.share(share);
     },
     get named() {
       return !!name;
@@ -186,15 +187,9 @@ export function createPond(ctx: Ctx, environment: Texture) {
     get grown() {
       return !!rest;
     },
-    async addCovers(all: Texture[]) {
-      textures = all;
-      if (!rest || !all.length || rest.shots.group.children.length) return;
-      const { shots } = rest;
-      for (const t of all) {
-        renderer.initTexture(t);
-        await frame();
-      }
-      if (!disposed && !shots.group.children.length) shots.add(all);
+    thin(part: number) {
+      share = part;
+      rest?.grains.share(part);
     },
     setName(next: Name) {
       if (name) {
@@ -255,7 +250,7 @@ export function createPond(ctx: Ctx, environment: Texture) {
         fog.far = far + 2 + (fog.far - far - 2) * k;
       }
       if (rest) {
-        const { others, pads, stems, haze, pollen, light, shots, blooms, tools, grains } = rest;
+        const { others, pads, stems, haze, pollen, light, blooms, tools, grains } = rest;
         // behind the close-up's fog while the bud is shut, or they float beside it with no water; they drift in with the pull back
         for (const g of [others.group, pads.mesh, stems]) g.position.z = -9 * (1 - ss(0, 0.6, o.pull));
         others.group.visible = above;
@@ -264,8 +259,6 @@ export function createPond(ctx: Ctx, environment: Texture) {
         if (blooms.group.visible) blooms.update(t, time);
         tools.group.visible = !above && t > 4.3;
         if (tools.group.visible) tools.update(t, time);
-        shots.group.visible = !above && t < 1.8;
-        shots.update(time);
         pads.mesh.visible = above || t < 1.8 || t > 5.4; // not behind the stack's heading
         if (pads.mesh.visible) pads.update(time);
         haze.visible = above && !mobile;
@@ -275,7 +268,7 @@ export function createPond(ctx: Ctx, environment: Texture) {
         light.t.value = time;
         pollen.position.y = Math.sin(time * 0.2) * 0.12 + (above ? 0 : (cam.position.y + 4.8) * 0.85);
         pollen.rotation.y = time * 0.012;
-        grains.update(t, time, o.pour, above ? ripple(time, o.pour) : null, fog);
+        grains.update(t, time, o.pour, above ? ripple(time, o.pour) : null, fog, pictures.frame(cam, ctx.w, ctx.h));
         water.mesh.visible = above || cam.position.y > -9;
         water.update(time, !above, o.pull);
         if (above && water.mesh.visible) water.reflect(scene, [cam, grains.group, veil.mesh, spill.sprite]);
@@ -286,7 +279,6 @@ export function createPond(ctx: Ctx, environment: Texture) {
     },
     dispose() {
       disposed = true;
-      rest?.shots.group.children.forEach((m) => (((m as Mesh).material as SpriteMaterial).map = null)); // the covers outlive the scene (theme change)
       free(scene);
       rest?.grains.dispose();
       water.dispose();

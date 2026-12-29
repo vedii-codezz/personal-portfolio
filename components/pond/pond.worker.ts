@@ -1,13 +1,15 @@
 // The only file that starts three. It runs in a Web Worker on an OffscreenCanvas (started by host.ts), so loading three,
 // building the scene, compiling shaders and drawing never block the page.
-import { CustomToneMapping, PCFShadowMap, PerspectiveCamera, Plane, Scene, SRGBColorSpace, Texture, Vector2, Vector3, WebGLRenderer, type WebGLRenderTarget } from "three";
+import { CustomToneMapping, PCFShadowMap, PerspectiveCamera, Plane, Scene, Vector2, Vector3, WebGLRenderer, type WebGLRenderTarget } from "three";
 import { HOLD } from "./flight";
+import { gridFor } from "./grains";
 import { clamp, col, setPalette, studio, type Ctx } from "./kit";
+import { createPictures, loadPicture } from "./picture";
 import type { FromWorker, Name, ToWorker, Words } from "./protocol";
 import { createPond, frame, task } from "./scene";
 
-const SLOW = 0.026; // average seconds per frame; above it, or when frames are often skipped, the resolution drops, twice at most
-const SCALES = [1, 0.8, 0.6];
+const SLOW = 0.026; // average seconds per frame; above it, or when frames are often skipped, a step down, three at most
+const STEPS = [[1, 1], [0.6, 1], [0.6, 0.8], [0.6, 0.6]]; // [share of the grains, resolution]: grains go first
 
 const scope = self as unknown as Worker;
 const send = (msg: FromWorker) => scope.postMessage(msg);
@@ -15,7 +17,8 @@ const say = (step: string) => send({ type: "step", step });
 say("loaded");
 
 let ctx: Ctx, pond: ReturnType<typeof createPond> | undefined, latest: typeof pond, light: WebGLRenderTarget | undefined;
-let covers: Texture[] = [], coverUrls: string[] = [], name: Name | undefined, named = false;
+const pictures = createPictures();
+let coverUrls: string[] = [], name: Name | undefined, named = false;
 let words: Promise<Words>, bring: ((w: Words) => void) | undefined;
 let dprWanted = 1, scale = 0, still = false, run = true, looping = false, job = 0;
 // Stops: -1 the closed bud, 0 the finished landing, then on. goal: where the page is. at: where the scene is. cap: as far
@@ -45,7 +48,9 @@ function init(canvas: OffscreenCanvas) {
 }
 
 function resize() {
-  ctx.dpr = dprWanted * SCALES[scale];
+  const [grains, sharp] = STEPS[scale];
+  ctx.dpr = dprWanted * sharp;
+  pond?.thin(grains);
   ctx.renderer.setPixelRatio(ctx.dpr);
   ctx.renderer.setSize(ctx.w, ctx.h, false);
   pond?.resize();
@@ -60,7 +65,7 @@ async function build() {
   say("light");
   light = studio(ctx.renderer, ctx.dark);
   ctx.renderer.setClearColor(col(ctx.dark ? "maroon" : "rose"), 1);
-  const next = (latest = createPond(ctx, light.texture)); // the name may arrive while it is still being built
+  const next = (latest = createPond(ctx, light.texture, pictures)); // the name may arrive while it is still being built
   if (name) next.setName(name);
   const show = () => {
     pond = next;
@@ -85,25 +90,26 @@ async function build() {
   if (me !== job) return;
   await next.grow(w, say, pond ? frame : task); // paced only while the bud is on screen
   if (me !== job) return;
-  next.addCovers(covers).catch(() => {});
   if (!pond) show();
   else if (still) draw(performance.now());
   send({ type: "ready" });
+  tell();
   settled = performance.now();
 }
 
-/** Selected Work's covers come after the first frame: nothing above needs them. */
+/** Selected Work's covers come after the pond is built, one at a time: nothing above needs them, and a failed one only
+    means that project shows its HTML image without grains. */
 async function loadCovers(urls: string[]) {
-  covers = await Promise.all(urls.map(async (url) => {
-    const image = await createImageBitmap(await (await fetch(url, { signal: AbortSignal.timeout(20000) })).blob(), { imageOrientation: "flipY", resizeWidth: 1024, resizeQuality: "high" });
-    const t = new Texture(image);
-    t.flipY = false;
-    t.colorSpace = SRGBColorSpace;
-    t.anisotropy = 8;
-    t.needsUpdate = true;
-    return t;
-  }));
-  await pond?.addCovers(covers);
+  for (const [i, url] of urls.entries()) {
+    try {
+      const picture = await loadPicture(url, ...gridFor(ctx));
+      ctx.renderer.initTexture(picture);
+      pictures.textures[i] = picture;
+      if (pond && (still || !run)) draw(performance.now());
+    } catch (e) {
+      console.warn(`pond: cover ${url}: ${e}`);
+    }
+  }
 }
 
 /** The name is handed to the canvas on the finished view, and only when the canvas is as sharp as the page. */
@@ -113,6 +119,7 @@ function draw(now: number) {
   if (!pond) return;
   const dt = last ? Math.min(0.1, (now - last) / 1000) : 0, time = (now - born) / 1000;
   last = now;
+  pictures.step(dt, at);
   if (still) {
     pond.draw(Math.max(0, Math.round(goal)), 2, 1, nameOn());
     return tell();
@@ -127,7 +134,7 @@ function draw(now: number) {
   const paint = () => pond!.draw(Math.max(0, at), time, clamp(at + 1), nameOn());
   paint();
   tell();
-  if (!pond.grown || now - settled < 1000 || scale === SCALES.length - 1 || !dt) return;
+  if (!pond.grown || now - settled < 1000 || scale === STEPS.length - 1 || !dt) return;
   if (times.push(dt) < 90) return;
   const mean = times.reduce((a, b) => a + b) / times.length, refresh = times.sort((a, b) => a - b)[9]; // the screen's own pace
   times.length = 0;
@@ -141,8 +148,10 @@ function draw(now: number) {
   }
 }
 
-/** Tells the page when the canvas starts or stops drawing the name. */
+/** Tells the page when the canvas starts or stops drawing the name, or what of the projects' pictures. */
 function tell() {
+  const news = pictures.news(at, !still && !!pond?.grown);
+  if (news) send({ type: "shot", ...news });
   if (named !== nameOn()) send({ type: "name", on: (named = nameOn()) });
 }
 
@@ -171,6 +180,7 @@ function handle(msg: ToWorker) {
       dprWanted = msg.view.dpr;
       if (msg.fresh && !bring) awaitWords();
       named = false;
+      pictures.forget();
       return build().then(() => {
         const urls = coverUrls;
         coverUrls = [];
@@ -194,8 +204,12 @@ function handle(msg: ToWorker) {
       resize();
       if (pond && (still || !run)) draw(performance.now());
       break;
+    case "boxes":
+      pictures.set(msg.boxes);
+      break;
     case "at":
       goal = msg.t;
+      pictures.goal(msg.s, msg.lift);
       if (!pond) at = goal;
       if (still && pond) {
         draw(performance.now());

@@ -1,0 +1,232 @@
+/* Selected Work in grains (docs/Motion.md). By default: plain stacked cards. While the pond runs, the featured cards share
+   one pinned track; gallery.ts marks the visible one (data-active) and what the grains own (data-grains, data-formed). */
+.gw-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1.5rem;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding: 4rem 1.5rem 0;
+}
+.gw-chip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: lining-nums tabular-nums;
+  &:hover {
+    color: var(--fg);
+  }
+  &[aria-current] {
+    background: var(--action);
+    color: var(--bg);
+  }
+}
+.gw-item {
+  position: relative;
+  & .gw-from {
+    position: absolute;
+    top: 0;
+  }
+}
+
+/* With reduced motion the pond is still a picture behind the page: the plain cards stand on the page's own colour. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-pond] .gw {
+    background: var(--bg);
+  }
+}
+
+@media (min-height: 34rem) and (prefers-reduced-motion: no-preference) {
+  html:is([data-pond="wait"], [data-pond="on"]) .pond .gw {
+    --per: 150svh; /* scroll per project: the one value to change */
+    --rest: calc(var(--per) * 0.6); /* reading */
+    --change: calc(var(--per) * 0.4); /* one picture into the next */
+    display: grid;
+    height: calc(100svh + var(--n) * var(--per) - var(--change));
+
+    & > * {
+      grid-area: 1 / 1;
+    }
+    /* a screen tall like the pins, so it leaves with them and never lies across a card on its way out */
+    & .gw-bar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      align-self: start;
+      align-content: start;
+      width: 100%;
+      height: 100svh;
+      padding-block: 3.25rem 0;
+      pointer-events: none;
+      & a {
+        pointer-events: auto;
+      }
+      /* the page's own colour behind the heading and the numbers, fading into the scene */
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        z-index: -1;
+        height: 8.5rem;
+        background: linear-gradient(var(--bg) 6.25rem, transparent);
+      }
+      & h2 {
+        flex: 1;
+        font-size: var(--text-h3);
+      }
+    }
+    & .gw-item {
+      position: static;
+      pointer-events: none;
+    }
+    & .gw-from,
+    & .gw-to {
+      position: absolute;
+      top: calc(var(--i) * var(--per));
+      height: 1px;
+      scroll-margin-top: 0;
+    }
+    & .gw-to {
+      top: calc(var(--i) * var(--per) + var(--rest));
+    }
+    /* every pin is in the same grid cell, so they all stick and leave together: nothing moves during a change */
+    & .gw-item {
+      display: grid;
+      position: relative;
+    }
+    & .gw-pin {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      padding-block: 6.5rem 1rem;
+      opacity: calc(1 - var(--gold, 0));
+    }
+    & .gw-pin > div {
+      height: 100%;
+    }
+    & .wg-card {
+      height: 100%;
+      grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
+      grid-template-rows: minmax(0, 1fr);
+      gap: 3rem;
+      padding-block: 0;
+      border: 0;
+    }
+    & .wg-media {
+      grid-column: auto;
+      align-self: center;
+    }
+    & .wg-info {
+      position: relative;
+      isolation: isolate;
+      grid-column: auto;
+      align-self: center;
+      max-height: 100%;
+      gap: 0.6rem;
+      opacity: 0;
+      transition: opacity 200ms ease-out;
+      /* the page's own background behind the text, fading into the scene */
+      &::before {
+        content: "";
+        position: absolute;
+        inset: -2rem -1.5rem -2rem -2.5rem;
+        z-index: -1;
+        background: var(--bg);
+        mask-image: linear-gradient(transparent, var(--bg) 2rem, var(--bg) calc(100% - 2rem), transparent), linear-gradient(90deg, transparent, var(--bg) 2.5rem, var(--bg) calc(100% - 1.5rem), transparent);
+        mask-composite: intersect;
+        opacity: 0.93;
+      }
+      & > * {
+        flex-shrink: 0; /* or a tight card squashes the title instead of dropping a row */
+      }
+      & h3 {
+        font-size: 2.25rem;
+      }
+      & dl {
+        margin-top: 0;
+      }
+    }
+    & [data-part="unpinned"],
+    & [data-cut] [data-part="stack"],
+    & [data-cut="2"] [data-part="built"] {
+      display: none;
+    }
+    & .wg-frame {
+      opacity: 0;
+    }
+    & [data-active] {
+      pointer-events: auto;
+      & .wg-info {
+        opacity: 1;
+      }
+      & .wg-frame {
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 800px), (max-aspect-ratio: 1/1) {
+      & .gw-bar {
+        justify-content: space-between;
+        &::before {
+          height: 6.75rem;
+          background: linear-gradient(var(--bg) 6rem, transparent);
+        }
+        & h2 {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+        }
+      }
+      & .gw-skip {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      & .gw-pin {
+        padding-block: 6.75rem 0.5rem;
+      }
+      & .wg-card {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+      & .wg-media {
+        align-self: stretch;
+      }
+      & .wg-info {
+        flex: 1;
+        min-height: 0;
+        align-self: stretch;
+        justify-content: flex-start;
+        gap: 0.4rem;
+        &::before {
+          inset: -0.75rem -1.5rem -0.5rem;
+          mask-image: linear-gradient(transparent, var(--bg) 0.75rem);
+        }
+        & h3 {
+          font-size: 2rem;
+        }
+      }
+    }
+  }
+  /* What the grains own is hidden by opacity alone (still there for screen readers). The transitions live only on these
+     two states, so when the 3D stops the picture is back at once. */
+  html[data-pond="on"] .pond .gw [data-grains] .wg-frame {
+    opacity: 0;
+    transition: opacity 150ms linear;
+  }
+  html[data-pond="on"] .pond .gw [data-active][data-grains][data-formed] .wg-frame {
+    opacity: 1;
+    transition: opacity 400ms linear;
+  }
+}

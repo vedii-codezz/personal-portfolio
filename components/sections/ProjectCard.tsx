@@ -10,24 +10,35 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * One project as plain HTML: the stacked card (fallback). WorkGallery restyles the same markup into the
  * pinned stage (globals.css, ".wg"). Real screenshot or an honest placeholder, never a made-up interface.
  */
-export function ProjectCard({ project, index }: { project: Project; index: number }) {
+export function ProjectCard({ project, index, stage = false }: { project: Project; index: number; stage?: boolean }) {
   const n = index + 1;
   const titleId = `work-${n}-title`;
   const outcome = project.oneLine ?? project.tagline;
   const team = project.teamOrSolo && (project.teamOrSolo === "team" ? "Team project" : "Solo project");
-  const rows: [string, Field][] = [
-    ["Problem", project.problem],
-    [project.builtLabel, project.built],
-    ["My contribution", project.contribution],
-    ["Stack", project.stack],
-  ];
+  // stage (the grain gallery): contribution first, and the links after the text. `keep` marks what its pinned view leaves out first.
+  const problem: [string, Field, string?] = ["Problem", project.problem, "unpinned"];
+  const built: [string, Field, string?] = [project.builtLabel, project.built, "built"];
+  const contribution: [string, Field, string?] = ["My contribution", project.contribution];
+  const stack: [string, Field, string?] = ["Stack", project.stack, "stack"];
+  const rows = stage ? [contribution, built, stack, problem] : [problem, built, contribution, stack];
   // Results only when there is a real one (Vedii, V2 Phase 02).
-  if (project.result) rows.push(["Results", project.result]);
+  if (project.result) rows.push(["Results", project.result, "unpinned"]);
   let i = 0; // stagger order of the info items in the pinned transition
   const stagger = () => ({ "--i": i++ }) as React.CSSProperties;
 
+  const links = (
+  <div className="wg-in flex flex-wrap gap-3" style={{ "--i": 0 } as React.CSSProperties}>
+    <Button href={project.github} variant="secondary">
+      GitHub<span className="sr-only">: {project.title}</span>
+    </Button>
+    <Button href={project.live}>
+      {project.liveLabel ?? "Live"}<span className="sr-only">: {project.title}</span>
+    </Button>
+  </div>
+  );
+
   return (
-    <article id={`work-${n}`} aria-labelledby={titleId} className="wg-card grid gap-8 border-t border-line py-12 md:py-16 lg:grid-cols-12 lg:gap-12">
+    <article id={stage ? undefined : `work-${n}`} aria-labelledby={titleId} className="wg-card grid gap-8 border-t border-line py-12 md:py-16 lg:grid-cols-12 lg:gap-12">
       <figure className="wg-media lg:col-span-7">
         <div className="wg-frame overflow-hidden rounded-md border border-line">
           <div className="wg-shot aspect-[16/10] bg-surface">
@@ -89,18 +100,11 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
           {team && <span>{team}</span>}
           {project.status && <Tag>{project.status === "shipped" ? "Shipped" : "Prototype"}</Tag>}
         </div>
-        <div className="wg-in flex flex-wrap gap-3" style={stagger()}>
-          <Button href={project.github} variant="secondary">
-            GitHub<span className="sr-only">: {project.title}</span>
-          </Button>
-          <Button href={project.live}>
-            {project.liveLabel ?? "Live"}<span className="sr-only">: {project.title}</span>
-          </Button>
-        </div>
+        {!stage && links}
         <dl className="mt-2 space-y-3 text-[1.0625rem] leading-relaxed">
-          {rows.map(([label, field]) =>
+          {rows.map(([label, field, part]) =>
             field || !isProd ? (
-              <div key={label} className="wg-in wg-row" style={stagger()}>
+              <div key={label} className="wg-in wg-row" data-part={part} style={stagger()}>
                 <dt className="inline font-semibold text-fg">{label}: </dt>
                 <dd className="inline text-muted">
                   <FieldText field={field} />
@@ -109,6 +113,7 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
             ) : null,
           )}
         </dl>
+        {stage && links}
         <div className="wg-in" style={stagger()}>
           {/* Opens the native modal with no JS where `command` is supported; WorkGallery covers the rest. */}
           <button
