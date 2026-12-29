@@ -78,12 +78,12 @@ export function createGrains(ctx: Ctx, poses: Pose[], data: Float32Array) {
         float wide=length(pR),tall=length(pD),px=wide/pw,air=0.;vec3 X=pR/wide,Y=pD/tall,at;flatn=smoothstep(.5,1.,pic);
         if(i<cells){
           uv=(vec2(float(i%cols),float(i/cols))+.5)/grid;
-          float w=length(vec2(uv.x,(1.-uv.y)*.625))/1.179,h=smoothstep(w*.5,w*.5+.5,clamp((pm-.04)/.92,0.,1.));
-          air=smoothstep(0.,.4,h)*(1.-smoothstep(.6,1.,h));
+          float w=length(vec2(uv.x,(1.-uv.y)*.625))/1.179,h=smoothstep(w*.25,w*.25+.75,clamp((pm-.04)/.92,0.,1.));
+          air=smoothstep(0.,.3,h)*(1.-smoothstep(.7,1.,h));
           vec2 p2=uv;
           if(air>0.){ // the swirl is worked out only while a grain is in it
             vec2 o2=uv-.5;float phi=atan(o2.y,o2.x),rho=min(length(o2)*1.414,1.),inner=step(rho,.6);
-            float R=mix(.97,.56,inner)*(.45+.55*pow(abs(cos(phi*4.+inner*1.5708)),.6))*(.86+.14*fract(rho*7.)),an2=phi+(h-.5)*2.4;
+            float R=mix(.97,.56,inner)*(.45+.55*pow(abs(cos(phi*4.+inner*1.5708)),.6))*(.6+.4*(inner>.5?rho/.6:(rho-.6)/.4)),an2=phi+(h-.5)*2.4;
             p2=mix(uv,.5+vec2(cos(an2),sin(an2))*R*.48,air);
           }
           at=pO+pR*p2.x+pD*p2.y+pN*air*.002;

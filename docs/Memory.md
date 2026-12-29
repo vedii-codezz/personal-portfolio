@@ -7,7 +7,8 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 **Frame:** a thin line, even scallops, a five-petal lotus at each corner, spaced by index (the old one was placed by a float hash, which clumped).
 **Change:** a curved sweep through a two-ringed lotus swirl, inside the picture's box, a function of scroll alone (reverses exactly; a jump back runs it backwards).
 **Text:** "What I built" always shows: Stack goes, then the short version (`builtShort`, Aptly's in Vedii's words), then a smaller picture; a screen still too short gets plain stacked cards (390x664 does; 390x740 pins). Finora's short version is proposed, not committed. Assay keeps `cover.webp`.
-**Measured:** 1x 60fps in Work, dive 52 to 59 (`main` 51 to 57). 2x: 60fps in Work after the automatic steps; 1440x900 reached step 2 (fewer grains, resolution 0.8) in 3 of 4 dives, `main` in 1 of 4. Text at least 4.99:1; images line up within 1px. Frame rates were taken on battery.
+**Short phones:** 390x664 is about what a common iPhone shows in Safari with its bars, and the pin is sized in `svh`, so many phones probably get plain cards and no grain gallery. Vedii to decide.
+**Measured:** 1x: 60fps in Work, dive 52 to 59 (`main` 51 to 58). 2x: 60fps in Work after the automatic steps. 2x dive on a quiet machine: 1440x900 44 to 48 (`main` 46 to 48), 1280x720 47 to 49 (`main` 46 to 49); 1440x900 reached step 2 (fewer grains, resolution 0.8) in 3 of 4 dives, `main` in 1 of 4. After the last swirl tuning the machine was busier and both builds read lower (1440 dive 35 to 39, `main` 38 to 40; 1280 41 to 43, `main` 44 to 49). Text at least 4.99:1; images line up within 1px.
 **Open:** Finora's short text; whether plain cards on very short phones is acceptable; real phone, Safari, Firefox not tried.
 
 ## 2026-12-29: grain gallery, step 1 (branch `work-grains`, draft pull request, not merged)
