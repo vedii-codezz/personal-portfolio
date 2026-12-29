@@ -143,29 +143,29 @@ export const projects: Project[] = [
       text: "Explainable opportunity intelligence: not just whether you fit, but why.",
       draft: true,
     },
-    github: "https://github.com/vedii-codezz/aptly",
-    live: "https://aptly-chi.vercel.app/",
+    github: "https://github.com/vedii-codezz/aptly-next",
+    live: "https://aptly-eligibilitychecker.vercel.app/",
     problem: {
       text: "Job and internship tools give a single “match score” without showing the evidence behind it.",
       draft: true,
     },
     built: {
-      text: "A system that compares a profile and resume with an opportunity’s requirements. Gemini interprets the text; a deterministic TypeScript engine decides eligibility and shows the evidence, gaps, strategy and ATS risks.",
+      text: "A system that compares a profile and resume with an opportunity’s requirements. Gemini reads only the job posting, and a deterministic parser reads the resume; a deterministic TypeScript engine decides eligibility and shows the evidence, gaps, ATS risks and resume fixes.",
       draft: true,
     },
     builtLabel: "What I built",
     contribution: { text: "Solo build." },
     stack: {
-      text: "Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Google Gemini API, Zod, Zustand, pdf-parse, Mammoth, Vercel.",
+      text: "Next.js, React, TypeScript, Tailwind CSS, Motion, GSAP, Google Gemini API, Zod, pdf-parse, Mammoth, Vercel.",
       draft: true,
     },
     result: null,
     decisions: {
-      text: "Gemini only interprets messy language; a deterministic TypeScript engine decides eligibility, so mandatory rules give the same answer every time. Missing evidence stays UNKNOWN instead of becoming FAILED.",
+      text: "Gemini only reads the job posting; a deterministic TypeScript engine decides eligibility, so mandatory rules give the same answer every time. Missing evidence stays UNKNOWN instead of becoming FAILED.",
       draft: true,
     },
     architecture: {
-      text: "Unstructured input → Gemini → structured JSON → Zod validation → normalization → deterministic core → evidence and decision → explainable report. Opportunity links are validated, fetched, extracted, structured and reviewed before analysis, with private-address and redirect checks.",
+      text: "Job posting → Gemini → structured JSON → Zod validation → user review, and resume → deterministic parser → user confirms details; then deterministic core → evidence and decision → explainable report. Opportunity links are validated, fetched, extracted, structured and reviewed before analysis, with private-address and redirect checks.",
       draft: true,
     },
     limitations: {
@@ -180,8 +180,8 @@ export const projects: Project[] = [
     cover: {
       desktop: "/projects/aptly/cover.webp",
       mobile: "/projects/aptly/mobile.webp",
-      alt: "Aptly’s live landing page on desktop: the headline “Can I actually apply?” with Start analysis and Try demo buttons, above eligibility, evidence and strategy notes.",
-      mobileAlt: "Aptly’s landing page on a phone: the same headline and Start analysis button.",
+      alt: "Aptly’s live landing page on desktop: the headline “No mysterious percentages.” beside a struck-through 78%, with Check my resume and Scroll a sample report buttons.",
+      mobileAlt: "Aptly’s landing page on a phone: the same headline and buttons above the struck-through 78%.",
     },
     demo: null,
   },
@@ -362,6 +362,6 @@ export const funProject = {
   slug: "pengu",
   title: "Pengu",
   line: "A virtual pet that lives on a webpage.",
-  github: "https://github.com/vedii-codezz/virtual-pet-pengu",
-  live: "https://pengu-three-omega.vercel.app/",
+  github: "https://github.com/vedii-codezz/blub",
+  live: "https://blub-pengu.vercel.app/",
 };

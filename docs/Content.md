@@ -75,15 +75,15 @@ Facts from Vedii, checked against the Assay repo (README, docs) and the app on a
 ### 02. Aptly
 - **Area:** TODO: ask Vedii
 - **Tagline:** Explainable opportunity intelligence: not just whether you fit, but why. (draft from README, confirm)
-- **GitHub:** https://github.com/vedii-codezz/aptly
-- **Live:** https://aptly-chi.vercel.app/
+- **GitHub:** https://github.com/vedii-codezz/aptly-next
+- **Live:** https://aptly-eligibilitychecker.vercel.app/
 - **Problem:** Job and internship tools give a single "match score" without showing the evidence behind it. (draft from README, confirm)
-- **What I built:** A system that compares a profile and resume with an opportunity's requirements. Gemini interprets the text, and a deterministic TypeScript engine decides eligibility and shows the evidence, gaps, strategy and ATS risks. (draft from README, confirm)
+- **What I built:** A system that compares a profile and resume with an opportunity's requirements. Gemini reads only the job posting, and a deterministic parser reads the resume; a deterministic TypeScript engine decides eligibility and shows the evidence, gaps, ATS risks and resume fixes. (draft from README, confirm)
 - **My contribution:** Solo build. (Vedii, 2026-12-28)
-- **Stack:** Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Google Gemini API, Zod, Zustand, pdf-parse, Mammoth, Vercel. (draft from README, confirm)
+- **Stack:** Next.js, React, TypeScript, Tailwind CSS, Motion, GSAP, Google Gemini API, Zod, pdf-parse, Mammoth, Vercel. (draft from README, confirm)
 - **Result:** TODO: ask Vedii
-- **Technical decisions:** Gemini only interprets messy language; a deterministic TypeScript engine decides eligibility, so mandatory rules give the same answer every time. Missing evidence stays UNKNOWN instead of becoming FAILED. (draft from README, confirm)
-- **Architecture:** Unstructured input → Gemini → structured JSON → Zod validation → normalization → deterministic core → evidence and decision → explainable report. Opportunity links are validated, fetched, extracted, structured and reviewed before analysis, with private-address and redirect checks. (draft from README, confirm)
+- **Technical decisions:** Gemini only reads the job posting; a deterministic TypeScript engine decides eligibility, so mandatory rules give the same answer every time. Missing evidence stays UNKNOWN instead of becoming FAILED. (draft from README, confirm)
+- **Architecture:** Job posting → Gemini → structured JSON → Zod validation → user review, and resume → deterministic parser → user confirms details; then deterministic core → evidence and decision → explainable report. Opportunity links are validated, fetched, extracted, structured and reviewed before analysis, with private-address and redirect checks. (draft from README, confirm)
 - **Limitations:** Dynamic or blocked job pages may need the description pasted in; universal website support is not claimed. It does not predict recruiter decisions or hiring chances. (draft from README, confirm)
 
 ### 03. Veyra
@@ -151,9 +151,9 @@ Facts from Vedii, checked against the Assay repo (README, docs) and the app on a
 ### Pengu
 - **Line:** A virtual pet that lives on a webpage.
 - **More copy:** TODO: ask Vedii (optional one-liner)
-- **GitHub:** https://github.com/vedii-codezz/virtual-pet-pengu
-- **Live:** https://pengu-three-omega.vercel.app/
-- **Miniature:** a real screenshot of the live page as a static poster (`public/projects/pengu/poster.webp`, 480×300, 1.6 KB, captured 2026-12-10, no metadata; alt "Pengu, a small blocky penguin, standing on its dark page"). "Meet Pengu" loads the real pet from its live URL in a sandboxed iframe (the site allows framing; checked 2026-12-10: no X-Frame-Options or frame-ancestors).
+- **GitHub:** https://github.com/vedii-codezz/blub
+- **Live:** https://blub-pengu.vercel.app/
+- **Miniature:** a real screenshot of the live page as a static poster (`public/projects/pengu/poster.webp`, 480×300, 15 KB, captured 2026-12-29, no metadata; alt "Pengu, a round black and white penguin, standing on snow among small trees, with care buttons below"). "Meet Pengu" loads the real pet from its live URL in a sandboxed iframe, taller (3:4) than the poster so the game's panel and buttons don't cover the pet (no X-Frame-Options or frame-ancestors; checked 2026-12-29). The new version calls itself "Blub"; the card keeps "Pengu" (Vedii, 2026-12-29).
 
 ## My Story
 Three chapters, forward in time, each a stop in the pond (since 2026-12-28): grains write a short date (2025, July 2026, Sept 2026) and the full date stands in the text. No clicks needed. There is no separate Certificates section: certificates are plain links inside their chapter.

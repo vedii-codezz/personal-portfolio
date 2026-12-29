@@ -4,11 +4,11 @@ import Image from "next/image";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 
-const POSTER_ALT = "Pengu, a small blocky penguin, standing on its dark page";
+const POSTER_ALT = "Pengu, a round black and white penguin, standing on snow among small trees, with care buttons below";
 
 /**
  * Pengu miniature: a real poster until "Meet Pengu" (or a tap on the poster), then the live pet in a sandboxed
- * iframe (its site allows framing, checked 2026-12-10). Nothing loads or moves before that.
+ * iframe (its site allows framing, checked 2026-12-29). Nothing loads or moves before that.
  */
 export function PenguMini({ live }: { live: string }) {
   const [on, setOn] = useState(false);
@@ -23,7 +23,7 @@ export function PenguMini({ live }: { live: string }) {
           sandbox="allow-scripts allow-same-origin"
           referrerPolicy="no-referrer"
           loading="lazy"
-          className="block aspect-[16/10] w-full"
+          className="block aspect-[3/4] w-full" // taller than the poster: the game's panel and buttons covered the pet at 16:10
         />
       ) : (
         // the tap target for touch; keyboard and screen readers use the button below
