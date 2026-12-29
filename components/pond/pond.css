@@ -11,6 +11,11 @@
     padding-inline: clamp(1.375rem, 7vw, 6.875rem); /* in line with .pond-pin */
   }
 }
+/* Over the landing the header is not a bar: a fade of the page colour keeps the menu readable over the lotuses */
+html[data-landing] .pond .site-header {
+  background: linear-gradient(color-mix(in srgb, var(--bg) 85%, transparent) 30%, transparent);
+  border-color: transparent;
+}
 .pond-canvas {
   position: fixed;
   inset: 0;

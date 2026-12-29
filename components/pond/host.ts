@@ -43,6 +43,7 @@ export function mountPond(canvas: HTMLCanvasElement, copy: Copy, again: () => bo
     worker.onmessage = worker.onerror = null;
     delete html.dataset.words;
     delete html.dataset.name;
+    delete html.dataset.landing;
     h1.style.removeProperty("--name");
     page.style.removeProperty("--gold");
     page.style.removeProperty("--left");
@@ -84,6 +85,7 @@ export function mountPond(canvas: HTMLCanvasElement, copy: Copy, again: () => bo
     h1.style.setProperty("--name", String(reduce.matches ? 1 : nameShown(t)));
     page.style.setProperty("--gold", String(reduce.matches ? 0 : gold(t)));
     page.style.setProperty("--left", String(reduce.matches ? 0 : left(t)));
+    html.toggleAttribute("data-landing", t < 0.02); // the header stays clear until the dive starts (pond.css)
     if (!reduce.matches) send({ type: "at", t });
     else if (Math.max(0, Math.round(t)) !== shown) {
       // A still per stop: fade out, redraw, fade in.
