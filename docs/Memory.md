@@ -6,7 +6,9 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 **Built:** Assay and Aptly form in grains over their HTML images in one pinned track (`--per` 150svh: 0.9 resting, 0.6 changing); the other three are plain cards below. Behaviour in `Motion.md`.
 **Changed from the approved plan:** one shared pinned track, not a section per project (with 0.6 screens to change, per-project pins would move the image mid-swap). The grain balance and floating covers are already gone; `WorkGallery.tsx`, its CSS and `SelectedWork.tsx` are unused and go in step 2.
 **Fit (all five, tried):** everything at 1440x900; Finora drops Stack at 1280x720; Aptly and Finora at 1024x700; at 390x844 Assay, Veyra, Luma drop Stack, Aptly and Finora also "What I built".
-**Measured (localhost, Intel integrated graphics, mains):** images line up within 1px at 4 sizes, 2 themes, DPR 1/1.5/2; Selected Work 60fps; landing and dive as `main` (dive 54 to 55 at 1440 on both); first 3D frame 0.87s on both; text at least 4.86:1.
+**Measured (localhost, Intel integrated graphics, mains):** images line up within 1px at 4 sizes, 2 themes, DPR 1/1.5/2; Selected Work 60fps at 1x and 2x; first 3D frame 0.87s, same as `main`; text at least 4.86:1.
+**Quality steps (same on `main` in the opening and dive):** none at 1x, at 1024 2x (once in one of two runs) or at 390 2x. 1280 2x: fewer grains (step 1) by Selected Work. 1440 2x: step 2 (fewer grains, resolution 0.8), after the opening (41 to 46fps) and dive (42 to 49fps). Dive fps: 1x 52 to 60, 2x 44 to 58; `main` 50 to 58 and 42 to 55.
+**Fixed after review:** giving up the 3D kept Assay on screen whatever the reader was on (`.gw-from` added to `pondOff`); the heading's patch swept across the picture on the way in (the bar now fades in at the pin, `--enter`).
 **Open:** Vedii picks Assay's picture (`cover.webp` or `valuation.webp`); no project has a status, so none shows; a real phone, Safari and Firefox not tried. `.next/cache/images` held the old Aptly cover locally (cleared); production was current.
 
 ## 2026-12-29: 200 cold production loads to catch the missing 3D (no code changed)

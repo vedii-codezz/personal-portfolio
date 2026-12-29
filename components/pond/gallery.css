@@ -65,6 +65,10 @@
       max-width: none; /* the whole width, so its patch has no side edges */
       padding: 3.25rem max(1.5rem, calc((100% - var(--container-page)) / 2 + 1.5rem)) 0;
       pointer-events: none;
+      opacity: var(--enter, 1); /* in as the track reaches its pin, so its patch never sweeps across a picture (host.ts) */
+      &:focus-within {
+        opacity: 1;
+      }
       & a {
         pointer-events: auto;
       }

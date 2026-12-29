@@ -1,7 +1,7 @@
 // The page's side of the pond: it owns the canvas, draws the words with the page's fonts, and tells pond.worker.ts where
 // the page is. State on html[data-pond]: "wait" (set before paint by pond-script.ts) -> "on" once the 3D is drawn, back to
 // "wait" while it is redrawn (theme change), "off" if it can't run. The page's words hide only while it is "on".
-import { gold, left, nameShown } from "./fade";
+import { gold, left, nameShown, ss } from "./fade";
 import { createGallery } from "./gallery";
 import { drawName, drawWords, family, loadFont } from "./masks";
 import type { FromWorker, Group, ToWorker, View } from "./protocol";
@@ -49,6 +49,7 @@ export function mountPond(canvas: HTMLCanvasElement, copy: Copy, again: () => bo
     h1.style.removeProperty("--name");
     page.style.removeProperty("--gold");
     page.style.removeProperty("--left");
+    page.style.removeProperty("--enter");
     clearTimeout(stall);
     clearTimeout(timer);
     cancelAnimationFrame(frame);
@@ -91,6 +92,7 @@ export function mountPond(canvas: HTMLCanvasElement, copy: Copy, again: () => bo
     h1.style.setProperty("--name", String(reduce.matches ? 1 : nameShown(t)));
     page.style.setProperty("--gold", String(reduce.matches ? 0 : gold(t)));
     page.style.setProperty("--left", String(reduce.matches ? 0 : left(t)));
+    page.style.setProperty("--enter", String(reduce.matches ? 1 : ss(0.93, 1, t)));
     html.toggleAttribute("data-landing", t < 0.02); // the header stays clear until the dive starts (pond.css)
     if (!reduce.matches) send({ type: "at", t, s, lift });
     else if (Math.max(0, Math.round(t)) !== shown) {
