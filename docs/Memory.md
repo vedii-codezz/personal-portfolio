@@ -2,6 +2,13 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-29: 60 cold loads of production (after PR #10 and #11)
+**Setup:** mains power, but Chrome and the Claude desktop app open; 1440x900, 1280x720, 1024x700, 390x844, both themes.
+**3D:** 58 of 60; no retries, no script errors. The 2 without it (both 1440x900) never started a worker and recorded no error: cause unknown.
+**First 3D frame:** median 2.14s, slowest 5.35s.
+**Frame rate (median, opening / dive):** 1440x900 37/40, 1280x720 45/46, 1024x700 50/51, 390x844 60/59.
+**Open:** reproduce the 2 failures; rerun timings with other apps closed.
+
 ## 2026-12-29: new versions of Aptly and Pengu (branch `project-links`, pull request open, not merged)
 **Merged earlier today:** PR #10 and PR #11 are in `main` and live.
 **Changes:** new GitHub and live links for both; Aptly's `built`, stack, decisions and architecture corrected against the `aptly-next` code (still drafts to confirm); new screenshots, alt text and Pengu poster. The running pet's iframe is now 3:4, because at 16:10 the game's panel and buttons hid the penguin. Sandbox unchanged. "Used in" lines unchanged.
