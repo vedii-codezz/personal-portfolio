@@ -203,6 +203,15 @@ Vedii asked for 3D across the page and a stronger landing, picked the "pond" and
   - Lighthouse mobile ×3: accessibility, best practices and SEO 100, CLS under 0.05, performance compared with the live page.
 - **Not covered here:** a real phone, Safari and Firefox. Vedii checks the live site on a phone afterwards.
 
+## The lotus landing: one continuous 3D opening (approved by Vedii 2026-12-28)
+Changes only the landing and the dive into Selected Work.
+- **Tasks:** the name centred and at its final size from the first paint; a gold glow in place of the ring; a bud that opens petal by petal, a pull back to the water, grains pouring out of the flower (about 4s); petals that lean to the pointer; a dive through the gold centre; two-stage loading; a stall timer with one clean retry.
+- **Rules:** as for the pond. Scrolling hurries the opening and is never locked; theme changes and direct links don't replay it; reduced motion gets the finished still.
+- **Done when:** lint and build pass with no console errors; first bud frame under 1.5s from a cold cache (report before and after); about 60 frames a second (report dips); 30 fresh loads; 1440, 1280, 1024 and 390px in both themes, reduced motion, fast scroll, scrolling back, theme change, direct link; frame strips checked by eye. Pull request, no merge.
+
+## Scroll-triggered opening and rounder petals (asked by Vedii 2026-12-29, same branch and pull request)
+- **Tasks:** the opening driven by scroll, not a clock, on a taller landing; a "Scroll" cue; broad rounded petal tips on every lotus; the plain page if the 3D code hasn't started after 12s; fewer grains over the lotus on phones.
+
 ## Phase 7: Deploy (launch checks run with Phase 6; the custom domain and final smoke test wait for Vedii)
 - **Goal:** Live on Vercel.
 - **Tasks:**

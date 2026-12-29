@@ -35,7 +35,7 @@
 - Budgets are in `Motion.md`.
 
 ## The pond (2026-12-28, the only WebGL on the site)
-- **The page comes first.** It is complete and readable before, without and after the 3D: no JS, no WebGL, a weak device, a failed download. A word is handed to the 3D only once a frame has been drawn, and handed back if the 3D stops. The swap never shifts the layout.
+- **The page comes first.** It is complete and readable before, without and after the 3D: no JS, no WebGL, a weak device, a failed download. Anything the 3D waits on has a time limit, with one clean retry. A word is handed to the 3D only once a frame has been drawn, and handed back if the 3D stops. The swap never shifts the layout.
 - **Every word stays HTML.** The name is the `<h1>` and the tools are a real list, also while the 3D draws them.
 - **One scene, one worker, one loop.** three.js runs in a Web Worker on an OffscreenCanvas, loaded lazily, never in first-load JS. It stops while covered, hidden or in a background tab. Budgets are in `Motion.md`.
 - **Made in code.** No model files, textures, environment maps or loaders. The only images it loads are the project covers.
@@ -46,7 +46,7 @@
 
 ## Readability (V2 Phase 01, 2026-12-10)
 - No texture or line art directly behind body text; over the pond, text gets its patch of `bg` (see "The pond").
-- Body text never fades with the scroll: entrance animations only, once.
+- Body text never fades with the scroll: entrance animations only, once. One exception (2026-12-28): the landing text stays through the opening and steps aside as the dive starts, just before the gold, and the Selected Work opener while the gold fills the view.
 - Body text 4.5:1 or better in both themes, enforced by `npm run lint`.
 - Dev markers ("TODO: ask Vedii", "draft from README, confirm") render only in `npm run dev`; production builds never show them (checked on the built HTML).
 

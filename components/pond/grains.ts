@@ -13,28 +13,40 @@ const AWAY = new Vector3(99, 0, 99);
 export type Pose = { shape: Shape; at: V3; turn?: number; swing?: number };
 
 const cache = new WeakMap<object, Float32Array>(); // by the words they write: the same in both themes, and slow to build
+const rowsFor = (ctx: Ctx) => (ctx.mobile ? 96 : 224);
 
-export function createGrains(ctx: Ctx, poses: Pose[], key: object) {
-  const { dark } = ctx, group = new Group(), bg = col(dark ? "maroon" : "rose");
-  const rows = ctx.mobile ? 96 : 224, n = W * rows, shapes = poses.length;
-  let data = cache.get(key);
-  if (!data) {
-    data = new Float32Array(n * shapes * 4);
-    for (let s = 0; s < shapes; s++) {
-      const r = rng(21 + s);
-      for (let i = 0; i < n; i++) data.set(poses[s].shape(r), (s * n + i) * 4);
+/** Every grain's place in every shape, worked out a few milliseconds at a time (`pause` lets a frame be drawn). */
+export async function placeGrains(ctx: Ctx, poses: Pose[], key: object, pause: () => Promise<unknown>) {
+  const rows = rowsFor(ctx), n = W * rows, done = cache.get(key);
+  if (done) return done;
+  const data = new Float32Array(n * poses.length * 4);
+  let since = performance.now();
+  for (let s = 0; s < poses.length; s++) {
+    const r = rng(21 + s);
+    for (let i = 0; i < n; i++) {
+      data.set(poses[s].shape(r), (s * n + i) * 4);
+      if (i % 256 === 0 && performance.now() - since > 8) {
+        await pause();
+        since = performance.now();
+      }
     }
-    cache.set(key, data);
   }
+  cache.set(key, data);
+  return data;
+}
+
+export function createGrains(ctx: Ctx, poses: Pose[], data: Float32Array) {
+  const { dark } = ctx, group = new Group(), bg = col(dark ? "maroon" : "rose");
+  const rows = rowsFor(ctx), n = W * rows, shapes = poses.length;
   const tex = new DataTexture(data, W, rows * shapes, RGBAFormat, FloatType);
   tex.needsUpdate = true;
   const u = {
     P: { value: tex }, A: { value: 0 }, B: { value: 0 }, m: { value: 0 }, pour: { value: 0 }, t: { value: 0 }, turn: { value: 0 },
-    oA: { value: new Vector3() }, oB: { value: new Vector3() }, fogA: { value: 7 }, fogB: { value: 21 }, ptr: { value: AWAY.clone() },
+    thin: { value: 0 }, oA: { value: new Vector3() }, oB: { value: new Vector3() }, fogA: { value: 7 }, fogB: { value: 21 }, ptr: { value: AWAY.clone() },
     body: { value: dark ? col("rose") : col("maroon", "rust", 0.2) }, acc: { value: dark ? col("gold") : col("rust", "gold", 0.3) },
     bg: { value: bg }, dk: { value: dark ? 1 : 0 },
   };
-  const lib = `precision highp float;uniform sampler2D P;uniform float A,B,m,pour,t,turn;uniform vec3 ptr,oA,oB;varying vec3 vN;varying float vT,vR,vY;varying vec3 vW;
+  const lib = `precision highp float;uniform sampler2D P;uniform float A,B,m,pour,t,turn,thin;uniform vec3 ptr,oA,oB;varying vec3 vN;varying float vT,vR,vY;varying vec3 vW;
     float h1(float n){return fract(sin(n)*43758.5453);}
     vec4 at(float s,int i){return texelFetch(P,ivec2(i%${W},i/${W}+int(s)*${rows}),0);}
     mat3 rot(vec3 a,float g){float c=cos(g),s=sin(g),o=1.-c;return mat3(o*a.x*a.x+c,o*a.x*a.y+a.z*s,o*a.z*a.x-a.y*s,o*a.x*a.y-a.z*s,o*a.y*a.y+c,o*a.y*a.z+a.x*s,o*a.z*a.x+a.y*s,o*a.y*a.z-a.x*s,o*a.z*a.z+c);}
@@ -42,11 +54,11 @@ export function createGrains(ctx: Ctx, poses: Pose[], key: object) {
       float d=length(a.xz)/2.7;float p=clamp((pour*1.5-d*.8-r*.3)/.4,0.,1.);
       float g=smoothstep(r*.45,r*.45+.55,m)*(A<.5?p:1.);fly=sin(g*3.14159);
       vec3 c=mix(a.xyz,b.xyz,g);float an=fly*(1.6+q*2.4);float cs=cos(an),sn=sin(an);c.xz=mat2(cs,sn,-sn,cs)*c.xz*(1.+fly*.35*(q-.2));c.y+=fly*(.35+.95*q);c+=fly*.14*sin(vec3(1.7,2.3,1.9)*(c.zxy*2.+t*.4)+q*6.);
-      if(A<.5){float f=(1.-p)*(1.-g);c.y+=f*(1.-p)*(2.2+r*2.);c.xz+=f*.25*vec2(cos(k),sin(k));fly=max(fly,f);}
+      if(A<.5){float f=(1.-p)*(1.-g);c.xz*=1.-f;c.y+=f*.4+sin(f*3.14159)*(.35+.8*r)*(1.-g);c.xz+=sin(f*3.14159)*.2*vec2(cos(k),sin(k));fly=max(fly,f);} // out of the flower's heart, in an arc
       float ct=cos(turn),st=sin(turn);c.xz=mat2(ct,st,-st,ct)*c.xz;c+=mix(oA,oB,g);if(fly<.001)c.y+=.006*sin(t*.9+c.x*2.+c.z*1.7);
       vec2 e=c.xz-ptr.xz;float l=length(e)+1e-3,w=exp(-l*l*9.)*(1.-fly)*exp(-abs(c.y)*2.);c.xz+=e/l*w*.16;c.y+=w*.16*q;
       tint=mix(a.w,b.w,step(.5,g));if(p<=0.&&A<.5)c.y=-50.;return c;}`;
-  const place = `int i=gl_InstanceID;float tint,fly,k=float(i);vec3 c=grain(i,tint,fly);vec3 ax=normalize(vec3(h1(k)-.5,(h1(k+.3)-.5)*3.,h1(k+.7)-.5));mat3 o=rot(ax,h1(k*.7)*6.28+fly*7.);float s=.7+.6*h1(k*3.3);`;
+  const place = `int i=gl_InstanceID;float tint,fly,k=float(i);vec3 c=grain(i,tint,fly);vec3 ax=normalize(vec3(h1(k)-.5,(h1(k+.3)-.5)*3.,h1(k+.7)-.5));mat3 o=rot(ax,h1(k*.7)*6.28+fly*7.);float s=.7+.6*h1(k*3.3);s*=1.-thin*step(A,.5)*max(smoothstep(0.,.2,fly),smoothstep(0.,.15,m)*(1.-smoothstep(.75,1.,m)))*(h1(k*9.1)<.6?1.:.45);`;
   const size = ctx.mobile ? 0.0145 : 0.0115;
   const instanced = (one: BufferGeometry) => {
     const g = new InstancedBufferGeometry();
@@ -84,7 +96,7 @@ export function createGrains(ctx: Ctx, poses: Pose[], key: object) {
   group.add(grains, shadows);
 
   return {
-    group,
+    group, texture: tex,
     /** intro: 0 to 1, the first pour. pointer: where it touches the water, or null. */
     update(t: number, time: number, intro: number, pointer: Vector3 | null, fog: { near: number; far: number }) {
       const i = Math.min(shapes - 2, Math.floor(clamp(t, 0, shapes - 1))), a = poses[i], b = poses[i + 1], k = ss(0.12, 0.85, t - i);
@@ -94,6 +106,7 @@ export function createGrains(ctx: Ctx, poses: Pose[], key: object) {
       u.oA.value.fromArray(a.at);
       u.oB.value.fromArray(b.at);
       u.pour.value = intro;
+      u.thin.value = ctx.mobile && t < 1 ? (dark ? 0.8 : 1) : 0; // on a phone the swarm (pour and dive) would hide the lotus
       u.t.value = time;
       const between = (x = 0, y = 0) => x + (y - x) * k;
       u.turn.value = Math.sin(time * 0.12) * between(a.swing, b.swing) + between(a.turn, b.turn);

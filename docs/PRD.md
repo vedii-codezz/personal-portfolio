@@ -27,7 +27,7 @@ A single-page personal portfolio for Bedantika Mondal (Vedii), a creative develo
 
 ## Sections (v1)
 One page, in this order, linked from the sticky header, over one 3D pond that the scroll travels through (`Motion.md`). A thin scroll-progress line runs along the top. There is no loading page.
-1. **Landing**: "Bedantika Mondal" standing on the water behind a lotus while rice grains pour an alpona; the label, the tagline, one line about the work, and the actions (Explore my work, Get in touch).
+1. **Landing**: "Bedantika Mondal", centred and large from the first paint, over a lotus that opens from a bud as the camera pulls back and rice grains pour an alpona out of it; the label, the tagline, one line about the work, and the actions (Explore my work, Get in touch).
 2. **Selected Work**: opens on Assay's balance made of grains, then 5 projects, in order Assay, Aptly, Veyra, Luma, Finora, as a pinned gallery on desktop (real screenshot beside title, outcome, contribution and GitHub/Live; scroll switches projects; chapter buttons; a case-study panel) and as stacked cards on mobile, touch and reduced motion.
 3. **The Creative Lab**: Chroma Lab, Itera and Pengu as cards with real miniatures (a palette generator, a sorting example, the real pet on request) and GitHub/Live links.
 4. **My Story**: 3 chapters. Grains write each date beside a lotus that is further open each time. The portrait is in the first.

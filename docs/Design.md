@@ -95,7 +95,7 @@ Mixes are `color-mix(in srgb, …)`, so the numbers are exact. Text sits on soli
 ### Scale (base 16px; tokens in `app/globals.css`)
 | Token | Font | Size / line-height | Weight |
 |---|---|---|---|
-| The name | Instrument Serif | as wide as the scene allows in 3D; clamp(3.4rem, 9vw, 7.5rem) / 0.95 on the plain page | 400 |
+| The name | Instrument Serif | min(12.3vw, 19.8svh) / 0.95; narrow: min(21.5vw, 12svh) / 0.86. The same with and without 3D | 400 |
 | Tagline | Instrument Serif italic | 1.72rem / 1.2 | 400 |
 | `text-label` | Lora, caps, tracked 0.14em | clamp(0.75rem, …, 0.875rem): 12 to 14px / 1.4 | 600 |
 | `text-hero` | Instrument Serif | clamp(3rem, 8vw, 6rem) / 1.0 | 400 (large numerals) |
@@ -141,7 +141,7 @@ Keep or delete after the body font is confirmed: TODO: ask Vedii.
 - **Small labels (eyebrows):** `muted`, never `accent` (too little contrast at 16px).
 - **Section divider:** none; the scene carries the eye from section to section.
 - **Theme toggle:** sun/moon icon button in the nav, 44px target, `fg` icon, `accent` focus ring.
-- **Navigation (V2 Phase 01):** sticky. Left: a compact geometric lotus mark (three petals on a base line, `deco`, 28px; a link to the top, labelled "Bedantika Mondal, back to top"). Right: Work, Story, Stack, Contact and the theme toggle. The current section's link gets `aria-current="true"` and a 2px `accent` underline 6px below the text (IntersectionObserver). At the top of the page the bar has no fill or border; after 8px of scroll it gets a solid `bg` fill and a `line` border (no blur, no glass). No hamburger: the four links and the toggle fit down to 360px. Focus: the site-wide 2px `accent` outline.
+- **Navigation (V2 Phase 01):** sticky. Left: a compact geometric lotus mark (three petals on a base line, `deco`, 28px; a link to the top, labelled "Bedantika Mondal, back to top"). Right: Work, Story, Stack, Contact and the theme toggle. The current section's link gets `aria-current="true"` and a 2px `accent` underline 6px below the text (IntersectionObserver). At the top of the page the bar has no fill or border; after 8px of scroll it gets a solid `bg` fill and a `line` border (no blur, no glass). Over the pond's landing it stays clear until the dive starts, with only a soft fade of `bg` behind the menu (`pond.css`). No hamburger: the four links and the toggle fit down to 360px. Focus: the site-wide 2px `accent` outline.
 
 ## Imagery
 - Portrait: natural light, no filters, never altered. It stands in My Story's first chapter.
@@ -156,7 +156,9 @@ Chosen by Vedii: the "pond" and "alpona" directions combined. The lotuses follow
 - **Garlands:** marigold balls in Gold with one plate per tool, `fg` with `bg` text; group plates in Gold with Maroon text.
 - **Layout over it:** desktop text stands bottom left and the scene fills the rest; on narrow screens the scene is above and the text below. Section padding is 7vw, 22 to 110px, in line with the header.
 - **Text patches:** a gradient of `bg` behind each text block, only as large as the text needs.
-- **Plain page (no 3D):** the same text in one column, with a faint alpona ring beside the name on wide screens.
+- **The name's face:** its letters are cut from Instrument Serif and inlined in `pond.css` ("Name Serif"), so it is never drawn in a fallback font. Redo the cut if the name changes.
+- **The landing (2026-12-28):** the name centred and large (`min(12.3vw, 19.8svh)`, one line; two on narrow screens), label, tagline and actions bottom left, over a soft patch of the page colour sized from the text itself. Where the lotus will be: a soft gold glow; then a closed bud that opens as the visitor scrolls, with a small "Scroll" cue (label size, `muted`) at the bottom. The open petals have broad, rounded tips; the bud keeps a gentle point.
+- **Plain page (no 3D):** the name centred, over the glow with a one-stroke line lotus (`lotus.ts`) in `deco`.
 - **Rejected on the way:** a grain vine for My Story and four grain tiers for Tech Stack (Vedii: "i don't like this two screen").
 
 ## Open design questions

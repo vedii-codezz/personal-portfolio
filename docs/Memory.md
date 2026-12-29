@@ -2,6 +2,24 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-28: Fixes from Vedii's recording of the preview (PR #10)
+- **Slow start:** on the recorded preview the biggest slice was compiling the bud's shaders (about 1.1s of a 2.75s median to the first frame), then downloading the worker's code. The bud now compiles only its screen shaders, together. The download chain is unchanged.
+- **Name flash:** its letters are inlined as a 1.8KB font (`pond.css`), cut with `pyftsubset` (fonttools, from a throwaway environment; not a project dependency).
+- **Bud:** a smooth closed shell as a morph target; stamens grow as it opens; petals open per layer, not one by one. The open flower is unchanged.
+- **Dive:** gold narrowed to `t` 0.40 to 0.60, with petals and grains in it. More of the grains re-forming into the balance is now seen, which is busy on a phone.
+- **Intro text:** its patch is sized from the text, so it holds on short screens such as 960x600.
+- **Host chunk:** `host.ts` is now a static import of `Pond.tsx`. Its own download was where the slowest preview runs waited, and it hung once with no way to retry.
+- **Hard edges:** separate branch from `main`.
+
+## 2026-12-28: The lotus landing (branch `lotus-landing`, pull request open, not merged)
+- **Decisions (Vedii):** one continuous 3D opening; the name large and centred; new canvas and worker on retry; a time limit on shader compiles too; numbers reported as they are, the opening not cut to hit a target.
+- **Built:** see `Motion.md`, "The pond". Also removed the unused images in `tmp/` (their own commit).
+- **The missing 3D:** reproduced on the live site, 1 of 60 loads: the request for the worker's script never finished and raised no error, so the page waited for ever. Why the request hangs is not known, so this is **not called fixed**: the 12s limit and retry cover it. Tested with a simulated hang (once: 3D after about 19s; twice: plain page after about 25s).
+- **Choices made while building (check):** the landing and opener text fade out while the gold fills the view (an exception to a rule in `Rules.md`); the 3D name takes over only at full screen resolution, so most phones keep the HTML name.
+- **Measured:** `Motion.md`, "The lotus landing". 30 of 30 fresh local loads showed the 3D, both on mains and on battery.
+- **Open:** bud over 1.5s on battery (mains not timed on the final build); opening 42 to 54fps on battery, with hitches while stage two compiles; a hung `host.ts` download falls back to the plain page without recovering; live-site rate with this change unmeasured.
+- **Not checked:** real phones, Safari, Firefox, a screen reader, Lighthouse.
+
 ## 2026-12-28: Soft ends on the pond's text patches (branch `pond-soft-edges`)
 - **Problem:** the patches behind the text ended solid at the edge of their pinned screen, so they sliced the lotus and alpona as a section slid away.
 - **Fix (`pond.css`):** bottom patches carry on below the screen and fade there; top ones fade in under the header; the footer has a short fade above it on wide screens, and the Creative Lab cover one below it.
@@ -48,6 +66,9 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 - **Decision (Vedii):** pond and alpona combined, Instrument Serif for the name and headings (Lora stays for body text), lotuses inspired by Vedii's reference pictures but made in code. Rejected on the way: a grain vine for My Story and four grain tiers for Tech Stack ("i don't like this two screen").
 - **How:** seven pull requests behind a build-time switch, each merged once its checks pass (Vedii). Scope, rules and checks: `Phases.md`, "The pond".
 - **Changes the earlier rules on:** 3D only on the loading page, no constant motion, no decoration behind text, the five-step pearl sequence. They are rewritten in pull request 7, when it goes live.
+
+## 2026-12-28: PR #1 merged and live
+- Merged `assay-case-study` into `main` with a merge commit (`ca08afe`) after Vedii checked the preview on a phone. The production site shows Assay as 01, Finora as 05 and no Nikot-e-Metro (checked in Chromium at 1440×900).
 
 ## 2026-12-28: Main branch renamed from `master` to `main`
 - **Decision (Vedii):** renamed on GitHub and locally; README and LAUNCH updated. Older entries keep the old name.
@@ -815,3 +836,17 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 **Changes:** `content/work.ts` (entry, optional `liveLabel` and `study`), `ProjectCard` (study sections and captioned images; sticky dialog heading for all projects), `SelectedWork` (label), `WorkGallery` (count comes from the project list), `globals.css` (pin 350vh → 420vh), `public/projects/assay/`, docs. Existing `#work-N` links shift by one.
 **Checked:** lint, build; pinned at 1440×900, 1280×720, 1024×700; 390×844 in both themes with reduced motion (dialog scrolls by keyboard, Escape returns focus). Toast figures matched the app on a database copy. Not checked: real phones, Safari, Firefox, screen reader.
 **Open questions:** why Marqeta was left out of the Toast average (with it, the value would be lower); Assay category, role and status are empty.
+
+## 2026-12-29: scroll-driven opening and rounder petals (branch `lotus-landing`, PR #10, not merged)
+**Decisions (Vedii):** the opening follows the scroll instead of playing; rounder petal tips on every lotus; plain page if the 3D code hasn't started after 12s; fewer grains over the lotus on phones. Earlier merge instruction withdrawn.
+**Changes:** stop -1 to 0 is the opening (`flight.ts` `opening()`, the clock is gone); `.pond-open` marker and `--open` length; `window.pondOff` in `pond-script.ts` (one way to the plain page, also used by `host.ts`); separate petal outlines for open and bud; other lotuses, pads and stems wait in the fog while the bud is shut; grains thinned on narrow screens.
+**Also:** the worker's own download now stalls out after 5.5s (was 12s), so a hung one reaches the plain page in about 12s; on a very slow link a working download could be cut off. Jumps past the dive skip the catch-up pace.
+**Open:** thin blades where inner petals cut through each other near the centre (flattening the cup made it worse; fixing it means re-posing the layers). Header turns solid at first scroll, over the finished view.
+**Fixed:** a comment added on 2026-12-28 had swallowed the line that tints the backs of petals (commit 83d571f).
+**Not checked:** real phones and touch, Safari, Firefox, screen reader, keyboard, Lighthouse.
+
+## 2026-12-29 (later): header, preview check, trial merge (PR #10, not merged)
+**Changes:** the header stays clear over the landing until the dive (a soft fade behind the menu; menu contrast measured at 6.7:1 or better).
+**HTML name on some loads:** expected. When frames run slow at the finished view (seen only at 1440x900, on battery), the worker drops the canvas to 80% and hands the name back to the `h1`, which sits on the same pixels.
+**Trial merge with #11:** conflicts in `pond.css` (keep this branch's `.pond-intro` patch over #11's landing patch) and this file (keep both entries). The merged copy passed lint and build; landing, My Story and Contact looked right. Not pushed.
+**Open:** time 30 loads plugged in with other apps closed.

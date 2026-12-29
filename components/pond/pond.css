@@ -11,6 +11,11 @@
     padding-inline: clamp(1.375rem, 7vw, 6.875rem); /* in line with .pond-pin */
   }
 }
+/* Over the landing the header is not a bar: a fade of the page colour keeps the menu readable over the lotuses */
+html[data-landing] .pond .site-header {
+  background: linear-gradient(color-mix(in srgb, var(--bg) 85%, transparent) 30%, transparent);
+  border-color: transparent;
+}
 .pond-canvas {
   position: fixed;
   inset: 0;
@@ -28,6 +33,10 @@
 [data-pond="on"] .pond-canvas > canvas:not(.pond-away) {
   opacity: 1;
 }
+/* the first appearance: the bud comes out of the glow */
+[data-pond="on"]:not([data-words]) .pond-canvas > canvas {
+  transition-duration: 700ms;
+}
 
 /* The plain page */
 .pond-pin {
@@ -41,23 +50,57 @@
   font-size: 1.125rem;
   line-height: 1.6;
 }
-.pond h1 {
-  margin-bottom: 0.3em;
-  font-size: clamp(3.4rem, 9vw, 7.5rem);
+/* Just the letters of the name, inline, so it is never drawn in a fallback font first. Cut from Instrument Serif (OFL):
+   pyftsubset <the latin woff2 next/font builds> --text="Bedantika Mondal" --flavor=woff2. Redo it if the name changes. */
+@font-face {
+  font-family: "Name Serif";
+  font-display: block; /* it is in this file: there is nothing to wait for */
+  src: url(data:font/woff2;base64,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) format("woff2");
+}
+/* The name: centred and at its final size from the first paint, with or without the 3D */
+.pond h1.pond-name {
+  margin-inline: auto;
+  font-family: "Name Serif", var(--font-heading);
+  font-size: min(12.3vw, 19.8svh);
+  font-size: round(down, min(12.3vw, 19.8svh), 1px);
   line-height: 0.95;
+  line-height: round(0.95em, 2px); /* even: centring it by half its height stays on a whole pixel */
+  text-align: center;
+  white-space: nowrap;
 }
-.pond-ring {
-  position: absolute;
-  top: 50%;
-  right: 4%;
-  z-index: -1;
-  width: min(30rem, 44vw);
-  translate: 0 -50%;
-  opacity: 0.5;
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  .pond h1.pond-name {
+    width: min-content;
+    font-size: min(21.5vw, 12svh);
+    font-size: round(down, min(21.5vw, 12svh), 1px);
+    line-height: 0.86;
+    line-height: round(0.86em, 2px);
+    white-space: normal;
+  }
 }
-@media (max-width: 64rem) {
-  .pond-ring {
-    display: none; /* no lines behind the text */
+/* Only where scrolling opens the lotus */
+.pond-cue {
+  display: none;
+}
+/* Where the lotus will be */
+.pond-bud {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: min(30rem, 76vw, 40svh);
+  aspect-ratio: 5 / 4;
+  pointer-events: none;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -30%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--color-gold) 55%, transparent), color-mix(in srgb, var(--color-gold) 18%, transparent) 55%, transparent);
+  }
+  & svg {
+    position: relative;
+    width: 100%;
+    opacity: 0.7;
   }
 }
 .pond-tagline {
@@ -136,36 +179,79 @@
       max-width: none;
       height: 100svh;
       padding-block: 4rem 5.5rem;
-      & > div {
-        width: 17.5rem;
-      }
     }
-    & h1 {
-      width: 60vw;
+    & .pond-intro {
+      position: relative;
+      width: 17.5rem;
+    }
+    & .pond h1.pond-name {
+      position: absolute;
+      inset: 26svh 0 auto;
+      inset: round(26svh, 1px) 0 auto;
+      translate: 0 -50%;
+      margin-block: 0;
+    }
+    & .pond-bud {
+      position: absolute;
+      inset: 66svh auto auto 50%;
+      translate: -50% -50%;
     }
     @media (max-width: 800px), (max-aspect-ratio: 1/1) {
       & .pond-landing .pond-pin {
         padding: 3.75rem 1.375rem 2.25rem;
         font-size: 1.0625rem;
         line-height: 1.5;
-        & > div {
-          width: 100%;
-        }
       }
-      & .pond-ring {
-        display: block; /* stands where the lotus would */
-        top: 26%;
-        right: 50%;
-        width: min(70vw, 30svh);
-        translate: 50% -50%;
+      & .pond-intro {
+        width: 100%;
       }
-      & h1 {
-        width: auto;
-        font-size: clamp(3.4rem, 17vw, 5rem);
+      & .pond h1.pond-name {
+        inset: 17svh 0 auto;
+        inset: round(17svh, 1px) 0 auto;
+      }
+      & .pond-bud {
+        inset: 46svh auto auto 50%;
+        width: min(60vw, 24svh);
       }
     }
   }
+  @media (prefers-reduced-motion: no-preference) {
+    /* the opening: extra length on the landing, --open of it, before the dive starts */
+    html:is([data-pond="wait"], [data-pond="on"]) .pond {
+      & .pond-stop.pond-landing {
+        --open: 130svh;
+        height: calc(190svh + var(--open));
+      }
+      & .pond-cue {
+        display: block;
+        position: absolute;
+        inset: auto 0 0.6rem;
+        text-align: center;
+        font-size: var(--text-label);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+        transition: opacity 300ms;
+      }
+      @media (max-width: 800px), (max-aspect-ratio: 1/1) {
+        & .pond-stop.pond-landing {
+          --open: 110svh;
+          height: calc(175svh + var(--open));
+        }
+      }
+    }
+    html[data-scrolled] .pond .pond-cue {
+      opacity: 0;
+    }
+  }
   html:is([data-pond="wait"], [data-pond="on"]) {
+    & .pond-stop {
+      position: relative;
+    }
+    & .pond-open {
+      position: absolute;
+      inset: var(--open, 0px) 0 auto;
+    }
     & .pond :is(#work, #story, #stack, #contact) {
       scroll-margin-top: 0;
     }
@@ -200,16 +286,27 @@
         opacity: 0.95;
       }
     }
-    & .pond-landing .pond-pin {
-      &::before {
-        inset: 42% 58% 0 0;
-        mask-image: none;
-        opacity: 0.93;
-        background: radial-gradient(ellipse at 0 100%, var(--bg) 48%, transparent 74%);
-      }
+    /* The landing's patch is sized from its text, not the screen, so no line of it falls outside on a short screen */
+    & .pond-landing .pond-pin::before {
+      content: none;
+    }
+    & .pond-intro::before {
+      content: "";
+      position: absolute;
+      /* soft on all four sides, and no higher than just above the label: the name is drawn under it */
+      inset: -1.5rem -5rem -5rem -8rem;
+      z-index: -1;
+      background: var(--bg);
+      mask-image: linear-gradient(transparent, var(--bg) 1.5rem, var(--bg) calc(100% - 4.5rem), transparent), linear-gradient(90deg, transparent, var(--bg) 6rem, var(--bg) calc(100% - 5rem), transparent);
+      mask-composite: intersect;
+      opacity: 0.9;
     }
     & :is(.pond-work, .pond-reach) .pond-pin > div {
       width: min(27rem, 40vw);
+    }
+    /* it scrolls in as the dive's gold clears: no hard top edge across the scene */
+    & .pond-work .pond-pin::before {
+      mask-image: linear-gradient(transparent, var(--bg) 25%);
     }
     & :is(.pond-chapter, .pond-stack) .pond-pin {
       justify-content: space-between;
@@ -273,11 +370,39 @@
       }
     }
 
+    /* The glow gives way to the lotus; its drawing is only for the page without 3D */
+    & .pond-bud {
+      transition: opacity 900ms;
+      & svg {
+        visibility: hidden;
+      }
+    }
+    &[data-pond="on"] .pond-bud {
+      opacity: 0;
+    }
+    /* Text and its patch step aside while the dive's gold fills the view (host.ts) */
+    & .pond .pond-landing .pond-pin {
+      opacity: calc(1 - var(--left, 0));
+    }
+    & .pond .pond-work .pond-pin {
+      opacity: calc(1 - var(--gold, 0));
+    }
+    & .pond :is(.pond-landing, .pond-work) .pond-pin:focus-within {
+      opacity: 1; /* never a focused link that can't be seen */
+    }
+    /* The name leaves as the dive starts (host.ts) */
+    & .pond h1.pond-name {
+      opacity: var(--name, 1);
+    }
     /* Words the 3D draws: hidden from sight, still there for readers and search */
+    &[data-name="3d"] .pond h1.pond-name {
+      opacity: 0;
+      transition: opacity 350ms;
+    }
     & .pond-word {
       transition: opacity 350ms;
     }
-    &[data-pond="on"] .pond-word {
+    &[data-pond="on"][data-words="3d"] .pond-word {
       opacity: 0;
     }
     /* one line per garland, under it: the same spacing as the camera's (stage.ts, stop 5) */
@@ -291,13 +416,6 @@
       }
     }
 
-    @media (max-aspect-ratio: 31/20) {
-      & .pond-landing .pond-pin::before {
-        inset: 42% 50% 0 0;
-        opacity: 0.95;
-        background: radial-gradient(ellipse at 0 78%, var(--bg) 58%, transparent 80%);
-      }
-    }
     @media (max-width: 800px), (max-aspect-ratio: 1/1) {
       & .pond-stop {
         height: 175svh;
@@ -320,8 +438,12 @@
           background: linear-gradient(0deg, var(--bg) 66%, transparent);
         }
       }
+      & .pond-intro::before {
+        content: none;
+      }
       & .pond-landing .pond-pin {
         &::before {
+          content: "";
           inset: 48% 0 0 0;
           opacity: 0.96;
           background: linear-gradient(0deg, var(--bg) 70%, transparent);
