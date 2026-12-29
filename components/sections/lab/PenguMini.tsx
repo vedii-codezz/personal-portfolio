@@ -4,10 +4,10 @@ import Image from "next/image";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 
-const POSTER_ALT = "Pengu, a round black and white penguin, standing on snow among small trees, with care buttons below";
+const POSTER_ALT = "Blub, a round black and white penguin, standing on snow among small trees, with care buttons below";
 
 /**
- * Pengu miniature: a real poster until "Meet Pengu" (or a tap on the poster), then the live pet in a sandboxed
+ * Blub miniature: a real poster until "Meet Blub" (or a tap on the poster), then the live pet in a sandboxed
  * iframe (its site allows framing, checked 2026-12-29). Nothing loads or moves before that.
  */
 export function PenguMini({ live }: { live: string }) {
@@ -19,7 +19,7 @@ export function PenguMini({ live }: { live: string }) {
         <iframe
           ref={(el) => el?.focus()}
           src={live}
-          title="Pengu, the virtual pet (its live site)"
+          title="Blub, the virtual pet (its live site)"
           sandbox="allow-scripts allow-same-origin"
           referrerPolicy="no-referrer"
           loading="lazy"
@@ -36,7 +36,7 @@ export function PenguMini({ live }: { live: string }) {
           <p className="flex min-h-12 items-center px-1 text-meta text-muted italic">Running from its live site.</p>
         ) : (
           <Button variant="secondary" onClick={() => setOn(true)} className="px-4 py-2.5">
-            Meet Pengu
+            Meet Blub
           </Button>
         )}
       </div>

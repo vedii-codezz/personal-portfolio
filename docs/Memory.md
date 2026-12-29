@@ -13,7 +13,8 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 **Merged earlier today:** PR #10 and PR #11 are in `main` and live.
 **Changes:** new GitHub and live links for both; Aptly's `built`, stack, decisions and architecture corrected against the `aptly-next` code (still drafts to confirm); new screenshots, alt text and Pengu poster. The running pet's iframe is now 3:4, because at 16:10 the game's panel and buttons hid the penguin. Sandbox unchanged. "Used in" lines unchanged.
 **Seen:** the pet doesn't slow the pond (compared at the same spot, pet off and on). The start of My Story at 1440x900 runs at 36 to 45fps with or without it.
-**Open:** the card keeps "Pengu" though the game calls itself "Blub"; Aptly's tagline is from the old README.
+**Renamed (Vedii):** the card, button, alt text and iframe title say "Blub", not "Pengu"; file and component names keep "pengu".
+**Open:** Aptly's tagline is from the old README.
 
 ## 2026-12-29 (later): header, preview check, trial merge (PR #10, not merged)
 **Changes:** the header stays clear over the landing until the dive (a soft fade behind the menu; menu contrast measured at 6.7:1 or better).

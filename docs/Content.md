@@ -21,7 +21,7 @@ Warm, specific, short. Plain words. Avoid buzzwords such as "passionate develope
 - **LinkedIn:** https://www.linkedin.com/in/bedantikamondal2007/
 
 ## Section order (one long scroll)
-Landing → Selected Work → The Creative Lab (Chroma Lab, Itera, Pengu) → My Story → Tech Stack → Contact → Footer (V2 Phase 03).
+Landing → Selected Work → The Creative Lab (Chroma Lab, Itera, Blub) → My Story → Tech Stack → Contact → Footer (V2 Phase 03).
 No click-to-reveal, carousels or tabs: everything is readable by scrolling. The clicks are links and buttons, plus the case-study dialog (V2 Phase 02) and the Creative Lab's demo buttons (V2 Phase 03), which only play demos and never hide content.
 
 ## Header
@@ -132,7 +132,7 @@ Facts from Vedii, checked against the Assay repo (README, docs) and the app on a
 ## The Creative Lab (V2 Phase 03; replaces "Minor Project Works" and "Fun: Pengu")
 - **Heading:** The Creative Lab
 - Three cards, each with a real visual miniature, the project's title, its summary, and GitHub and Live links that are always visible.
-- UI labels (written by Claude for the controls, not claims): "Generate palette", "Pause", "Play", "Replay", "Meet Pengu", "Running from its live site.", and the screen-reader status texts "Sorting", "Paused", "Sorted".
+- UI labels (written by Claude for the controls, not claims): "Generate palette", "Pause", "Play", "Replay", "Meet Blub", "Running from its live site.", and the screen-reader status texts "Sorting", "Paused", "Sorted".
 
 ### Chroma Lab
 - **GitHub:** https://github.com/vedii-codezz/chromalab
@@ -148,12 +148,12 @@ Facts from Vedii, checked against the Assay repo (README, docs) and the app on a
 - **Stack:** React, Vite, JavaScript, Tailwind CSS, Motion, SVG. (draft from README, confirm)
 - **Miniature:** eight bars sorted by a bubble sort (our own small example, not Itera's code), labelled "Sorting example (bubble sort)", with Pause and Replay.
 
-### Pengu
+### Blub
 - **Line:** A virtual pet that lives on a webpage.
 - **More copy:** TODO: ask Vedii (optional one-liner)
 - **GitHub:** https://github.com/vedii-codezz/blub
 - **Live:** https://blub-pengu.vercel.app/
-- **Miniature:** a real screenshot of the live page as a static poster (`public/projects/pengu/poster.webp`, 480×300, 15 KB, captured 2026-12-29, no metadata; alt "Pengu, a round black and white penguin, standing on snow among small trees, with care buttons below"). "Meet Pengu" loads the real pet from its live URL in a sandboxed iframe, taller (3:4) than the poster so the game's panel and buttons don't cover the pet (no X-Frame-Options or frame-ancestors; checked 2026-12-29). The new version calls itself "Blub"; the card keeps "Pengu" (Vedii, 2026-12-29).
+- **Miniature:** a real screenshot of the live page as a static poster (`public/projects/pengu/poster.webp`, 480×300, 15 KB, captured 2026-12-29, no metadata; alt "Blub, a round black and white penguin, standing on snow among small trees, with care buttons below"). "Meet Blub" loads the real pet from its live URL in a sandboxed iframe, taller (3:4) than the poster so the game's panel and buttons don't cover the pet (no X-Frame-Options or frame-ancestors; checked 2026-12-29). Renamed from "Pengu" to "Blub", the name the game gives itself (Vedii, 2026-12-29); the file paths keep "pengu".
 
 ## My Story
 Three chapters, forward in time, each a stop in the pond (since 2026-12-28): grains write a short date (2025, July 2026, Sept 2026) and the full date stands in the text. No clicks needed. There is no separate Certificates section: certificates are plain links inside their chapter.

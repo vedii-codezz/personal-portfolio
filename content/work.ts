@@ -360,7 +360,7 @@ export const minorProjects: MinorProject[] = [
 
 export const funProject = {
   slug: "pengu",
-  title: "Pengu",
+  title: "Blub",
   line: "A virtual pet that lives on a webpage.",
   github: "https://github.com/vedii-codezz/blub",
   live: "https://blub-pengu.vercel.app/",
