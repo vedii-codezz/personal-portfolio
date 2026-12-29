@@ -840,3 +840,9 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 **Open:** thin blades where inner petals cut through each other near the centre (flattening the cup made it worse; fixing it means re-posing the layers). Header turns solid at first scroll, over the finished view.
 **Fixed:** a comment added on 2026-12-28 had swallowed the line that tints the backs of petals (commit 83d571f).
 **Not checked:** real phones and touch, Safari, Firefox, screen reader, keyboard, Lighthouse.
+
+## 2026-12-29 (later): header, preview check, trial merge (PR #10, not merged)
+**Changes:** the header stays clear over the landing until the dive (a soft fade behind the menu; menu contrast measured at 6.7:1 or better).
+**HTML name on some loads:** expected. When frames run slow at the finished view (seen only at 1440x900, on battery), the worker drops the canvas to 80% and hands the name back to the `h1`, which sits on the same pixels.
+**Trial merge with #11:** conflicts in `pond.css` (keep this branch's `.pond-intro` patch over #11's landing patch) and this file (keep both entries). The merged copy passed lint and build; landing, My Story and Contact looked right. Not pushed.
+**Open:** time 30 loads plugged in with other apps closed.
