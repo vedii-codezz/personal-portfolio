@@ -2,6 +2,12 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-29: 200 cold production loads to catch the missing 3D (no code changed)
+**Setup:** 1440x900, a fresh headless browser per load, one at a time, mains, 16 minutes.
+**Result:** 200 of 200 showed the 3D; no failed scripts, retries or `data-pond-error`. Page scripts had all arrived by 1.7s at worst; the 3D was on by 3.1s (median 1.6s).
+**Conclusion:** cause still unknown. The "12s timer gave up" idea is neither confirmed nor ruled out.
+**Next:** once PR #13 is live, a failure of that kind names itself.
+
 ## 2026-12-29: the silent case is now marked (branch `pond-start`)
 **Change:** when the 12s timer in `pond-script.ts` gives up, it sets `data-pond-error="page scripts not started"`. Before, it left no trace.
 **Open:** why the 3D sometimes never starts on production.
