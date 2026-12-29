@@ -12,6 +12,8 @@ export type Project = Links & {
   tagline: Field;
   problem: Field;
   built: Field;
+  /** For the pinned card when `built` doesn't fit (the case study keeps the full text). Vedii's wording only. */
+  builtShort?: Field;
   /** Team projects must not claim the code. */
   builtLabel: "What I built" | "What the team built";
   contribution: Field;
@@ -153,6 +155,7 @@ export const projects: Project[] = [
       text: "A system that compares a profile and resume with an opportunity’s requirements. Gemini reads only the job posting, and a deterministic parser reads the resume; a deterministic TypeScript engine decides eligibility and shows the evidence, gaps, ATS risks and resume fixes.",
       draft: true,
     },
+    builtShort: { text: "Checks a resume against a job's requirements. Gemini reads only the job posting; fixed rules decide eligibility and show the evidence." },
     builtLabel: "What I built",
     contribution: { text: "Solo build." },
     stack: {

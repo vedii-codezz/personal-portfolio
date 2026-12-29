@@ -57,11 +57,12 @@ The page is one continuous scroll. Scroll-linked effects outside the pond use Mo
 - **Scroll progress:** a fixed 2px Petal Dust line at the very top of the viewport, above the header. `scaleX` = page `scrollYProgress`, origin left. Hidden with reduced motion and without JS.
 - **Selected Work: the grain gallery (2026-12-29; step 1: Assay and Aptly, the rest plain cards below).** Pinned whenever the pond runs, without reduced motion (`gallery.css`); otherwise plain stacked cards.
   - **Scroll:** one track; `--per` (150svh) a project, 0.6 of it resting and 0.4 changing. All pins stick and leave together, so nothing moves during a change. `#work-N` marks the start of a project's rest.
-  - **Grains:** `host.ts` sends the stop (held at 1 along the track), the project (from the same marks) and each image's box. The shader puts one grain per cell of a 16:10 grid on that box, in the cover's true colours; the rest draw a scalloped frame. A change bursts them and rebuilds the next picture.
+  - **Grains:** `host.ts` sends the stop (held at 1 along the track), the project (from the same marks) and each image's box. The shader puts one grain per cell of a 16:10 grid on that box, in the cover's true colours; the rest draw an alpona frame outside the box: a thin line, even scallops, a five-petal lotus at each corner.
+  - **Change:** a curved front sweeps from the bottom left. Each grain leaves its cell, turns around the middle as part of a two-ringed lotus, and lands in the next picture. The position depends only on the scroll, so it reverses exactly, and it stays inside the picture's box.
   - **Swap:** the HTML image fades in (0.4s) only when the worker says the grains have formed, and out (0.15s) as they leave. It is hidden by opacity alone; if the 3D stops, the cover fails or the page leaves `data-pond="on"`, it is back at once.
   - **Text:** the visible project switches halfway through a change (0.2s fade); only its links can be clicked. Tabbing to another scrolls there.
   - **Jumps:** an in-page link that would cross the gallery jumps instantly, and the grains go straight from the shown picture to the target (0.7s).
-  - **Fit:** a card too tall for the screen drops Stack, then "What I built" (both stay in the case study). "My contribution" always stays.
+  - **Fit:** a card too tall for the screen loses Stack (it stays in the case study), then takes the short "What I built" if it has one, then a smaller picture (75%, then 55%). "What I built" and "My contribution" always show. If a card still does not fit, the gallery does not pin: plain stacked cards with all the text.
   - **Slow devices:** fewer grains first (0.6), then resolution.
 - **The Creative Lab (V2 Phase 03):**
   - **Unfold:** the three cards open from the top (`clip-path: inset(0 0 100% 0)` → `inset(0)`) while rising 12px, 0.45s, 0.08s apart, once on entry.

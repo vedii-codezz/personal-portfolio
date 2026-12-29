@@ -2,6 +2,14 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-29 (later): step 1 fixes (Vedii's five points; same branch and draft pull request)
+**Bug:** a `//` comment inside the shader string hid `fly=sin(g*3.14159);`, so no grain flew in an arc anywhere. Comments for that shader now live above it. From My Story to Contact the grains match `main` again.
+**Frame:** a thin line, even scallops, a five-petal lotus at each corner, spaced by index (the old one was placed by a float hash, which clumped).
+**Change:** a curved sweep through a two-ringed lotus swirl, inside the picture's box, a function of scroll alone (reverses exactly; a jump back runs it backwards).
+**Text:** "What I built" always shows: Stack goes, then the short version (`builtShort`, Aptly's in Vedii's words), then a smaller picture; a screen still too short gets plain stacked cards (390x664 does; 390x740 pins). Finora's short version is proposed, not committed. Assay keeps `cover.webp`.
+**Measured:** 1x 60fps in Work, dive 52 to 59 (`main` 51 to 57). 2x: 60fps in Work after the automatic steps; 1440x900 reached step 2 (fewer grains, resolution 0.8) in 3 of 4 dives, `main` in 1 of 4. Text at least 4.99:1; images line up within 1px. Frame rates were taken on battery.
+**Open:** Finora's short text; whether plain cards on very short phones is acceptable; real phone, Safari, Firefox not tried.
+
 ## 2026-12-29: grain gallery, step 1 (branch `work-grains`, draft pull request, not merged)
 **Built:** Assay and Aptly form in grains over their HTML images in one pinned track (`--per` 150svh: 0.9 resting, 0.6 changing); the other three are plain cards below. Behaviour in `Motion.md`.
 **Changed from the approved plan:** one shared pinned track, not a section per project (with 0.6 screens to change, per-project pins would move the image mid-swap). The grain balance and floating covers are already gone; `WorkGallery.tsx`, its CSS and `SelectedWork.tsx` are unused and go in step 2.

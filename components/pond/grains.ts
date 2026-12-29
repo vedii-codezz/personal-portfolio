@@ -53,41 +53,67 @@ export function createGrains(ctx: Ctx, poses: Pose[], data: Float32Array) {
     bg: { value: bg }, dk: { value: dark ? 1 : 0 },
     // Selected Work's picture (picture.ts)
     on: { value: 0 }, grid: { value: new Vector2(...gridFor(ctx)) }, picA: { value: null as Texture | null }, picB: { value: null as Texture | null },
-    pm: { value: 0 }, pO: { value: new Vector3() }, pR: { value: new Vector3() }, pD: { value: new Vector3() }, pN: { value: new Vector3() }, pw: { value: 1 },
+    pm: { value: 0 }, pO: { value: new Vector3() }, pR: { value: new Vector3() }, pD: { value: new Vector3() }, pN: { value: new Vector3() }, pw: { value: 1 }, nf: { value: n - gridFor(ctx)[0] * gridFor(ctx)[1] }, // grains left over for the frame
   };
-  const lib = `precision highp float;uniform sampler2D P;uniform float A,B,m,pour,t,turn,thin;uniform vec3 ptr,oA,oB,pO,pR,pD,pN;uniform float on,pm,pw;uniform vec2 grid;varying vec3 vN;varying float vT,vR,vY;varying vec3 vW;
+  // In the shader below: rim grains still arrive (max with m); each grain flies from shape A to B in an arc (fly).
+  // Selected Work (pic > 0): a grain fills one cell of the cover's grid; the leftover grains draw the frame.
+  // A change (pm) sweeps a curved front from the bottom left: each grain leaves its cell, turns around the middle as part
+  // of a two-ringed lotus, and comes back in the next picture's colour. It depends on pm alone, so it reverses exactly,
+  // and it never leaves the picture's box. The frame (CSS px): a line, even scallops, a five-petal lotus at each corner.
+  const lib = `precision highp float;uniform sampler2D P;uniform float A,B,m,pour,t,turn,thin;uniform vec3 ptr,oA,oB,pO,pR,pD,pN;uniform float on,pm,pw,nf;uniform vec2 grid;uniform sampler2D picA,picB;uniform vec3 body,acc;varying vec3 vN;varying float vT,vR,vY;varying vec3 vW;
     float h1(float n){return fract(sin(n)*43758.5453);}
     vec4 at(float s,int i){return texelFetch(P,ivec2(i%${W},i/${W}+int(s)*${rows}),0);}
     mat3 rot(vec3 a,float g){float c=cos(g),s=sin(g),o=1.-c;return mat3(o*a.x*a.x+c,o*a.x*a.y+a.z*s,o*a.z*a.x-a.y*s,o*a.x*a.y-a.z*s,o*a.y*a.y+c,o*a.y*a.z+a.x*s,o*a.z*a.x+a.y*s,o*a.y*a.z-a.x*s,o*a.z*a.z+c);}
-    vec3 grain(int i,out float tint,out float fly,out float pic,out float flatn,out vec2 uv,out float next){float k=float(i),r=h1(k*1.31),q=h1(k*2.17+.5);vec4 a=at(A,i),b=at(B,i);
+    vec3 grain(int i,out float tint,out float fly,out float pic,out float flatn,out vec2 uv,out vec3 paint,out vec2 dot_){float k=float(i),r=h1(k*1.31),q=h1(k*2.17+.5);vec4 a=at(A,i),b=at(B,i);
       float d=length(a.xz)/2.7;float p=clamp((pour*1.5-d*.8-r*.3)/.4,0.,1.);
-      float g=smoothstep(r*.45,r*.45+.55,m)*(A<.5?max(p,smoothstep(.9,1.,m)):1.); // the rim grains still arrivefly=sin(g*3.14159);
+      float g=smoothstep(r*.45,r*.45+.55,m)*(A<.5?max(p,smoothstep(.9,1.,m)):1.);fly=sin(g*3.14159);
       vec3 c=mix(a.xyz,b.xyz,g);float an=fly*(1.6+q*2.4);float cs=cos(an),sn=sin(an);c.xz=mat2(cs,sn,-sn,cs)*c.xz*(1.+fly*.35*(q-.2));c.y+=fly*(.35+.95*q);c+=fly*.14*sin(vec3(1.7,2.3,1.9)*(c.zxy*2.+t*.4)+q*6.);
       if(A<.5){float f=(1.-p)*(1.-g);c.xz*=1.-f;c.y+=f*.4+sin(f*3.14159)*(.35+.8*r)*(1.-g);c.xz+=sin(f*3.14159)*.2*vec2(cos(k),sin(k));fly=max(fly,f);} // out of the flower's heart, in an arc
       float ct=cos(turn),st=sin(turn);c.xz=mat2(ct,st,-st,ct)*c.xz;c+=mix(oA,oB,g);if(fly<.001)c.y+=.006*sin(t*.9+c.x*2.+c.z*1.7);
       vec2 e=c.xz-ptr.xz;float l=length(e)+1e-3,w=exp(-l*l*9.)*(1.-fly)*exp(-abs(c.y)*2.);c.xz+=e/l*w*.16;c.y+=w*.16*q;
       tint=mix(a.w,b.w,step(.5,g));if(p<=0.&&A<.5)c.y=-50.;
-      pic=on*(A<.5?g:A<1.5?1.-g:0.);flatn=0.;next=0.;uv=vec2(0.);
-      int cols=int(grid.x);
+      pic=on*(A<.5?g:A<1.5?1.-g:0.);flatn=0.;uv=vec2(.5);paint=vec3(0.);dot_=vec2(0.);
+      int cols=int(grid.x),cells=cols*int(grid.y);
       if(pic>0.){
-        float h=smoothstep(r*.4,r*.4+.6,pm),air=sin(h*3.14159),wide=length(pR),tall=length(pD);next=step(.5,h);
-        vec3 X=pR/wide,Y=pD/tall,at;
-        if(i<cols*int(grid.y)){
-          uv=(vec2(float(i%cols),float(i/cols))+.5)/grid;at=pO+pR*uv.x+pD*uv.y;flatn=smoothstep(.5,1.,pic)*(1.-air);
+        float wide=length(pR),tall=length(pD),px=wide/pw,air=0.;vec3 X=pR/wide,Y=pD/tall,at;flatn=smoothstep(.5,1.,pic);
+        if(i<cells){
+          uv=(vec2(float(i%cols),float(i/cols))+.5)/grid;
+          float w=length(vec2(uv.x,(1.-uv.y)*.625))/1.179,h=smoothstep(w*.5,w*.5+.5,clamp((pm-.04)/.92,0.,1.));
+          air=smoothstep(0.,.4,h)*(1.-smoothstep(.6,1.,h));
+          vec2 p2=uv;
+          if(air>0.){ // the swirl is worked out only while a grain is in it
+            vec2 o2=uv-.5;float phi=atan(o2.y,o2.x),rho=min(length(o2)*1.414,1.),inner=step(rho,.6);
+            float R=mix(.97,.56,inner)*(.45+.55*pow(abs(cos(phi*4.+inner*1.5708)),.6))*(.86+.14*fract(rho*7.)),an2=phi+(h-.5)*2.4;
+            p2=mix(uv,.5+vec2(cos(an2),sin(an2))*R*.48,air);
+          }
+          at=pO+pR*p2.x+pD*p2.y+pN*air*.002;
+          float to=smoothstep(.35,.65,h);
+          paint=mix(mix(to<1.?textureLod(picA,uv,0.).rgb:vec3(0.),to>0.?textureLod(picB,uv,0.).rgb:vec3(0.),to),acc,air*.65);
+          dot_=vec2(wide,tall)/grid*(1.+air*.3);
         }else{
-          // the frame: a scalloped line of grains around the picture, like an alpona's border
-          float px=wide/pw,W0=wide+18.*px,H0=tall+18.*px,u=h1(k*7.7)*2.*(W0+H0);
-          vec2 e=u<W0?vec2(u,0.):u<W0+H0?vec2(W0,u-W0):u<2.*W0+H0?vec2(2.*W0+H0-u,H0):vec2(0.,2.*(W0+H0)-u);
-          vec2 out_=u<W0?vec2(0.,-1.):u<W0+H0?vec2(1.,0.):u<2.*W0+H0?vec2(0.,1.):vec2(-1.,0.);
-          e+=out_*(h1(k*3.9)<.6?abs(sin(u/px*.2))*5.*px:-4.*px);
-          at=pO+X*(e.x-9.*px)+Y*(e.y-9.*px);
+          float j=(float(i-cells)+.5)/max(nf,1.),W0=pw,H0=tall/px;vec2 e;
+          if(j<.8){
+            float line=step(j,.4),d=fract(j/.4)*2.*(W0+H0),len,u;vec2 nrm;
+            if(d<W0){u=d;len=W0;e=vec2(u,0.);nrm=vec2(0.,-1.);}
+            else if(d<W0+H0){u=d-W0;len=H0;e=vec2(W0,u);nrm=vec2(1.,0.);}
+            else if(d<2.*W0+H0){u=d-W0-H0;len=W0;e=vec2(W0-u,H0);nrm=vec2(0.,1.);}
+            else{u=d-2.*W0-H0;len=H0;e=vec2(0.,H0-u);nrm=vec2(-1.,0.);}
+            if(line>.5)e+=nrm*4.+vec2(-nrm.y,nrm.x)*(u/len*8.-4.);
+            else e+=nrm*(6.5+5.*abs(sin(3.14159*u/len*floor(len/20.+.5))));
+            paint=line>.5?acc:body;
+          }else{
+            float z=(j-.8)*20.,corner=floor(z),f=fract(z)*5.,petal=floor(f),v=fract(f),half_=v<.5?-1.:1.,along=fract(v*2.);
+            vec2 dir=vec2(corner==1.||corner==2.?1.:-1.,corner>=2.?1.:-1.);
+            float ang=atan(dir.y,dir.x)+(petal-2.)*.62,L=19.-4.*abs(petal-2.);
+            e=vec2(dir.x>0.?W0:0.,dir.y>0.?H0:0.)+dir*2.8+vec2(cos(ang),sin(ang))*along*L+vec2(-sin(ang),cos(ang))*half_*sin(3.14159*along)*L*.19;
+            paint=acc;
+          }
+          at=pO+X*e.x*px+Y*e.y*px;dot_=vec2((j<.8?2.6:2.1)*px);
         }
-        // between two projects the grains burst and settle again
-        at+=(X*(h1(k+5.)-.5)+Y*(h1(k+9.)-.5))*air*wide*.45+pN*air*.12*q;
         c=mix(c,at,pic);fly=max(fly*(1.-pic),air*pic);
       }
       return c;}`;
-  const place = `int i=gl_InstanceID;float tint,fly,pic,flatn,next,k=float(i);vec2 uv;vec3 c=grain(i,tint,fly,pic,flatn,uv,next);vec3 ax=normalize(vec3(h1(k)-.5,(h1(k+.3)-.5)*3.,h1(k+.7)-.5));mat3 o=rot(ax,h1(k*.7)*6.28+fly*7.);float s=.7+.6*h1(k*3.3);s*=1.-thin*step(A,.5)*max(smoothstep(0.,.2,fly),smoothstep(0.,.15,m)*(1.-smoothstep(.75,1.,m)))*(h1(k*9.1)<.6?1.:.45);s*=mix(1.,.14,pic);`; // .14: the picture stands much nearer the lens than the pond
+  const place = `int i=gl_InstanceID;float tint,fly,pic,flatn,k=float(i);vec2 uv,dot_;vec3 paint;vec3 c=grain(i,tint,fly,pic,flatn,uv,paint,dot_);vec3 ax=normalize(vec3(h1(k)-.5,(h1(k+.3)-.5)*3.,h1(k+.7)-.5));mat3 o=rot(ax,h1(k*.7)*6.28+fly*7.);float s=.7+.6*h1(k*3.3);s*=1.-thin*step(A,.5)*max(smoothstep(0.,.2,fly),smoothstep(0.,.15,m)*(1.-smoothstep(.75,1.,m)))*(h1(k*9.1)<.6?1.:.45);s*=mix(1.,.14,pic);`; // .14: the picture stands much nearer the lens than the pond
   const size = ctx.mobile ? 0.0145 : 0.0115;
   const instanced = (one: BufferGeometry) => {
     const g = new InstancedBufferGeometry();
@@ -100,9 +126,9 @@ export function createGrains(ctx: Ctx, poses: Pose[], data: Float32Array) {
   const grains = new Mesh(instanced(new SphereGeometry(1, 4, 2)), new ShaderMaterial({
     uniforms: u,
     // In the picture a grain turns to face the lens and squares up to fill its cell (a 45-degree turn of the sphere's ring).
-    vertexShader: lib + `uniform sampler2D picA,picB;varying vec3 vC;varying float vF;varying vec2 vP;void main(){${place}vec3 l=o*(position*vec3(.52,.5,1.25)*${size}*s);vec3 q=vec3((position.x-position.z)*.7071,position.y*.3,(position.x+position.z)*.7071);
-      vec2 cell=vec2(length(pR),length(pD))/grid;vP=uv*vec2(pw,pw*.625)+q.xz*.78*vec2(pw,pw*.625)/grid;vec3 f=mat3(normalize(pR+1e-6),pN,normalize(pD+1e-6))*(q*vec3(cell.x,cell.x,cell.y)*.78);l=mix(l,f,flatn);
-      vF=i<int(grid.x)*int(grid.y)?smoothstep(.2,1.,pic):0.;vC=vF>0.?(next>.5?textureLod(picB,uv,0.):textureLod(picA,uv,0.)).rgb:vec3(0.);
+    vertexShader: lib + `varying vec3 vC;varying float vF;varying vec2 vP;void main(){${place}vec3 l=o*(position*vec3(.52,.5,1.25)*${size}*s);vec3 q=vec3((position.x-position.z)*.7071,position.y*.3,(position.x+position.z)*.7071);
+      vP=uv*vec2(pw,pw*.625);if(i<int(grid.x*grid.y))vP+=q.xz*.78*vec2(pw,pw*.625)/grid;vec3 f=mat3(normalize(pR+1e-6),pN,normalize(pD+1e-6))*(q*vec3(dot_.x,dot_.x,dot_.y)*.78);l=mix(l,f,flatn);
+      vF=smoothstep(.2,1.,pic);vC=paint;
       vN=o*(normal/vec3(.52,.5,1.25));vT=tint;vR=h1(k*5.1);vY=c.y;vec4 w=vec4(c+l,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader: `varying vec3 vN,vW,vC;varying float vT,vR,vY,vF;varying vec2 vP;uniform vec3 body,acc,bg;uniform float dk,fogA,fogB,pw;
       void main(){
@@ -138,6 +164,7 @@ export function createGrains(ctx: Ctx, poses: Pose[], data: Float32Array) {
     share(part: number) {
       for (const mesh of [grains, shadows]) mesh.geometry.instanceCount = Math.round(n * part);
       u.grid.value.set(...gridFor(ctx, part));
+      u.nf.value = Math.round(n * part) - gridFor(ctx, part)[0] * gridFor(ctx, part)[1];
     },
     /** intro: 0 to 1, the first pour. pointer: where it touches the water, or null. */
     update(t: number, time: number, intro: number, pointer: Vector3 | null, fog: { near: number; far: number }, picture?: Picture) {

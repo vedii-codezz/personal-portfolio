@@ -86,6 +86,8 @@ Facts from Vedii, checked against the Assay repo (README, docs) and the app on a
 - **Architecture:** Job posting → Gemini → structured JSON → Zod validation → user review, and resume → deterministic parser → user confirms details; then deterministic core → evidence and decision → explainable report. Opportunity links are validated, fetched, extracted, structured and reviewed before analysis, with private-address and redirect checks. (draft from README, confirm)
 - **Limitations:** Dynamic or blocked job pages may need the description pasted in; universal website support is not claimed. It does not predict recruiter decisions or hiring chances. (draft from README, confirm)
 
+- **Short "What I built"** (`builtShort`, Vedii's wording, 2026-12-29; the pinned card uses it only when the full text doesn't fit): "Checks a resume against a job's requirements. Gemini reads only the job posting; fixed rules decide eligibility and show the evidence."
+
 ### 03. Veyra
 - **Area:** TODO: ask Vedii
 - **Tagline:** Budget analysis.

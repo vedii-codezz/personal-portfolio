@@ -69,7 +69,8 @@ export function createPictures() {
     frame(cam: PerspectiveCamera, w: number, h: number): Picture | undefined {
       const last = boxes.length - 1;
       if (last < 0) return;
-      const i = jump ? jump.from : clamp(Math.floor(s), 0, last), j = jump ? jump.to : Math.min(last, i + 1), m = jump ? jump.k : clamp(s - i);
+      let i = jump ? jump.from : clamp(Math.floor(s), 0, last), j = jump ? jump.to : Math.min(last, i + 1), m = jump ? jump.k : clamp(s - i);
+      if (jump && jump.to < jump.from) [i, j, m] = [jump.to, jump.from, 1 - jump.k]; // a jump back runs the change backwards
       const a = textures[i], b = textures[j], A = boxes[i], B = boxes[j];
       if (!a && !b) return;
       const mix = (x: number, y: number) => x + (y - x) * m;

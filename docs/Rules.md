@@ -86,7 +86,7 @@
 - Grains may take a screenshot's true colours (no light or tone mapping). Everything else stays on the palette.
 - The pinned layout is an enhancement of plain HTML cards; with no JS, no WebGL or reduced motion, the cards are the page. The HTML image is only ever hidden with opacity, and only while the grains own it.
 - Only the visible project's links can be clicked; they work during a change. No scroll hijacking, no forced snap.
-- Text is never shrunk or shortened to fit: Stack, then "What I built", go to the case study. "My contribution" always shows.
+- Text is never shrunk to fit: a card too tall for the screen loses Stack (it stays in the case study), then takes the short "What I built" if it has one, then a smaller picture (75%, then 55%). "What I built" and "My contribution" always show. If a card still does not fit, the gallery does not pin: plain stacked cards with all the text. A short version (`builtShort`) is Vedii's wording only; the case study keeps the full text.
 - Case-study text comes only from the README or Vedii's fields; an unknown field shows nothing in production. Team work keeps its "What the team built" label; Luma's planned features stay labelled planned.
 - The case study is a native modal `<dialog>` (focus moves in, Escape closes, focus returns, background inert). This is the one exception to "no modals" in `Architecture.md`.
 

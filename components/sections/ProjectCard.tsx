@@ -107,7 +107,18 @@ export function ProjectCard({ project, index, stage = false }: { project: Projec
               <div key={label} className="wg-in wg-row" data-part={part} style={stagger()}>
                 <dt className="inline font-semibold text-fg">{label}: </dt>
                 <dd className="inline text-muted">
-                  <FieldText field={field} />
+                  {stage && part === "built" && project.builtShort ? (
+                    <>
+                      <span className="wg-short">
+                        <FieldText field={project.builtShort} />
+                      </span>
+                      <span>
+                        <FieldText field={field} />
+                      </span>
+                    </>
+                  ) : (
+                    <FieldText field={field} />
+                  )}
                 </dd>
               </div>
             ) : null,

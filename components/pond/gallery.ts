@@ -11,19 +11,23 @@ export function createGallery(signal: AbortSignal) {
   const pinned = () => getComputedStyle(gw).display === "grid";
   const pageTop = (el: Element) => el.getBoundingClientRect().top + scrollY;
 
-  /** Drops Stack, then "What I built", from a card too tall for the screen. The text is never shrunk. */
+  /** For a card too tall: drops Stack, then takes the short "What I built", then a smaller picture. Text is never shrunk. */
   function fit(item: HTMLElement) {
     const card = item.querySelector<HTMLElement>(".wg-card")!, info = item.querySelector<HTMLElement>(".wg-info")!;
+    const fits = () => info.lastElementChild!.getBoundingClientRect().bottom <= item.querySelector(".gw-pin")!.getBoundingClientRect().bottom - 4;
     delete card.dataset.cut;
-    for (const cut of ["1", "2"]) {
-      const last = info.lastElementChild as HTMLElement, pin = item.querySelector<HTMLElement>(".gw-pin")!;
-      if (last.getBoundingClientRect().bottom <= pin.getBoundingClientRect().bottom - 4) break;
+    for (const cut of ["1", "2", "3", "4"]) {
+      if (fits()) return true;
       card.dataset.cut = cut;
     }
+    return fits();
   }
 
   /** Re-reads the layout. Returns each picture's box in the pinned view (canvas pixels), or none if nothing is pinned. */
   function measure(): Box[] {
+    delete gw.dataset.unpinned;
+    // a screen too short for some card even after every cut gets the plain stacked cards: nothing is ever out of reach
+    if (pinned() && !items.map(fit).every(Boolean)) gw.dataset.unpinned = "";
     if (!pinned()) {
       active = -1;
       marks = [];
@@ -33,7 +37,6 @@ export function createGallery(signal: AbortSignal) {
     top = pageTop(gw);
     marks = items.flatMap((item, i): [number, number][] => [[pageTop(item.querySelector(".gw-from")!) - top, i], [pageTop(item.querySelector(".gw-to")!) - top, i]]);
     release = marks[marks.length - 1]?.[0] ?? 0;
-    items.forEach(fit);
     return items.map((item) => {
       const img = item.querySelector(".wg-shot")!.getBoundingClientRect(), pin = item.querySelector(".gw-pin")!.getBoundingClientRect();
       return { x: img.left - pin.left, y: img.top - pin.top, w: img.width, h: img.height };
@@ -92,6 +95,7 @@ export function createGallery(signal: AbortSignal) {
       delete item.querySelector<HTMLElement>(".wg-card")!.dataset.cut;
     });
     chips.forEach((c) => c.removeAttribute("aria-current"));
+    delete gw.dataset.unpinned;
   });
 
   return { measure, at, shot, el: gw, /** page offset where the pinned view starts to leave */ end: () => top + release, pinned };
