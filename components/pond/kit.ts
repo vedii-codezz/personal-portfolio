@@ -3,6 +3,7 @@ import {
   Color, DataTexture, DoubleSide, LinearFilter, Mesh, MeshBasicMaterial, PlaneGeometry, PMREMGenerator, Scene, ShaderChunk,
   Vector3, type PerspectiveCamera, type Vector2, type WebGLRenderer,
 } from "three";
+import { clamp, ss } from "./fade";
 import type { View } from "./protocol";
 
 export type Ctx = View & {
@@ -24,12 +25,7 @@ export const col = (a: string, b?: string, k = 0) => {
   return b ? c.lerp(new Color(palette[b]), k) : c;
 };
 
-export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-/** smoothstep */
-export const ss = (a: number, b: number, x: number) => {
-  const t = clamp((x - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
+export * from "./fade";
 /** Seeded random (mulberry32): the same pond on every visit. */
 export const rng = (s: number) => () => {
   s = (s + 0x6d2b79f5) | 0;
@@ -106,7 +102,8 @@ export function rail(cam: PerspectiveCamera, keys: Key[], ctx: Ctx) {
     const d = pos.distanceTo(look);
     if (need > d) pos.sub(look).multiplyScalar(need / d).add(look);
   };
-  return (t: number, sx: number, sy: number) => {
+  /** bend: changes the pose before it is applied (the opening and the dive, flight.ts). */
+  return (t: number, sx: number, sy: number, bend?: (pos: Vector3, look: Vector3, at: [number, number]) => number) => {
     const i = Math.min(keys.length - 2, Math.floor(clamp(t, 0, keys.length - 1)));
     const f = ss(0.12, 0.88, t - i);
     const [a, b] = [keys[i], keys[i + 1]].map((k) => (ctx.mobile ? { ...k, ...k.m } : k));
@@ -114,12 +111,14 @@ export function rail(cam: PerspectiveCamera, keys: Key[], ctx: Ctx) {
     place(b, p2, l2);
     p.lerp(p2, f);
     l.lerp(l2, f);
+    const at: [number, number] = [a.at[0] + (b.at[0] - a.at[0]) * f, a.at[1] + (b.at[1] - a.at[1]) * f];
+    const sway = bend ? bend(p, l, at) : 1; // how much the pointer may move the camera
+    const [x, y] = at;
     cam.position.copy(p);
     cam.lookAt(l);
-    cam.translateX(sx * 0.16);
-    cam.translateY(-sy * 0.08);
+    cam.translateX(sx * 0.16 * sway);
+    cam.translateY(-sy * 0.08 * sway);
     cam.lookAt(l);
-    const x = a.at[0] + (b.at[0] - a.at[0]) * f, y = a.at[1] + (b.at[1] - a.at[1]) * f;
     cam.setViewOffset(ctx.w, ctx.h, -x * ctx.w, y * ctx.h, ctx.w, ctx.h);
     cam.updateMatrixWorld();
     return l;

@@ -2,7 +2,6 @@ import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { CreativeLab } from "@/components/sections/CreativeLab";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { site } from "@/content/site";
 import { stackGroups } from "@/content/stack";
 import { projects } from "@/content/work";
 import { Landing } from "@/components/pond/Landing";
@@ -22,7 +21,7 @@ export default function Home() {
   return (
     <div className="pond">
       <script dangerouslySetInnerHTML={{ __html: POND_SCRIPT }} />
-      <Pond name={site.fullName} dates={DATES} stack={stackGroups} covers={projects.flatMap((p) => p.cover?.desktop ?? [])} />
+      <Pond dates={DATES} stack={stackGroups} covers={projects.flatMap((p) => p.cover?.desktop ?? [])} />
       <ScrollProgress />
       <SiteHeader />
       <main id="main">

@@ -1,70 +1,53 @@
 // The page's side of the pond: it owns the canvas, draws the words with the page's fonts, and tells pond.worker.ts where
 // the page is. State on html[data-pond]: "wait" (set before paint by pond-script.ts) -> "on" once the 3D is drawn, back to
 // "wait" while it is redrawn (theme change), "off" if it can't run. The page's words hide only while it is "on".
-import type { FromWorker, Group, ToWorker, View, Words } from "./protocol";
+import { gold, left, nameShown } from "./fade";
+import { drawName, drawWords, family, loadFont } from "./masks";
+import type { FromWorker, Group, ToWorker, View } from "./protocol";
 
 const NARROW = "(max-width: 800px), (max-aspect-ratio: 1/1)"; // the same test as pond.css
 const FADE = 350; // ms, the canvas's opacity transition (pond.css)
+const STALL = 12000; // ms without a word from the worker while it is building: it is stuck
+const DOWNLOAD = 5500; // the same for its own script: short enough that both tries end within 12s
 const COLOURS = { rose: "--color-rose", rust: "--color-rust", tan: "--color-tan", maroon: "--color-maroon", gold: "--color-gold", shade: "--lotus-shade", deep: "--lotus-deep", wine: "--lotus-wine", blush: "--lotus-blush" };
 
-const html = document.documentElement;
-
-/** Lines of text as a white mask, their capitals centred. */
-function mask(lines: string[], px: number, font: string, leading: number) {
-  const g = new OffscreenCanvas(1, 1).getContext("2d")!;
-  g.font = font;
-  const w = Math.ceil(Math.max(...lines.map((l) => g.measureText(l).width))) + 12, h = Math.ceil(px * (0.4 + leading * lines.length));
-  const c = new OffscreenCanvas(w, h), d = c.getContext("2d")!;
-  d.font = font;
-  d.textAlign = "center";
-  d.fillStyle = "white";
-  lines.forEach((l, i) => d.fillText(l, w / 2, h / 2 + px * (0.34 + (i - (lines.length - 1) / 2) * leading)));
-  return c.transferToImageBitmap();
-}
-
-async function drawWords(name: string, dates: string[], stack: Group[], mobile: boolean): Promise<Words> {
-  const probe = document.createElement("span"), family = (token: string) => {
-    probe.style.fontFamily = `var(${token})`;
-    return getComputedStyle(probe).fontFamily.split(",")[0]; // without next/font's local fallback: where that is missing, load() fails before the real font is in
-  };
-  document.querySelector(".pond")!.append(probe);
-  const heading = family("--font-instrument"), body = family("--font-lora");
-  probe.remove();
-  await Promise.all([document.fonts.load(`400 72px ${heading}`), document.fonts.load(`600 72px ${body}`)]).catch(() => {}); // a missing font falls back to Georgia
-  const split = (s: string) => (mobile ? s.split(" ") : [s]), big = mobile ? 320 : 480;
-  // One word per task, so drawing them never holds up the page.
-  const next = async (...word: Parameters<typeof mask>) => {
-    await new Promise((r) => setTimeout(r));
-    return mask(...word);
-  };
-  const words: Words = { name: await next(split(name), big, `400 ${big}px ${heading}`, 0.86), dates: [], stack: [] };
-  for (const d of dates) words.dates.push(await next(split(d), 300, `400 300px ${heading}`, 0.8));
-  for (const g of stack) {
-    const label = await next([g.label], 72, `400 72px ${heading}`, 1), items: ImageBitmap[] = [];
-    for (const t of g.items) items.push(await next([t], 72, `600 72px ${body}`, 1));
-    words.stack.push({ label, items });
-  }
-  return words;
-}
-
 const readTheme = () => {
-  const style = getComputedStyle(html);
+  const style = getComputedStyle(document.documentElement);
   return { dark: style.colorScheme === "dark", colours: Object.fromEntries(Object.entries(COLOURS).map(([k, v]) => [k, style.getPropertyValue(v).trim()])) };
 };
 
-export function mountPond(canvas: HTMLCanvasElement, copy: { name: string; dates: string[]; stack: Group[]; covers: string[] }) {
+export type Copy = { dates: string[]; stack: Group[]; covers: string[] };
+/** again: takes over after a failure; false if this was the last try. */
+export function mountPond(canvas: HTMLCanvasElement, copy: Copy, again: () => boolean) {
+  const html = document.documentElement;
   const worker = new Worker(new URL("./pond.worker.ts", import.meta.url), { type: "module" });
   const send = (msg: ToWorker, transfer: Transferable[] = []) => worker.postMessage(msg, transfer);
   const off = new AbortController(), on = { signal: off.signal, passive: true };
   const narrow = matchMedia(NARROW), reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const painted: (() => void)[] = []; // waiting for the next drawn frame
 
-  const view = (): View => ({ w: canvas.clientWidth, h: canvas.clientHeight, mobile: narrow.matches, dpr: Math.min(devicePixelRatio || 1, narrow.matches ? 2 : 1.5) });
+  const view = (): View => ({ w: canvas.clientWidth, h: canvas.clientHeight, mobile: narrow.matches, screen: devicePixelRatio || 1, dpr: Math.min(devicePixelRatio || 1, narrow.matches ? 2 : 1.5) });
   const state = (s: "wait" | "on" | "off") => (html.dataset.pond = s);
+  const h1 = document.getElementById("hero-title")!, page = document.querySelector<HTMLElement>(".pond")!;
+
+  /* A build that goes quiet is stuck. Time in a hidden tab doesn't count. */
+  let step = "downloading the worker", building = true, stall = 0;
+  function watch() {
+    clearTimeout(stall);
+    if (building && !document.hidden) stall = window.setTimeout(() => fail(`stalled: ${step}`), step === "downloading the worker" ? DOWNLOAD : STALL);
+  }
   const stop = () => {
     off.abort();
     sizes.disconnect();
     themes.disconnect();
+    worker.onmessage = worker.onerror = null;
+    delete html.dataset.words;
+    delete html.dataset.name;
+    delete html.dataset.landing;
+    h1.style.removeProperty("--name");
+    page.style.removeProperty("--gold");
+    page.style.removeProperty("--left");
+    clearTimeout(stall);
     clearTimeout(timer);
     cancelAnimationFrame(frame);
     worker.terminate(); // frees the graphics context with it
@@ -97,12 +80,17 @@ export function mountPond(canvas: HTMLCanvasElement, copy: { name: string; dates
   let frame = 0, timer = 0, shown = -1, running = true;
   function update() {
     frame = 0;
-    const t = stopAt(scrollY), run = !document.hidden && canvas.clientHeight > 0 && !(scrollY >= cover[0] && scrollY <= cover[1]);
+    if (scrollY > 8) html.dataset.scrolled = ""; // the "Scroll" cue has done its job
+    const t = stopAt(scrollY), covered = scrollY >= cover[0] && scrollY <= cover[1], run = !document.hidden && canvas.clientHeight > 0 && !covered;
+    h1.style.setProperty("--name", String(reduce.matches ? 1 : nameShown(t)));
+    page.style.setProperty("--gold", String(reduce.matches ? 0 : gold(t)));
+    page.style.setProperty("--left", String(reduce.matches ? 0 : left(t)));
+    html.toggleAttribute("data-landing", t < 0.02); // the header stays clear until the dive starts (pond.css)
     if (!reduce.matches) send({ type: "at", t });
-    else if (Math.round(t) !== shown) {
+    else if (Math.max(0, Math.round(t)) !== shown) {
       // A still per stop: fade out, redraw, fade in.
       const first = shown < 0;
-      shown = Math.round(t);
+      shown = Math.max(0, Math.round(t));
       canvas.classList.toggle("pond-away", !first);
       clearTimeout(timer);
       timer = window.setTimeout(() => {
@@ -114,52 +102,67 @@ export function mountPond(canvas: HTMLCanvasElement, copy: { name: string; dates
   }
   const soon = () => (frame ||= requestAnimationFrame(update));
 
-  /** (Re)builds the scene; words only when the layout changed. Resolves once it is drawn. */
-  async function build(words: boolean) {
+  /** Sends the name as the page has set it now. */
+  async function sendName() {
+    await loadFont(`400 72px ${family("--font-instrument")}`);
+    const name = off.signal.aborted ? undefined : drawName(h1);
+    if (name) send({ type: "name", name }, [name.mask]);
+  }
+
+  /** (Re)builds the scene; words and name only when the layout changed. The lotus doesn't wait for them. */
+  async function build(fresh: boolean) {
     state("wait");
-    const v = view(), drawn = words ? await drawWords(copy.name, copy.dates, copy.stack, v.mobile) : undefined;
-    if (off.signal.aborted) return;
-    const done = new Promise<void>((r) => painted.push(r));
-    send({ type: "scene", view: v, theme: readTheme(), words: drawn }, drawn && [drawn.name, ...drawn.dates, ...drawn.stack.flatMap((g) => [g.label, ...g.items])]);
-    return done;
+    delete html.dataset.words;
+    delete html.dataset.name;
+    building = true;
+    watch();
+    const v = view();
+    send({ type: "scene", view: v, theme: readTheme(), fresh });
+    if (!fresh) return;
+    void sendName();
+    const words = await drawWords(copy.dates, copy.stack, v.mobile);
+    if (!off.signal.aborted) send({ type: "words", words }, [...words.dates, ...words.stack.flatMap((g) => [g.label, ...g.items])]);
   }
 
   let seen = false; // the 3D has been on screen
-  /** The plain page is shorter: keep the visitor at the section they were reading. */
-  function giveUp() {
-    // Still arriving at a direct link (#story): finish that instead.
-    const target = seen ? null : document.getElementById(location.hash.slice(1));
-    if (target) {
-      const land = () => target.scrollIntoView({ behavior: "instant" });
-      state("off");
-      land();
-      requestAnimationFrame(land); // the browser's own smooth jump can still add a step
-      return;
-    }
-    const top = (el: Element) => el.getBoundingClientRect().top;
-    const here = [...document.querySelectorAll<HTMLElement>("[data-stop], [data-cover]")].filter((el) => top(el) <= innerHeight / 2).pop();
-    const before = here ? top(here) : 0;
-    state("off");
-    // inside a cover, the exact spot; at a stop, its top (its extra height is gone)
-    if (here) scrollBy({ top: top(here) - ("cover" in here.dataset ? before : Math.max(before, 0)), behavior: "instant" });
+
+  /** One clean retry (Pond.tsx: new canvas, new worker), then the plain page. */
+  function fail(why: string) {
+    stop();
+    html.dataset.pondError = why;
+    console.warn(`pond: ${why}`);
+    // a device that can't draw it won't on a second try
+    if (!/no WebGL|no graphics hardware/.test(why) && again()) return void state("wait");
+    window.pondOff(seen); // the plain page, without losing the reader's place (pond-script.ts)
   }
 
   worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
-    if (data.type === "fail") {
-      stop();
-      return giveUp();
+    switch (data.type) {
+      case "fail":
+        return fail(data.why);
+      case "step":
+        step = data.step;
+        return watch();
+      case "painted":
+        seen = true;
+        state("on");
+        painted.splice(0).forEach((f) => f());
+        return;
+      case "ready":
+        building = false;
+        clearTimeout(stall);
+        html.dataset.words = "3d";
+        return;
+      case "name":
+        if (data.on) html.dataset.name = "3d";
+        else delete html.dataset.name;
     }
-    seen = true;
-    state("on");
-    painted.splice(0).forEach((f) => f());
   };
-  worker.onerror = () => {
-    stop();
-    giveUp();
-  };
+  worker.onerror = (e) => fail(`worker error: ${e.message || step}`);
 
   const offscreen = canvas.transferControlToOffscreen();
   send({ type: "init", canvas: offscreen, covers: copy.covers, still: reduce.matches }, [offscreen]);
+  measure(); // a direct link or a restored scroll position must be known before anything is drawn
   void build(true);
 
   const sizes = new ResizeObserver(measure); // the page's height changes when the gallery pins, fonts load, a demo opens
@@ -170,9 +173,13 @@ export function mountPond(canvas: HTMLCanvasElement, copy: { name: string; dates
   addEventListener("resize", () => {
     send({ type: "view", view: view() });
     measure();
+    void sendName();
   }, on);
   addEventListener("scroll", soon, on);
-  document.addEventListener("visibilitychange", update, on);
+  document.addEventListener("visibilitychange", () => {
+    watch();
+    update();
+  }, on);
   reduce.addEventListener("change", () => {
     shown = -1;
     send({ type: "still", still: reduce.matches });
@@ -181,7 +188,9 @@ export function mountPond(canvas: HTMLCanvasElement, copy: { name: string; dates
   const point = (e: PointerEvent) => send({ type: "pointer", x: (e.clientX / canvas.clientWidth) * 2 - 1, y: 1 - (e.clientY / canvas.clientHeight) * 2, on: true });
   addEventListener("pointermove", point, on);
   addEventListener("pointerdown", point, on);
-  for (const away of ["pointerleave", "pointercancel"] as const) html.addEventListener(away, () => send({ type: "pointer", x: 0, y: 0, on: false }), on);
+  const gone = () => send({ type: "pointer", x: 0, y: 0, on: false });
+  for (const away of ["pointerleave", "pointercancel"] as const) html.addEventListener(away, gone, on);
+  addEventListener("pointerup", (e) => e.pointerType === "touch" && gone(), on); // a lifted finger: ease back
 
   return stop;
 }
