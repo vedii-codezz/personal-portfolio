@@ -57,14 +57,17 @@ export function createGrains(ctx: Ctx, poses: Pose[], data: Float32Array) {
   };
   // In the shader below: rim grains still arrive (max with m); each grain flies from shape A to B in an arc (fly).
   // Selected Work (pic > 0): a grain fills one cell of the cover's grid; the leftover grains draw the frame.
-  // A change (pm) sweeps a curved front from the bottom left: each grain leaves its cell, turns around the middle as part
-  // of a two-ringed lotus, and comes back in the next picture's colour. It depends on pm alone, so it reverses exactly,
-  // and it never leaves the picture's box. The frame (CSS px): a line, even scallops, a five-petal lotus at each corner.
-  const lib = `precision highp float;uniform sampler2D P;uniform float A,B,m,pour,t,turn,thin;uniform vec3 ptr,oA,oB,pO,pR,pD,pN;uniform float on,pm,pw,nf;uniform vec2 grid;uniform sampler2D picA,picB;uniform vec3 body,acc;varying vec3 vN;varying float vT,vR,vY;varying vec3 vW;
+  // A change (pm) runs on the cells, sweeping from the bottom left, in four steps a grain: the screenshot's colour fades to
+  // the palette while the grain is still in its cell (so no word is ever seen bent), it flies into its place in a lotus, flies
+  // back, and takes the next picture's colour. The lotus (in units of the picture's height, so it is round): a centre disc,
+  // eight short petals, eight long ones, mostly drawn by their outlines, turning as one. Only a share of the grains is kept in
+  // the air, so that each stands clear as a grain (size, tone and a little drift vary). Everything depends on pm alone, so it
+  // reverses exactly. The frame (CSS px): a line, even scallops, a five-petal lotus at each corner.
+  const lib = `precision highp float;uniform sampler2D P;uniform float A,B,m,pour,t,turn,thin;uniform vec3 ptr,oA,oB,pO,pR,pD,pN;uniform float on,pm,pw,nf;uniform vec2 grid;uniform sampler2D picA,picB;uniform vec3 body,acc,bg;varying vec3 vN;varying float vT,vR,vY;varying vec3 vW;
     float h1(float n){return fract(sin(n)*43758.5453);}
     vec4 at(float s,int i){return texelFetch(P,ivec2(i%${W},i/${W}+int(s)*${rows}),0);}
     mat3 rot(vec3 a,float g){float c=cos(g),s=sin(g),o=1.-c;return mat3(o*a.x*a.x+c,o*a.x*a.y+a.z*s,o*a.z*a.x-a.y*s,o*a.x*a.y-a.z*s,o*a.y*a.y+c,o*a.y*a.z+a.x*s,o*a.z*a.x+a.y*s,o*a.y*a.z-a.x*s,o*a.z*a.z+c);}
-    vec3 grain(int i,out float tint,out float fly,out float pic,out float flatn,out vec2 uv,out vec3 paint,out vec2 dot_){float k=float(i),r=h1(k*1.31),q=h1(k*2.17+.5);vec4 a=at(A,i),b=at(B,i);
+    vec3 grain(int i,out float tint,out float fly,out float pic,out float flatn,out vec2 uv,out vec3 paint,out vec2 dot_,out float loose,out vec3 rice){float k=float(i),r=h1(k*1.31),q=h1(k*2.17+.5);vec4 a=at(A,i),b=at(B,i);
       float d=length(a.xz)/2.7;float p=clamp((pour*1.5-d*.8-r*.3)/.4,0.,1.);
       float g=smoothstep(r*.45,r*.45+.55,m)*(A<.5?max(p,smoothstep(.9,1.,m)):1.);fly=sin(g*3.14159);
       vec3 c=mix(a.xyz,b.xyz,g);float an=fly*(1.6+q*2.4);float cs=cos(an),sn=sin(an);c.xz=mat2(cs,sn,-sn,cs)*c.xz*(1.+fly*.35*(q-.2));c.y+=fly*(.35+.95*q);c+=fly*.14*sin(vec3(1.7,2.3,1.9)*(c.zxy*2.+t*.4)+q*6.);
@@ -72,24 +75,37 @@ export function createGrains(ctx: Ctx, poses: Pose[], data: Float32Array) {
       float ct=cos(turn),st=sin(turn);c.xz=mat2(ct,st,-st,ct)*c.xz;c+=mix(oA,oB,g);if(fly<.001)c.y+=.006*sin(t*.9+c.x*2.+c.z*1.7);
       vec2 e=c.xz-ptr.xz;float l=length(e)+1e-3,w=exp(-l*l*9.)*(1.-fly)*exp(-abs(c.y)*2.);c.xz+=e/l*w*.16;c.y+=w*.16*q;
       tint=mix(a.w,b.w,step(.5,g));if(p<=0.&&A<.5)c.y=-50.;
-      pic=on*(A<.5?g:A<1.5?1.-g:0.);flatn=0.;uv=vec2(.5);paint=vec3(0.);dot_=vec2(0.);
+      pic=on*(A<.5?g:A<1.5?1.-g:0.);flatn=0.;uv=vec2(.5);paint=vec3(0.);dot_=vec2(0.);loose=0.;rice=vec3(0.);
       int cols=int(grid.x),cells=cols*int(grid.y);
       if(pic>0.){
         float wide=length(pR),tall=length(pD),px=wide/pw,air=0.;vec3 X=pR/wide,Y=pD/tall,at;flatn=smoothstep(.5,1.,pic);
         if(i<cells){
           uv=(vec2(float(i%cols),float(i/cols))+.5)/grid;
-          float w=length(vec2(uv.x,(1.-uv.y)*.625))/1.179,h=smoothstep(w*.25,w*.25+.75,clamp((pm-.04)/.92,0.,1.));
-          air=smoothstep(0.,.3,h)*(1.-smoothstep(.7,1.,h));
-          vec2 p2=uv;
-          if(air>0.){ // the swirl is worked out only while a grain is in it
-            vec2 o2=uv-.5;float phi=atan(o2.y,o2.x),rho=min(length(o2)*1.414,1.),inner=step(rho,.6);
-            float R=mix(.97,.56,inner)*(.45+.55*pow(abs(cos(phi*4.+inner*1.5708)),.6))*(.6+.4*(inner>.5?rho/.6:(rho-.6)/.4)),an2=phi+(h-.5)*2.4;
-            p2=mix(uv,.5+vec2(cos(an2),sin(an2))*R*.48,air);
+          float d=length(vec2(uv.x,(1.-uv.y)*.625))/1.179*.1,t1=clamp((pm-.04)/.92,0.,1.);
+          float gone=smoothstep(d,d+.12,t1),back=smoothstep(d+.78,d+.9,t1);
+          air=smoothstep(d+.12,d+.36,t1)*(1.-smoothstep(d+.54,d+.78,t1));loose=gone*(1.-back);
+          vec2 p2=uv;vec3 pal=body;float keep=0.,dep=h1(k*4.1),H0=tall/px,sp=clamp(H0*.0105,3.2,4.8);
+          if(loose>0.){ // the lotus is worked out only while a grain is out of the picture
+            vec2 o2=uv-.5;float phi=atan(o2.y,o2.x),ring=h1(k*6.7),along=h1(k*8.9),side=h1(k*5.3),step_=.7853982,r0=0.,len=0.,wid=0.,ang=0.;vec2 L;
+            float share=.26*H0*H0/(sp*sp*float(cells));
+            if(ring<.09){ang=along*6.2832;L=vec2(cos(ang),sin(ang))*.07*sqrt(side);pal=acc;}
+            else{
+              if(ring<.37){ang=(floor(phi/step_)+.5)*step_;r0=.12;len=.16;wid=.048;pal=acc;}
+              else{ang=floor(phi/step_+.5)*step_;r0=.23;len=.245;wid=.07;share*=mod(floor(phi/step_+.5),2.)<.5?1.2:.85;}
+              float edge=side<.34?-1.:side<.68?1.:(side-.84)*5.,half_=wid*sin(3.14159*along)*edge;
+              L=vec2(cos(ang),sin(ang))*(r0+len*along)+vec2(-sin(ang),cos(ang))*half_;
+            }
+            keep=step(h1(k*7.31),share);
+            float th=(pm-.5)*.9;L=mat2(cos(th),sin(th),-sin(th),cos(th))*L+.006*vec2(sin(pm*9.+dep*6.28),cos(pm*7.+side*6.28));
+            p2=clamp(mix(uv,.5+L*vec2(.625,1.),air)+vec2(-o2.y,o2.x)*sin(3.14159*air)*.12,0.,1.);
           }
-          at=pO+pR*p2.x+pD*p2.y+pN*air*.002;
-          float to=smoothstep(.35,.65,h);
-          paint=mix(mix(to<1.?textureLod(picA,uv,0.).rgb:vec3(0.),to>0.?textureLod(picB,uv,0.).rgb:vec3(0.),to),acc,air*.65);
-          dot_=vec2(wide,tall)/grid*(1.+air*.3);
+          at=pO+pR*p2.x+pD*p2.y;
+          pal=mix(bg,mix(body,pal,air),.7+.3*dep);
+          paint=gone<1.?mix(textureLod(picA,uv,0.).rgb,pal,gone):back>0.?mix(pal,textureLod(picB,uv,0.).rgb,back):pal;
+          float apart=smoothstep(0.,.8,air);
+          dot_=vec2(wide,tall)/grid*mix(1.,.6,loose)*mix(1.,keep,apart);
+          rice=vec3(.55,.28,h1(k*2.9)*6.2832)*vec3(sp*px,sp*px,1.)*vec3(vec2(mix(.7,1.25,dep)*keep),1.);
+          loose*=apart;
         }else{
           float j=(float(i-cells)+.5)/max(nf,1.),W0=pw,H0=tall/px;vec2 e;
           if(j<.8){
@@ -113,7 +129,7 @@ export function createGrains(ctx: Ctx, poses: Pose[], data: Float32Array) {
         c=mix(c,at,pic);fly=max(fly*(1.-pic),air*pic);
       }
       return c;}`;
-  const place = `int i=gl_InstanceID;float tint,fly,pic,flatn,k=float(i);vec2 uv,dot_;vec3 paint;vec3 c=grain(i,tint,fly,pic,flatn,uv,paint,dot_);vec3 ax=normalize(vec3(h1(k)-.5,(h1(k+.3)-.5)*3.,h1(k+.7)-.5));mat3 o=rot(ax,h1(k*.7)*6.28+fly*7.);float s=.7+.6*h1(k*3.3);s*=1.-thin*step(A,.5)*max(smoothstep(0.,.2,fly),smoothstep(0.,.15,m)*(1.-smoothstep(.75,1.,m)))*(h1(k*9.1)<.6?1.:.45);s*=mix(1.,.14,pic);`; // .14: the picture stands much nearer the lens than the pond
+  const place = `int i=gl_InstanceID;float tint,fly,pic,flatn,k=float(i);vec2 uv,dot_;float loose;vec3 paint,rice;vec3 c=grain(i,tint,fly,pic,flatn,uv,paint,dot_,loose,rice);vec3 ax=normalize(vec3(h1(k)-.5,(h1(k+.3)-.5)*3.,h1(k+.7)-.5));mat3 o=rot(ax,h1(k*.7)*6.28+fly*7.);float s=.7+.6*h1(k*3.3);s*=1.-thin*step(A,.5)*max(smoothstep(0.,.2,fly),smoothstep(0.,.15,m)*(1.-smoothstep(.75,1.,m)))*(h1(k*9.1)<.6?1.:.45);s*=mix(1.,.14,pic);`; // .14: the picture stands much nearer the lens than the pond
   const size = ctx.mobile ? 0.0145 : 0.0115;
   const instanced = (one: BufferGeometry) => {
     const g = new InstancedBufferGeometry();
@@ -127,7 +143,7 @@ export function createGrains(ctx: Ctx, poses: Pose[], data: Float32Array) {
     uniforms: u,
     // In the picture a grain turns to face the lens and squares up to fill its cell (a 45-degree turn of the sphere's ring).
     vertexShader: lib + `varying vec3 vC;varying float vF;varying vec2 vP;void main(){${place}vec3 l=o*(position*vec3(.52,.5,1.25)*${size}*s);vec3 q=vec3((position.x-position.z)*.7071,position.y*.3,(position.x+position.z)*.7071);
-      vP=uv*vec2(pw,pw*.625);if(i<int(grid.x*grid.y))vP+=q.xz*.78*vec2(pw,pw*.625)/grid;vec3 f=mat3(normalize(pR+1e-6),pN,normalize(pD+1e-6))*(q*vec3(dot_.x,dot_.x,dot_.y)*.78);l=mix(l,f,flatn);
+      vP=uv*vec2(pw,pw*.625);if(i<int(grid.x*grid.y))vP+=q.xz*.78*vec2(pw,pw*.625)/grid;vec2 g2=position.xz*rice.xy;float cr=cos(rice.z),sr=sin(rice.z);vec3 f=mat3(normalize(pR+1e-6),pN,normalize(pD+1e-6))*mix(q*vec3(dot_.x,dot_.x,dot_.y)*.78,vec3(cr*g2.x-sr*g2.y,position.y*.3*rice.y,sr*g2.x+cr*g2.y),loose);l=mix(l,f,flatn);
       vF=smoothstep(.2,1.,pic);vC=paint;
       vN=o*(normal/vec3(.52,.5,1.25));vT=tint;vR=h1(k*5.1);vY=c.y;vec4 w=vec4(c+l,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader: `varying vec3 vN,vW,vC;varying float vT,vR,vY,vF;varying vec2 vP;uniform vec3 body,acc,bg;uniform float dk,fogA,fogB,pw;

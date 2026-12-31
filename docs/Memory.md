@@ -2,6 +2,10 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-31: the lotus is made of grains (branch `work-grains`, draft pull request, not merged)
+**Change (Vedii):** the change between projects fades to the palette before anything moves, and passes through a round, symmetrical lotus of separate grains with a clear centre. Checked: forward and back differ by 0.6 at most (mean pixel value); images still line up within 1px.
+**Decisions (Vedii):** Finora uses the proposed short text; short phones keep the grain gallery.
+
 ## 2026-12-29 (later): step 1 fixes (Vedii's five points; same branch and draft pull request)
 **Bug:** a `//` comment inside the shader string hid `fly=sin(g*3.14159);`, so no grain flew in an arc anywhere. Comments for that shader now live above it. From My Story to Contact the grains match `main` again.
 **Frame:** a thin line, even scallops, a five-petal lotus at each corner, spaced by index (the old one was placed by a float hash, which clumped).
