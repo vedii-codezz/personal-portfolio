@@ -303,6 +303,7 @@ export const projects: Project[] = [
       text: "An AI “personal CFO”: a multi-agent system that answers money questions with deterministic calculations, a rule-based judge that checks every recommendation, and a visible trace of which agents ran.",
       draft: true,
     },
+    builtShort: { text: "An AI “personal CFO”: agents answer money questions with fixed calculations, and a rule-based judge checks every recommendation." },
     builtLabel: "What the team built",
     contribution: {
       text: "The demo video and the pitch speech. I did not work on the engineering; the code is the team’s.",

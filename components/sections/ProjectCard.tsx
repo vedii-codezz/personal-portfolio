@@ -80,6 +80,8 @@ export function ProjectCard({ project, index, stage = false }: { project: Projec
       <div className="wg-info flex flex-col gap-4 lg:col-span-5">
         <p className="wg-in text-label font-semibold tracking-[0.14em] text-muted uppercase" style={stagger()}>
           Project {pad(n)}
+          {/* where a short phone screen says it, to save a line (gallery.css) */}
+          {stage && team && <span className="wg-team-label ml-3 text-meta font-normal tracking-normal normal-case">{team}</span>}
         </p>
         <h3 id={titleId} className="wg-mask -mt-2 overflow-hidden font-heading text-h2 font-semibold text-fg">
           <span className="wg-title block">{project.title}</span>
@@ -89,7 +91,7 @@ export function ProjectCard({ project, index, stage = false }: { project: Projec
             <FieldText field={outcome} />
           </p>
         )}
-        <div className="wg-in flex flex-wrap items-center gap-x-3 gap-y-2 text-meta text-muted" style={stagger()}>
+        <div className="wg-in wg-meta flex flex-wrap items-center gap-x-3 gap-y-2 text-meta text-muted" style={stagger()}>
           {[project.category, project.role].map((f, k) =>
             f || !isProd ? (
               <span key={k}>
@@ -97,7 +99,7 @@ export function ProjectCard({ project, index, stage = false }: { project: Projec
               </span>
             ) : null,
           )}
-          {team && <span>{team}</span>}
+          {team && <span className="wg-team">{team}</span>}
           {project.status && <Tag>{project.status === "shipped" ? "Shipped" : "Prototype"}</Tag>}
         </div>
         {!stage && links}
@@ -124,6 +126,7 @@ export function ProjectCard({ project, index, stage = false }: { project: Projec
             ) : null,
           )}
         </dl>
+        <div className="wg-actions flex flex-col items-start gap-[inherit]">
         {stage && links}
         <div className="wg-in" style={stagger()}>
           {/* Opens the native modal with no JS where `command` is supported; WorkGallery covers the rest. */}
@@ -135,6 +138,7 @@ export function ProjectCard({ project, index, stage = false }: { project: Projec
           >
             Read the case study<span className="sr-only">: {project.title}</span>
           </button>
+        </div>
         </div>
       </div>
     </article>

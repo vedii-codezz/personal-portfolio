@@ -27,7 +27,7 @@
     color: var(--bg);
   }
 }
-.gw .wg-short {
+.gw :is(.wg-short, .wg-team-label) {
   display: none;
 }
 .gw-item {
@@ -164,11 +164,11 @@ html[data-pond] .gw[data-unpinned] {
       }
     }
     & [data-part="unpinned"],
-    & [data-cut] [data-part="stack"],
-    & [data-cut]:not([data-cut="1"]) .wg-short + span {
+    & [data-cut~="stack"] [data-part="stack"],
+    & [data-cut~="short"] .wg-short + span {
       display: none;
     }
-    & [data-cut]:not([data-cut="1"]) .wg-short {
+    & [data-cut~="short"] .wg-short {
       display: inline;
     }
     & .wg-frame {
@@ -210,17 +210,36 @@ html[data-pond] .gw[data-unpinned] {
         flex-direction: column;
         gap: 1.5rem;
       }
-      /* a screen too short even then: a smaller picture, never smaller text */
-      & [data-cut="3"] .wg-media {
+      & .wg-media {
+        align-self: stretch;
+      }
+      /* A card too tall (gallery.ts adds these one at a time, in this order; text is never shrunk): team or solo moves up
+         to the number's line, the case study's link joins the buttons, a smaller picture, "What I built" left to the case
+         study. Stack and the short "What I built" are above: wide screens use those two as well. */
+      & [data-cut~="team"] {
+        & .wg-team-label {
+          display: inline;
+        }
+        & .wg-team,
+        & .wg-meta:not(:has(> :not(.wg-team))) {
+          display: none;
+        }
+      }
+      & [data-cut~="row"] .wg-actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: 0.75rem;
+        & a {
+          padding-inline: 0.75rem;
+        }
+      }
+      & [data-cut~="small"] .wg-media {
         width: 75%;
         align-self: center;
       }
-      & [data-cut="4"] .wg-media {
-        width: 55%;
-        align-self: center;
-      }
-      & .wg-media {
-        align-self: stretch;
+      & [data-cut~="nobuilt"] [data-part="built"] {
+        display: none;
       }
       & .wg-info {
         flex: 1;

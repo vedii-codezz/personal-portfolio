@@ -2,32 +2,43 @@
 // stands (for the grains), what text fits, and jumps that don't play the projects in between. Used by host.ts.
 import type { Box } from "./protocol";
 
+const SAVED = "team stack short row";
+// the last two: "What I built" goes to the case study, and the picture is back at full width if that is enough
+const CUTS = ["", "team", "team stack", "team stack short", SAVED, `${SAVED} small`, `${SAVED} nobuilt`, `${SAVED} nobuilt small`];
+
 export function createGallery(signal: AbortSignal) {
   const html = document.documentElement;
   const gw = document.querySelector<HTMLElement>(".gw")!;
   const items = [...gw.querySelectorAll<HTMLElement>(".gw-item")];
   const chips = [...gw.querySelectorAll<HTMLAnchorElement>(".gw-chip")];
-  let marks: [number, number][] = [], top = 0, release = 0, active = -1;
+  let marks: [number, number][] = [], top = 0, release = 0, active = -1, fitted = "";
+  // 100svh, which a phone's browser bar hiding or showing doesn't change
+  const svh = document.body.appendChild(document.createElement("div"));
+  svh.style.cssText = "position:fixed;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none";
   const pinned = () => getComputedStyle(gw).display === "grid";
   const pageTop = (el: Element) => el.getBoundingClientRect().top + scrollY;
 
-  /** For a card too tall: drops Stack, then takes the short "What I built", then a smaller picture. Text is never shrunk. */
+  /** For a card too tall: tries one more saving at a time (gallery.css says what each does). Text is never shrunk. */
   function fit(item: HTMLElement) {
     const card = item.querySelector<HTMLElement>(".wg-card")!, info = item.querySelector<HTMLElement>(".wg-info")!;
     const fits = () => info.lastElementChild!.getBoundingClientRect().bottom <= item.querySelector(".gw-pin")!.getBoundingClientRect().bottom - 4;
     delete card.dataset.cut;
-    for (const cut of ["1", "2", "3", "4"]) {
-      if (fits()) return true;
-      card.dataset.cut = cut;
-    }
-    return fits();
+    return CUTS.some((cut) => {
+      if (cut) card.dataset.cut = cut;
+      return fits();
+    });
   }
 
   /** Re-reads the layout. Returns each picture's box in the pinned view (canvas pixels), or none if nothing is pinned. */
   function measure(): Box[] {
-    delete gw.dataset.unpinned;
-    // a screen too short for some card even after every cut gets the plain stacked cards: nothing is ever out of reach
-    if (pinned() && !items.map(fit).every(Boolean)) gw.dataset.unpinned = "";
+    // Fitted again only when something that decides it has changed, so nothing moves under a reader when the bar does.
+    const key = `${gw.clientWidth} ${svh.offsetHeight} ${document.fonts.status} ${matchMedia("(prefers-reduced-motion: reduce)").matches}`;
+    if (key !== fitted) {
+      fitted = key;
+      delete gw.dataset.unpinned;
+      // a screen too short for some card even after every cut gets the plain stacked cards: nothing is ever out of reach
+      if (pinned() && !items.map(fit).every(Boolean)) gw.dataset.unpinned = "";
+    }
     if (!pinned()) {
       active = -1;
       marks = [];
@@ -90,6 +101,7 @@ export function createGallery(signal: AbortSignal) {
   }, { signal });
 
   signal.addEventListener("abort", () => {
+    svh.remove();
     items.forEach((item) => {
       for (const a of ["data-active", "data-grains", "data-formed"]) item.removeAttribute(a);
       delete item.querySelector<HTMLElement>(".wg-card")!.dataset.cut;
