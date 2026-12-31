@@ -2,6 +2,13 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2026-12-31: grain gallery, step 2 (same branch and draft pull request, not merged)
+**Built:** all five projects in the gallery; "More work" grid for a sixth onwards (tried with a temporary one, then removed); `FEATURED` in `content/work.ts` is the one number; old gallery, its CSS, the "All projects" list and `AlponaRing` removed.
+**Phones (all five):** the gallery pins at 390x664, 393x659, 412x732 and 390x844. Smaller screens get plain cards: 375x667 is 11px too tall (Assay, Finora), 360x640 31px, 375x548 130px. On the shortest four most cards leave "What I built" to the case study.
+**Checked (localhost, production build):** images within 1px; text at least 5.2:1; forward and back differ by 0.6 at most; jumps play no project in between; nothing moves on a resize with the same `100svh`; links, keyboard, deep links, reduced motion, no WebGL, a blocked cover, the 3D failing mid-change.
+**Not done:** the 60-load test (laptop on battery, Chrome open). Script: `~/pond-frames/work-grains-step2/load60.js`. Frame rates on the final build against `main` are part of it.
+**Open:** a real phone, Safari, Firefox; merge.
+
 ## 2026-12-31: the lotus is made of grains (branch `work-grains`, draft pull request, not merged)
 **Change (Vedii):** the change between projects fades to the palette before anything moves, and passes through a round, symmetrical lotus of separate grains with a clear centre. Checked: forward and back differ by 0.6 at most (mean pixel value); images still line up within 1px.
 **Decisions (Vedii):** Finora uses the proposed short text; short phones keep the grain gallery.
