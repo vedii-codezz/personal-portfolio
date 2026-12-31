@@ -3,7 +3,7 @@ import { CreativeLab } from "@/components/sections/CreativeLab";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { stackGroups } from "@/content/stack";
-import { projects } from "@/content/work";
+import { featured } from "@/content/work";
 import { Landing } from "@/components/pond/Landing";
 import { Pond } from "@/components/pond/Pond";
 import { POND_SCRIPT } from "@/components/pond/pond-script";
@@ -22,7 +22,7 @@ export default function Home() {
   return (
     <div className="pond">
       <script dangerouslySetInnerHTML={{ __html: POND_SCRIPT }} />
-      <Pond dates={DATES} stack={stackGroups} covers={projects.slice(0, 2).map((p) => p.cover?.desktop ?? "")} />
+      <Pond dates={DATES} stack={stackGroups} covers={featured.map((p) => p.cover?.desktop ?? "")} />
       <ScrollProgress />
       <SiteHeader />
       <main id="main">

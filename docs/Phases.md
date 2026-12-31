@@ -220,7 +220,7 @@ The grains assemble into each project's real screenshot, then the sharp HTML ima
 - **Rule changes:** grains may take a screenshot's true colours (no lighting); several projects share one pinned track, one visible at a time.
 - **Rules:** the HTML image is hidden with opacity only, and returns at once if the 3D stops; links work during a change, and only the visible project's can be clicked; jumps don't play the projects in between; a slow device loses grains before resolution; reduced motion, no WebGL, no JS: plain stacked cards.
 - **Step 1:** Assay and Aptly, the other three as plain cards below. Assay keeps `cover.webp` (Vedii, 2026-12-29). Draft pull request, no merge.
-- **Step 2 (after Vedii approves step 1):** all five, the "More work" grid (not rendered while empty), docs, removal of the old code, the mixed-size load test.
+- **Step 2 (approved 2026-12-31, built):** all five, the "More work" grid (not rendered while empty), docs, removal of the old code, the mixed-size load test. No merge until Vedii says.
 
 ## Phase 7: Deploy (launch checks run with Phase 6; the custom domain and final smoke test wait for Vedii)
 - **Goal:** Live on Vercel.

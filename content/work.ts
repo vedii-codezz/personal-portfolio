@@ -337,6 +337,11 @@ export const projects: Project[] = [
   },
 ];
 
+// How many projects the grain gallery shows, the one place it is set; any after them go in the "More work" grid.
+const FEATURED = 5;
+export const featured = projects.slice(0, FEATURED);
+export const moreWork = projects.slice(FEATURED);
+
 export const minorProjects: MinorProject[] = [
   {
     slug: "chroma-lab",

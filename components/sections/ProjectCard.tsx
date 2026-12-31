@@ -7,11 +7,12 @@ import type { Field, Project } from "@/content/work";
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * One project as plain HTML: the stacked card (fallback). WorkGallery restyles the same markup into the
- * pinned stage (globals.css, ".wg"). Real screenshot or an honest placeholder, never a made-up interface.
+ * One project as plain HTML. `stage`: a card of the grain gallery (gallery.css pins it, by the wg- classes).
+ * `grid`: a cell of "More work". Real screenshot or an honest placeholder, never a made-up interface.
  */
-export function ProjectCard({ project, index, stage = false }: { project: Project; index: number; stage?: boolean }) {
+export function ProjectCard({ project, index, stage = false, grid = false }: { project: Project; index: number; stage?: boolean; grid?: boolean }) {
   const n = index + 1;
+  const Title = grid ? "h4" : "h3";
   const titleId = `work-${n}-title`;
   const outcome = project.oneLine ?? project.tagline;
   const team = project.teamOrSolo && (project.teamOrSolo === "team" ? "Team project" : "Solo project");
@@ -23,11 +24,9 @@ export function ProjectCard({ project, index, stage = false }: { project: Projec
   const rows = stage ? [contribution, built, stack, problem] : [problem, built, contribution, stack];
   // Results only when there is a real one (Vedii, V2 Phase 02).
   if (project.result) rows.push(["Results", project.result, "unpinned"]);
-  let i = 0; // stagger order of the info items in the pinned transition
-  const stagger = () => ({ "--i": i++ }) as React.CSSProperties;
 
   const links = (
-  <div className="wg-in flex flex-wrap gap-3" style={{ "--i": 0 } as React.CSSProperties}>
+  <div className="flex flex-wrap gap-3">
     <Button href={project.github} variant="secondary">
       GitHub<span className="sr-only">: {project.title}</span>
     </Button>
@@ -38,8 +37,8 @@ export function ProjectCard({ project, index, stage = false }: { project: Projec
   );
 
   return (
-    <article id={stage ? undefined : `work-${n}`} aria-labelledby={titleId} className="wg-card grid gap-8 border-t border-line py-12 md:py-16 lg:grid-cols-12 lg:gap-12">
-      <figure className="wg-media lg:col-span-7">
+    <article id={stage ? undefined : `work-${n}`} aria-labelledby={titleId} className={`wg-card grid border-t border-line ${grid ? "content-start gap-6 py-8" : "gap-8 py-12 md:py-16 lg:grid-cols-12 lg:gap-12"}`}>
+      <figure className={`wg-media ${grid ? "" : "lg:col-span-7"}`}>
         <div className="wg-frame overflow-hidden rounded-md border border-line">
           <div className="wg-shot aspect-[16/10] bg-surface">
             {project.demo && project.cover ? (
@@ -62,7 +61,7 @@ export function ProjectCard({ project, index, stage = false }: { project: Projec
                 alt={project.cover.alt}
                 width={1440}
                 height={900}
-                sizes="(min-width: 1024px) 57vw, 100vw"
+                sizes={grid ? "(min-width: 768px) 50vw, 100vw" : "(min-width: 1024px) 57vw, 100vw"}
                 loading={index === 0 ? "eager" : "lazy"}
                 className="size-full object-cover object-top"
               />
@@ -77,21 +76,21 @@ export function ProjectCard({ project, index, stage = false }: { project: Projec
         </div>
       </figure>
 
-      <div className="wg-info flex flex-col gap-4 lg:col-span-5">
-        <p className="wg-in text-label font-semibold tracking-[0.14em] text-muted uppercase" style={stagger()}>
+      <div className={`wg-info flex flex-col gap-4 ${grid ? "" : "lg:col-span-5"}`}>
+        <p className="text-label font-semibold tracking-[0.14em] text-muted uppercase">
           Project {pad(n)}
           {/* where a short phone screen says it, to save a line (gallery.css) */}
           {stage && team && <span className="wg-team-label ml-3 text-meta font-normal tracking-normal normal-case">{team}</span>}
         </p>
-        <h3 id={titleId} className="wg-mask -mt-2 overflow-hidden font-heading text-h2 font-semibold text-fg">
-          <span className="wg-title block">{project.title}</span>
-        </h3>
+        <Title id={titleId} className="-mt-2 font-heading text-h2 font-semibold text-fg">
+          {project.title}
+        </Title>
         {(outcome || !isProd) && (
-          <p className="wg-in text-lead text-fg italic" style={stagger()}>
+          <p className="text-lead text-fg italic">
             <FieldText field={outcome} />
           </p>
         )}
-        <div className="wg-in wg-meta flex flex-wrap items-center gap-x-3 gap-y-2 text-meta text-muted" style={stagger()}>
+        <div className="wg-meta flex flex-wrap items-center gap-x-3 gap-y-2 text-meta text-muted">
           {[project.category, project.role].map((f, k) =>
             f || !isProd ? (
               <span key={k}>
@@ -106,7 +105,7 @@ export function ProjectCard({ project, index, stage = false }: { project: Projec
         <dl className="mt-2 space-y-3 text-[1.0625rem] leading-relaxed">
           {rows.map(([label, field, part]) =>
             field || !isProd ? (
-              <div key={label} className="wg-in wg-row" data-part={part} style={stagger()}>
+              <div key={label} data-part={part}>
                 <dt className="inline font-semibold text-fg">{label}: </dt>
                 <dd className="inline text-muted">
                   {stage && part === "built" && project.builtShort ? (
@@ -128,8 +127,8 @@ export function ProjectCard({ project, index, stage = false }: { project: Projec
         </dl>
         <div className="wg-actions flex flex-col items-start gap-[inherit]">
         {stage && links}
-        <div className="wg-in" style={stagger()}>
-          {/* Opens the native modal with no JS where `command` is supported; WorkGallery covers the rest. */}
+        <div>
+          {/* Opens the native modal with no JS where `command` is supported; DialogFallback covers the rest. */}
           <button
             type="button"
             {...{ commandfor: `case-${project.slug}`, command: "show-modal" }}
