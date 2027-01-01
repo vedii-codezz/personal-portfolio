@@ -2,6 +2,24 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2027-01-01 (night): dive re-run and 2x loads: not ready to merge
+Replaces the two "not ready / waiting" entries below. Preview `d1c8951` against main, 1440x900, real GPU, quiet machine (2 clean minutes first; no pair discarded). Rows: `~/pond-frames/work-grains-step2/dive12-2027-01-01.jsonl`.
+
+**Dive, 12 pairs (order swapped each pair):** median fps preview **51.7**, main **55.9**; median gap between pairs **4.3 fps** (3.0 to 4.9, slower in all 12). Within the 5 fps limit.
+
+| 2x, 6 loads each | preview | main |
+|---|---|---|
+| 3D shown | 6/6 | 6/6 |
+| First frame, median (slowest) | 1462ms (2073) | 1586ms (1774) |
+| Opening fps, median | 29.0 | 29.2 |
+| Dive fps, median | **46.2** | **51.9** |
+| Selected Work fps, median | 59.6 | 59.8 |
+
+- "Clearly slower" was set before the run as more than 5 fps behind. The 2x dive is 5.7 behind (6.0 median by pair, all 6 pairs 5.6 to 6.6). Opening, work and first frame match main.
+- **Likely cause, not confirmed:** drawing this PR adds during the dive (the stem fade shader, the grain picture forming). Not split. One other difference: every preview load asked for the Vercel toolbar (`vercel.live`), main never did, so part of the gap may be that.
+- The opening is about 29 fps at 2x on **both** builds.
+- No code changed. Not checked: a real phone.
+
 ## 2027-01-01 (later): follow-up load test waiting; the three slow loads
 **Not run:** the 12-pair 1440x900 dive re-run and the six 2x loads. Another session's headless test (`node fling2.mjs`) was running.
 **Slow first frames in the stopped run** (preview 12.1s, 390x844 dark; preview 15.9s, 1280x720 light; main 16.8s, 1024x700 dark): **the log does not show the cause.** None logged a pond error or a retry, and their frame rates were normal. The log has only the total time to the first 3D frame, no network or build-step timings.
