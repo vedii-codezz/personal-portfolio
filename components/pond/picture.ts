@@ -73,8 +73,11 @@ export function createPictures() {
       if (jump && jump.to < jump.from) [i, j, m] = [jump.to, jump.from, 1 - jump.k]; // a jump back runs the change backwards
       const a = textures[i], b = textures[j], A = boxes[i], B = boxes[j];
       if (!a && !b) return;
-      const mix = (x: number, y: number) => x + (y - x) * m;
-      const x = mix(A.x, B.x), y = mix(A.y, B.y) - lift, width = mix(A.w, B.w), height = mix(A.h, B.h);
+      // The box goes by way of the smaller of the two (short phones shrink some pictures): until the text switches, halfway, it
+      // stays inside the first picture, and after that inside the second, so it never reaches the words.
+      const near = m < 0.5 ? A : B, small = A.w < B.w ? A : B, out_ = Math.abs(m - 0.5) * 2;
+      const mix = (from: number, to: number) => from + (to - from) * out_;
+      const x = mix(small.x, near.x), y = mix(small.y, near.y) - lift, width = mix(small.w, near.w), height = mix(small.h, near.h);
       cam.getWorldDirection(ahead);
       place(out.corner, cam, x, y, w, h);
       place(out.right, cam, x + width, y, w, h).sub(out.corner);

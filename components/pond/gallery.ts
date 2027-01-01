@@ -12,6 +12,8 @@ export function createGallery(signal: AbortSignal) {
   const items = [...gw.querySelectorAll<HTMLElement>(".gw-item")];
   const chips = [...gw.querySelectorAll<HTMLAnchorElement>(".gw-chip")];
   let marks: [number, number][] = [], top = 0, release = 0, active = -1, fitted = "";
+  // where the reader is inside the track (the mark ahead, and how far towards it), to put them back after a real resize
+  let place: { i: number; f: number } | undefined;
   // 100svh, which a phone's browser bar hiding or showing doesn't change
   const svh = document.body.appendChild(document.createElement("div"));
   svh.style.cssText = "position:fixed;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none";
@@ -33,7 +35,9 @@ export function createGallery(signal: AbortSignal) {
   function measure(): Box[] {
     // Fitted again only when something that decides it has changed, so nothing moves under a reader when the bar does.
     const key = `${gw.clientWidth} ${svh.offsetHeight} ${document.fonts.status} ${matchMedia("(prefers-reduced-motion: reduce)").matches}`;
+    let back: typeof place;
     if (key !== fitted) {
+      if (fitted) back = place;
       fitted = key;
       delete gw.dataset.unpinned;
       // a screen too short for some card even after every cut gets the plain stacked cards: nothing is ever out of reach
@@ -43,11 +47,14 @@ export function createGallery(signal: AbortSignal) {
       active = -1;
       marks = [];
       items.forEach((item) => delete item.dataset.active);
+      place = undefined;
+      if (back) items[(back.i - 1) >> 1].querySelector(".wg-card")!.scrollIntoView({ behavior: "instant" });
       return [];
     }
     top = pageTop(gw);
     marks = items.flatMap((item, i): [number, number][] => [[pageTop(item.querySelector(".gw-from")!) - top, i], [pageTop(item.querySelector(".gw-to")!) - top, i]]);
     release = marks[marks.length - 1]?.[0] ?? 0;
+    if (back) scrollTo({ top: top + marks[back.i - 1][0] + back.f * (marks[back.i][0] - marks[back.i - 1][0]), behavior: "instant" });
     return items.map((item) => {
       const img = item.querySelector(".wg-shot")!.getBoundingClientRect(), pin = item.querySelector(".gw-pin")!.getBoundingClientRect();
       return { x: img.left - pin.left, y: img.top - pin.top, w: img.width, h: img.height };
@@ -57,7 +64,8 @@ export function createGallery(signal: AbortSignal) {
   /** s: which project, in between while one turns into the next. lift: how far the pinned view has left the screen. */
   function at(y: number) {
     if (!marks.length) return { s: 0, lift: 0 };
-    const d = y - top, i = marks.findIndex(([m]) => m > d);
+    const d = y - top, i = marks.findIndex(([m]) => m > d), ahead = i > 0 ? i : marks.length - 1;
+    place = d >= 0 && d <= release && ahead > 0 ? { i: ahead, f: (d - marks[ahead - 1][0]) / (marks[ahead][0] - marks[ahead - 1][0]) } : undefined;
     let s = items.length - 1;
     if (i === 0) s = 0;
     else if (i > 0) {

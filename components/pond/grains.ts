@@ -62,9 +62,11 @@ export function createGrains(ctx: Ctx, poses: Pose[], data: Float32Array) {
   // back, and takes the next picture's colour. The lotus (in units of the picture's height, so it is round): a centre disc,
   // eight short petals, eight long ones, mostly drawn by their outlines, turning as one. Only a share of the grains is kept in
   // the air, so that each stands clear as a grain (size, tone and a little drift vary). Everything depends on pm alone, so it
-  // reverses exactly. The frame (CSS px): a line, even scallops, a five-petal lotus at each corner.
+  // reverses exactly. Its random values come from an integer hash (h2): h1 loses precision high in the grid and clumps.
+  // The frame (CSS px): a line, even scallops, a five-petal lotus at each corner.
   const lib = `precision highp float;uniform sampler2D P;uniform float A,B,m,pour,t,turn,thin;uniform vec3 ptr,oA,oB,pO,pR,pD,pN;uniform float on,pm,pw,nf;uniform vec2 grid;uniform sampler2D picA,picB;uniform vec3 body,acc,bg;varying vec3 vN;varying float vT,vR,vY;varying vec3 vW;
     float h1(float n){return fract(sin(n)*43758.5453);}
+    float h2(int n,int salt){uint x=uint(n)*2654435761u+uint(salt)*1013904223u;x^=x>>16u;x*=2246822519u;x^=x>>13u;x*=3266489917u;x^=x>>16u;return float(x>>8u)/16777216.;}
     vec4 at(float s,int i){return texelFetch(P,ivec2(i%${W},i/${W}+int(s)*${rows}),0);}
     mat3 rot(vec3 a,float g){float c=cos(g),s=sin(g),o=1.-c;return mat3(o*a.x*a.x+c,o*a.x*a.y+a.z*s,o*a.z*a.x-a.y*s,o*a.x*a.y-a.z*s,o*a.y*a.y+c,o*a.y*a.z+a.x*s,o*a.z*a.x+a.y*s,o*a.y*a.z-a.x*s,o*a.z*a.z+c);}
     vec3 grain(int i,out float tint,out float fly,out float pic,out float flatn,out vec2 uv,out vec3 paint,out vec2 dot_,out float loose,out vec3 rice){float k=float(i),r=h1(k*1.31),q=h1(k*2.17+.5);vec4 a=at(A,i),b=at(B,i);
@@ -84,9 +86,9 @@ export function createGrains(ctx: Ctx, poses: Pose[], data: Float32Array) {
           float d=length(vec2(uv.x,(1.-uv.y)*.625))/1.179*.1,t1=clamp((pm-.04)/.92,0.,1.);
           float gone=smoothstep(d,d+.12,t1),back=smoothstep(d+.78,d+.9,t1);
           air=smoothstep(d+.12,d+.36,t1)*(1.-smoothstep(d+.54,d+.78,t1));loose=gone*(1.-back);
-          vec2 p2=uv;vec3 pal=body;float keep=0.,dep=h1(k*4.1),H0=tall/px,sp=clamp(H0*.0105,3.2,4.8);
+          vec2 p2=uv;vec3 pal=body;float keep=0.,dep=h2(i,1),H0=tall/px,sp=clamp(H0*.0105,3.2,4.8);
           if(loose>0.){ // the lotus is worked out only while a grain is out of the picture
-            vec2 o2=uv-.5;float phi=atan(o2.y,o2.x),ring=h1(k*6.7),along=h1(k*8.9),side=h1(k*5.3),step_=.7853982,r0=0.,len=0.,wid=0.,ang=0.;vec2 L;
+            vec2 o2=uv-.5;float phi=atan(o2.y,o2.x),ring=h2(i,2),along=h2(i,3),side=h2(i,4),step_=.7853982,r0=0.,len=0.,wid=0.,ang=0.;vec2 L;
             float share=.26*H0*H0/(sp*sp*float(cells));
             if(ring<.09){ang=along*6.2832;L=vec2(cos(ang),sin(ang))*.07*sqrt(side);pal=acc;}
             else{
@@ -95,7 +97,7 @@ export function createGrains(ctx: Ctx, poses: Pose[], data: Float32Array) {
               float edge=side<.34?-1.:side<.68?1.:(side-.84)*5.,half_=wid*sin(3.14159*along)*edge;
               L=vec2(cos(ang),sin(ang))*(r0+len*along)+vec2(-sin(ang),cos(ang))*half_;
             }
-            keep=step(h1(k*7.31),share);
+            keep=step(h2(i,5),share);
             float th=(pm-.5)*.9;L=mat2(cos(th),sin(th),-sin(th),cos(th))*L+.006*vec2(sin(pm*9.+dep*6.28),cos(pm*7.+side*6.28));
             p2=clamp(mix(uv,.5+L*vec2(.625,1.),air)+vec2(-o2.y,o2.x)*sin(3.14159*air)*.12,0.,1.);
           }
@@ -104,7 +106,7 @@ export function createGrains(ctx: Ctx, poses: Pose[], data: Float32Array) {
           paint=gone<1.?mix(textureLod(picA,uv,0.).rgb,pal,gone):back>0.?mix(pal,textureLod(picB,uv,0.).rgb,back):pal;
           float apart=smoothstep(0.,.8,air);
           dot_=vec2(wide,tall)/grid*mix(1.,.6,loose)*mix(1.,keep,apart);
-          rice=vec3(.55,.28,h1(k*2.9)*6.2832)*vec3(sp*px,sp*px,1.)*vec3(vec2(mix(.7,1.25,dep)*keep),1.);
+          rice=vec3(.55,.28,h2(i,6)*6.2832)*vec3(sp*px,sp*px,1.)*vec3(vec2(mix(.7,1.25,dep)*keep),1.);
           loose*=apart;
         }else{
           float j=(float(i-cells)+.5)/max(nf,1.),W0=pw,H0=tall/px;vec2 e;
