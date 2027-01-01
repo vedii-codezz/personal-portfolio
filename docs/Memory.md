@@ -2,6 +2,24 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2027-01-01 (late night): 2x dive gap is real; cause not yet proven (not ready to merge)
+**Vercel toolbar ruled out.** Preview `d1c8951`, toolbar blocked (requested once a load, nothing received), six 1440x900 2x pairs on a quiet machine: median gap by pair **6.6 fps** (5.9 to 8.0), over the 5 fps limit. Five pairs count: one `main` load stalled downloading the worker (no 3D). Rows: `~/pond-frames/work-grains-step2/dive2x-notoolbar-2027-01-01.jsonl`.
+
+**Local production builds, 2x dive, 6 rounds** (`exp-dive2x-2027-01-01.jsonl`, same folder):
+
+| Build | Median dive fps | Against the branch, by round |
+|---|---|---|
+| branch, unchanged | 45.3 | |
+| stem fade off | 45.3 | 0.0 |
+| grains not formed into the picture until the pin (still drawn) | 45.9 | +0.7 |
+| `main` | 51.7 | +6.5 |
+
+So the gap shows locally, and **neither the stem fade nor the picture grains causes it**.
+
+- **Next suspect, from reading the code, not measured:** the slow-device steps in `pond.worker.ts`. `main` lowers resolution first (`[1, 0.8, 0.6]`); the branch drops grains first and keeps full resolution (`STEPS`). The 2x opening is about 29 fps on both, so the order may decide how many pixels the dive draws.
+- **Test ready, not run:** the laptop went onto battery at 23:37:58, before the first load. Builds in `~/pond-frames/work-grains-step2/exp/` (`base`, `c` = branch with `main`'s order, `main`, `bfix` and `mfix` = stepping off), each logging its steps; runner `exp/exp2.js`.
+- No site code changed or committed. Not checked: a real phone.
+
 ## 2027-01-01 (night): dive re-run and 2x loads: not ready to merge
 Replaces the two "not ready / waiting" entries below. Preview `d1c8951` against main, 1440x900, real GPU, quiet machine (2 clean minutes first; no pair discarded). Rows: `~/pond-frames/work-grains-step2/dive12-2027-01-01.jsonl`.
 
