@@ -2,11 +2,35 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2027-01-01: Load test of `d1c8951` against main (stopped early, not ready to merge)
+**Stopped** at 21:40:49 by the watcher: a Chrome window opened (a support.claude.com page). 58 of 66 pairs complete; none of the six 1440x900 2x loads ran. Log: `~/pond-frames/work-grains-step2/load60-2027-01-01-stopped.log`.
+
+| 58 loads each | preview | main |
+|---|---|---|
+| 3D shown | 58 | 58 |
+| First frame, median | 1553ms | 1554ms |
+| First frame, slowest (next) | 15932ms (12097) | 16822ms (4314) |
+
+Median fps, preview / main (opening, dive, Selected Work; 8 or 9 loads a size):
+
+| Size | Opening | Dive | Work |
+|---|---|---|---|
+| 1440x900 | 50 / 49 | **51 / 55** | 60 / 60 |
+| 1280x720 | 58 / 58 | 56 / 57 | 60 / 60 |
+| 1024x700 | 59 / 60 | 58 / 59 | 60 / 60 |
+| 390x844 | 58 / 60 | 55 / 58 | 60 / 60 |
+| 412x732 | 58 / 59 | 54 / 56 | 60 / 60 |
+| 393x659 | 58 / 58 | 58 / 58 | 60 / 60 |
+| 390x664 | 58 / 59 | 58 / 58 | 60 / 60 |
+
+- The dive at 1440x900 was lower than main in 7 of 9 pairs. Not confirmed by a re-run (stopped), cause not looked into. 390x844 is slightly lower too.
+- One preview load (393x659 dark) stalled downloading the worker and recovered on the retry. Main logged one lost context.
+- Low single results appear on both builds in the later pairs; another session's headless test started at 21:39:56.
+
 ## 2027-01-01: Stems fade around the gallery picture (`work-grains`, PR #14)
 **Problem:** on phones the main lotus's stem ran through the grain lotus between projects; thinner stems crossed the frame at both sizes.
 **Change:** the stem material fades out inside one area covering every project's picture plus the frame (`depths.ts`, `scene.ts`, `picture.ts`), by the stop and the box only, so it reverses. Stems elsewhere are unchanged. During the dive, before the gallery pins, they still cross the forming picture.
 **Checked:** lint, build; 390x664 and 1440x900, both themes, at rest and mid-change, forwards and back (differences are a few drifting specks; the first position also differs by sub-pixel text placement). Not checked: a real phone.
-**Load test (60 loads against main): not run.** Chrome was open (the laptop was on mains power). No frame rate or first-frame figures for this build yet.
 
 ## 2026-12-31: grain gallery, step 2 (same branch and draft pull request, not merged)
 **Built:** all five projects in the gallery; "More work" grid for a sixth onwards (tried with a temporary one, then removed); `FEATURED` in `content/work.ts` is the one number; old gallery, its CSS, the "All projects" list and `AlponaRing` removed.
