@@ -11,8 +11,9 @@ export function createGallery(signal: AbortSignal) {
   const gw = document.querySelector<HTMLElement>(".gw")!;
   const items = [...gw.querySelectorAll<HTMLElement>(".gw-item")];
   const chips = [...gw.querySelectorAll<HTMLAnchorElement>(".gw-chip")];
-  let marks: [number, number][] = [], top = 0, release = 0, active = -1, fitted = "";
-  // where the reader is inside the track (the mark ahead, and how far towards it), to put them back after a real resize
+  let marks: [number, number][] = [], top = 0, release = 0, active = -1, fitted = "", sized = "";
+  // where the reader is inside the track (the mark ahead, and how far towards it; for plain cards, the start of the one on
+  // screen), to put them back after a real resize, also when a phone turns between the track and plain cards
   let place: { i: number; f: number } | undefined;
   // 100svh, which a phone's browser bar hiding or showing doesn't change
   const svh = document.body.appendChild(document.createElement("div"));
@@ -34,11 +35,13 @@ export function createGallery(signal: AbortSignal) {
   /** Re-reads the layout. Returns each picture's box in the pinned view (canvas pixels), or none if nothing is pinned. */
   function measure(): Box[] {
     // Fitted again only when something that decides it has changed, so nothing moves under a reader when the bar does.
-    const key = `${gw.clientWidth} ${svh.offsetHeight} ${document.fonts.status} ${matchMedia("(prefers-reduced-motion: reduce)").matches}`;
+    const size = `${gw.clientWidth} ${svh.offsetHeight}`;
+    const key = `${size} ${document.fonts.status} ${matchMedia("(prefers-reduced-motion: reduce)").matches}`;
     let back: typeof place;
     if (key !== fitted) {
-      if (fitted) back = place;
+      if (sized && sized !== size) back = place; // a font arriving moves nobody
       fitted = key;
+      sized = size;
       delete gw.dataset.unpinned;
       // a screen too short for some card even after every cut gets the plain stacked cards: nothing is ever out of reach
       if (pinned() && !items.map(fit).every(Boolean)) gw.dataset.unpinned = "";
@@ -47,8 +50,7 @@ export function createGallery(signal: AbortSignal) {
       active = -1;
       marks = [];
       items.forEach((item) => delete item.dataset.active);
-      place = undefined;
-      if (back) items[(back.i - 1) >> 1].querySelector(".wg-card")!.scrollIntoView({ behavior: "instant" });
+      if (back) items[Math.floor((back.i - (back.f < 0.5 ? 1 : 0)) / 2)].querySelector(".wg-card")!.scrollIntoView({ behavior: "instant" });
       return [];
     }
     top = pageTop(gw);
@@ -61,11 +63,21 @@ export function createGallery(signal: AbortSignal) {
     });
   }
 
+  /** The plain card across the middle of the screen, as a place in the track. */
+  function onScreen() {
+    const cards = items.map((item) => item.querySelector(".wg-card")!.getBoundingClientRect()), mid = innerHeight / 2;
+    const k = cards[0].top < mid ? cards.findIndex((r) => r.bottom > mid) : -1;
+    return k < 0 ? undefined : { i: k * 2 + 1, f: 0 };
+  }
+
   /** s: which project, in between while one turns into the next. lift: how far the pinned view has left the screen. */
   function at(y: number) {
-    if (!marks.length) return { s: 0, lift: 0 };
-    const d = y - top, i = marks.findIndex(([m]) => m > d), ahead = i > 0 ? i : marks.length - 1;
-    place = d >= 0 && d <= release && ahead > 0 ? { i: ahead, f: (d - marks[ahead - 1][0]) / (marks[ahead][0] - marks[ahead - 1][0]) } : undefined;
+    if (!marks.length) {
+      if (!pinned()) place = onScreen();
+      return { s: 0, lift: 0 };
+    }
+    const d = y - top, i = marks.findIndex(([m]) => m > d), ahead = i < 0 ? marks.length - 1 : Math.max(1, i);
+    place = d >= -1 && d <= release && ahead > 0 ? { i: ahead, f: (d - marks[ahead - 1][0]) / (marks[ahead][0] - marks[ahead - 1][0]) } : undefined;
     let s = items.length - 1;
     if (i === 0) s = 0;
     else if (i > 0) {
