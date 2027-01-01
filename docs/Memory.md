@@ -916,3 +916,4 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 **Problem:** on phones the main lotus's stem ran through the grain lotus between projects; thinner stems crossed the frame at both sizes.
 **Change:** the stem material fades out inside the picture's box plus the frame (`depths.ts`, `scene.ts`, `picture.ts`), by the stop and the box only, so it reverses. Stems elsewhere are unchanged. During the dive, before the gallery pins, they still cross the forming picture.
 **Checked:** lint, build; 390x664 and 1440x900, both themes, at rest and mid-change, forwards and back (differences are a few drifting specks; the first position also differs by sub-pixel text placement). Not checked: a real phone.
+**Load test (60 loads against main): not run.** Chrome was open (the laptop was on mains power). No frame rate or first-frame figures for this build yet.
