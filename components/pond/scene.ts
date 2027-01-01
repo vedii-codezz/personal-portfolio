@@ -11,7 +11,7 @@ import { createSpill, createVeil, flight, opening } from "./flight";
 import { createGrains, placeGrains } from "./grains";
 import { col, free, glowTexture, rail, rng, ss, type Ctx } from "./kit";
 import { lotuses } from "./lotus";
-import type { createPictures } from "./picture";
+import type { createPictures, Picture } from "./picture";
 import type { Name, Words } from "./protocol";
 import { alpona, garlands, toran, writing } from "./shapes";
 import { cameraStops, grainSpots, heart } from "./stage";
@@ -165,6 +165,16 @@ export function createPond(ctx: Ctx, environment: Texture, pictures: ReturnType<
     lean[1] += (-dy * k - lean[1]) * ease;
   }
 
+  /** No stem crosses the picture or its frame while the gallery holds stop 1. By the stop and the box alone, so it reverses. */
+  function clearStems(t: number, picture?: Picture) {
+    const { uClear, uBox, uSoft } = green.clear;
+    uClear.value = picture ? picture.keep * ss(0.7, 0.95, t) * (1 - ss(1.05, 1.3, t)) : 0;
+    if (!picture) return;
+    const { x, y, w, h } = picture.box, edge = 28, d = ctx.dpr; // edge: the frame's reach outside the picture (CSS px)
+    uBox.value.set((x - edge) * d, (ctx.h - y - h - edge) * d, (x + w + edge) * d, (ctx.h - y + edge) * d);
+    uSoft.value = 40 * d;
+  }
+
   return {
     scene, cam,
     /** Stage one: what the bud needs. */
@@ -268,7 +278,9 @@ export function createPond(ctx: Ctx, environment: Texture, pictures: ReturnType<
         light.t.value = time;
         pollen.position.y = Math.sin(time * 0.2) * 0.12 + (above ? 0 : (cam.position.y + 4.8) * 0.85);
         pollen.rotation.y = time * 0.012;
-        grains.update(t, time, o.pour, above ? ripple(time, o.pour) : null, fog, pictures.frame(cam, ctx.w, ctx.h));
+        const picture = pictures.frame(cam, ctx.w, ctx.h);
+        clearStems(t, picture);
+        grains.update(t, time, o.pour, above ? ripple(time, o.pour) : null, fog, picture);
         water.mesh.visible = above || cam.position.y > -9;
         water.update(time, !above, o.pull);
         if (above && water.mesh.visible) water.reflect(scene, [cam, grains.group, veil.mesh, spill.sprite]);

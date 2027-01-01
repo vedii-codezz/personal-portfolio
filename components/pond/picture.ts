@@ -8,7 +8,7 @@ const DEPTH = 0.8; // how far in front of the lens the picture stands: nothing i
 const JUMP = 0.7; // s: one picture straight into a far one
 
 /** What the grains need for a frame: a into b by m, how much of it is left on screen, and the box in the world. */
-export type Picture = { a: Texture | null; b: Texture | null; m: number; keep: number; corner: Vector3; right: Vector3; down: Vector3; toward: Vector3; width: number };
+export type Picture = { a: Texture | null; b: Texture | null; m: number; keep: number; corner: Vector3; right: Vector3; down: Vector3; toward: Vector3; width: number; box: Box };
 
 /** A cover as the grains see it: cropped like the page's `object-cover object-top` (16:10), one texel per grain. */
 export async function loadPicture(url: string, cols: number, rows: number) {
@@ -27,7 +27,7 @@ export async function loadPicture(url: string, cols: number, rows: number) {
 export function createPictures() {
   const textures: (Texture | undefined)[] = [];
   let boxes: Box[] = [], goal = 0, s = 0, lift = 0, jump: { from: number; to: number; k: number } | undefined, told = "";
-  const out: Picture = { a: null, b: null, m: 0, keep: 1, corner: new Vector3(), right: new Vector3(), down: new Vector3(), toward: new Vector3(), width: 1 };
+  const out: Picture = { a: null, b: null, m: 0, keep: 1, corner: new Vector3(), right: new Vector3(), down: new Vector3(), toward: new Vector3(), width: 1, box: { x: 0, y: 0, w: 0, h: 0 } };
   const ahead = new Vector3();
 
   /** The point of the picture's plane that the canvas shows at (x, y). */
@@ -83,6 +83,7 @@ export function createPictures() {
       place(out.right, cam, x + width, y, w, h).sub(out.corner);
       place(out.down, cam, x, y + height, w, h).sub(out.corner);
       out.toward.copy(ahead).negate();
+      Object.assign(out.box, { x, y, w: width, h: height });
       return Object.assign(out, { a: a ?? b!, b: b ?? a!, m, width, keep: 1 - ss(0, 80, lift) }); // leaving, they fall away from the HTML image
     },
     /** The news for the page, only when it changes: which pictures the grains can draw and which one is formed. */

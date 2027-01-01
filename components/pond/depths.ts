@@ -1,7 +1,7 @@
 // Everything under the water: stems, light shafts, one lotus per story chapter, and the stack's plates.
 import {
   AdditiveBlending, CatmullRomCurve3, DoubleSide, Euler, ExtrudeGeometry, Group, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial,
-  NormalBlending, PlaneGeometry, Quaternion, ShaderMaterial, Shape, TubeGeometry, Vector3,
+  NormalBlending, PlaneGeometry, Quaternion, ShaderMaterial, Shape, TubeGeometry, Vector3, Vector4,
 } from "three";
 import { col, ss, type Ctx, type V3 } from "./kit";
 import { lotuses } from "./lotus";
@@ -12,9 +12,23 @@ import { wordMesh } from "./words";
 
 const curve = (points: V3[]) => new CatmullRomCurve3(points.map((p) => new Vector3(...p)));
 
-/** The material every stem shares. */
-export const stemMaterial = (dark: boolean) =>
-  new MeshPhysicalMaterial({ color: dark ? col("rust", "tan", 0.15) : col("rust"), roughness: 0.5, clearcoat: 0.4, envMapIntensity: 0.9 });
+/** The material every stem shares. It fades out inside one box of the screen (drawing-buffer pixels, y up), where
+ *  Selected Work's picture stands: uniforms rather than transparency, so no shader is rebuilt when it does. */
+export function stemMaterial(dark: boolean) {
+  const mat = new MeshPhysicalMaterial({ color: dark ? col("rust", "tan", 0.15) : col("rust"), roughness: 0.5, clearcoat: 0.4, envMapIntensity: 0.9 });
+  const clear = { uClear: { value: 0 }, uBox: { value: new Vector4() }, uSoft: { value: 1 } };
+  mat.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, clear);
+    s.fragmentShader = s.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform float uClear,uSoft;uniform vec4 uBox;")
+      .replace("#include <fog_fragment>", `#include <fog_fragment>
+        vec2 out_ = max(max(uBox.xy - gl_FragCoord.xy, gl_FragCoord.xy - uBox.zw), 0.0);
+        float gone = uClear * (1.0 - smoothstep(0.0, uSoft, length(out_)));
+        if (gone > 0.995) discard;
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, gone);`);
+  };
+  return Object.assign(mat, { clear });
+}
 
 /** A long stem from a flower or pad at the surface into the deep. back: leans away, to pass behind the grains. */
 export function stem(mat: MeshPhysicalMaterial, x: number, z: number, radius: number, sway: number, top: number, back = 0) {
