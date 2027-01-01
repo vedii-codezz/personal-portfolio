@@ -2,6 +2,10 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2027-01-01 (later): follow-up load test waiting; the three slow loads
+**Not run:** the 12-pair 1440x900 dive re-run and the six 2x loads. Another session's headless test (`node fling2.mjs`) was running.
+**Slow first frames in the stopped run** (preview 12.1s, 390x844 dark; preview 15.9s, 1280x720 light; main 16.8s, 1024x700 dark): **the log does not show the cause.** None logged a pond error or a retry, and their frame rates were normal. The log has only the total time to the first 3D frame, no network or build-step timings.
+
 ## 2027-01-01: Load test of `d1c8951` against main (stopped early, not ready to merge)
 **Stopped** at 21:40:49 by the watcher: a Chrome window opened (a support.claude.com page). 58 of 66 pairs complete; none of the six 1440x900 2x loads ran. Log: `~/pond-frames/work-grains-step2/load60-2027-01-01-stopped.log`.
 
