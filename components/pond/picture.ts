@@ -83,7 +83,9 @@ export function createPictures() {
       place(out.right, cam, x + width, y, w, h).sub(out.corner);
       place(out.down, cam, x, y + height, w, h).sub(out.corner);
       out.toward.copy(ahead).negate();
-      Object.assign(out.box, { x, y, w: width, h: height });
+      // every project's place at once, not this one's: an area that shrank with the change would let stem ends pop in and out
+      const left = Math.min(...boxes.map((q) => q.x)), top = Math.min(...boxes.map((q) => q.y));
+      Object.assign(out.box, { x: left, y: top - lift, w: Math.max(...boxes.map((q) => q.x + q.w)) - left, h: Math.max(...boxes.map((q) => q.y + q.h)) - top });
       return Object.assign(out, { a: a ?? b!, b: b ?? a!, m, width, keep: 1 - ss(0, 80, lift) }); // leaving, they fall away from the HTML image
     },
     /** The news for the page, only when it changes: which pictures the grains can draw and which one is formed. */

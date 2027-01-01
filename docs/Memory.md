@@ -2,6 +2,12 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2027-01-01: Stems fade around the gallery picture (`work-grains`, PR #14)
+**Problem:** on phones the main lotus's stem ran through the grain lotus between projects; thinner stems crossed the frame at both sizes.
+**Change:** the stem material fades out inside one area covering every project's picture plus the frame (`depths.ts`, `scene.ts`, `picture.ts`), by the stop and the box only, so it reverses. Stems elsewhere are unchanged. During the dive, before the gallery pins, they still cross the forming picture.
+**Checked:** lint, build; 390x664 and 1440x900, both themes, at rest and mid-change, forwards and back (differences are a few drifting specks; the first position also differs by sub-pixel text placement). Not checked: a real phone.
+**Load test (60 loads against main): not run.** Chrome was open (the laptop was on mains power). No frame rate or first-frame figures for this build yet.
+
 ## 2026-12-31: grain gallery, step 2 (same branch and draft pull request, not merged)
 **Built:** all five projects in the gallery; "More work" grid for a sixth onwards (tried with a temporary one, then removed); `FEATURED` in `content/work.ts` is the one number; old gallery, its CSS, the "All projects" list and `AlponaRing` removed.
 **Phones (all five):** the gallery pins at 390x664, 393x659, 412x732 and 390x844. Smaller screens get plain cards: 375x667 is 11px too tall (Assay, Finora), 360x640 31px, 375x548 130px. On the shortest four most cards leave "What I built" to the case study.
@@ -911,9 +917,3 @@ Running log of decisions, changes and open questions. Newest entries first. Upda
 **Changes:** `content/work.ts` (entry, optional `liveLabel` and `study`), `ProjectCard` (study sections and captioned images; sticky dialog heading for all projects), `SelectedWork` (label), `WorkGallery` (count comes from the project list), `globals.css` (pin 350vh → 420vh), `public/projects/assay/`, docs. Existing `#work-N` links shift by one.
 **Checked:** lint, build; pinned at 1440×900, 1280×720, 1024×700; 390×844 in both themes with reduced motion (dialog scrolls by keyboard, Escape returns focus). Toast figures matched the app on a database copy. Not checked: real phones, Safari, Firefox, screen reader.
 **Open questions:** why Marqeta was left out of the Toast average (with it, the value would be lower); Assay category, role and status are empty.
-
-## 2027-01-01: Stems fade around the gallery picture (`work-grains`, PR #14)
-**Problem:** on phones the main lotus's stem ran through the grain lotus between projects; thinner stems crossed the frame at both sizes.
-**Change:** the stem material fades out inside the picture's box plus the frame (`depths.ts`, `scene.ts`, `picture.ts`), by the stop and the box only, so it reverses. Stems elsewhere are unchanged. During the dive, before the gallery pins, they still cross the forming picture.
-**Checked:** lint, build; 390x664 and 1440x900, both themes, at rest and mid-change, forwards and back (differences are a few drifting specks; the first position also differs by sub-pixel text placement). Not checked: a real phone.
-**Load test (60 loads against main): not run.** Chrome was open (the laptop was on mains power). No frame rate or first-frame figures for this build yet.
