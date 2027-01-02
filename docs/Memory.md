@@ -2,6 +2,28 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2027-01-02 (night): step order and gallery CSS ruled out; the dive test compares different scrolls
+Local production builds, 1440x900 at 2x (the canvas renders at 1.5), 6 rounds, quiet machine, on mains, no round discarded. Rows in `~/pond-frames/work-grains-step2/`. Vedii had allowed stopping 400279 and 405372 too (done).
+
+**Step order** (`exp-steps-5.jsonl`):
+
+| Build | Median dive fps | Step at dive start → logged during the dive (grains, dpr) |
+|---|---|---|
+| `base` (branch) | 45.9 | 0 (all, 1.5) → 1 (0.6, 1.5) |
+| `c` (branch, main's order) | 45.4 | 0 → 1 (all, 1.2) |
+| `main` | 52.05 | 0 → 1 (all, 1.2) |
+| `bfix` (branch, no steps) | 45.7 | 0 throughout |
+| `mfix` (main, no steps) | 50.7 | 0 throughout |
+
+The time of the step inside the dive wasn't recorded. `c` is no faster than `base` (6.3 behind `main` by round), so the order is not the cause. `bfix` is 5.0 behind `mfix` by medians (4.85 by round): that met Vedii's first wording ("within 5 fps") only at the margin, and was not used because `c` shows the order changes nothing.
+
+**Gallery CSS** (`exp-css.jsonl`; `exp/css`: the branch's gallery kept in layout but `visibility: hidden`): `base` 45.55, `css` 45.55 (median by round 0.0), `main` 51.85. Painting the gallery is not the cause.
+
+**Found: the dive number isn't like for like.** The runner scrolls from `#work - 900` to `#work-1` in 3s. Branch: 900px (`#work-1` = `#work` = 2880). `main`: 2351px (`#work-1` = 4331), reaching its opaque `data-cover` gallery, where the pond pauses (`main`'s `Work.tsx`, `host.ts`). So part of `main`'s window is probably frames with no 3D drawn, and its dive takes under half the window. How much of the ~6 fps this explains is **not measured**. It affects every earlier dive comparison with `main`, 1x included. Same-path comparisons (`base`, `c`, `css`) still hold.
+
+**Verdict:** not yet "ready to merge". No site code changed.
+**Open question (Vedii):** re-run with both builds scrolling the same 900px (`#work - 900` to `#work`), about 10 minutes?
+
 ## 2027-01-02 (later): step-order test stopped on battery; still no dive numbers
 **Vedii allowed** stopping three leftover headless Chrome processes (397980, 400279, 405372) if each was unchanged and idle for a minute. Only 397980 was (blank page); it and its children were stopped. 400279 and 405372 used 11 to 13% of a core each and were left running; both showed an "All In" page, so calling all three "Chroma Lab work" was wrong.
 **Test:** started once, stopped on its first check because the laptop was on battery. Not queued again. Nothing measured; not ready to merge. The gallery CSS experiment did not run (it depends on this result).
