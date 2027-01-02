@@ -45,7 +45,7 @@ Because `wait` and `on` share one layout, the 3D never shifts it. Windows shorte
 
 **Rules of the scene:**
 - **Pauses** while something opaque covers it (`data-cover`: the gallery and the Creative Lab), in a hidden tab, and when the canvas isn't shown.
-- **Slow devices:** once everything is built, if frames average over 26ms, or over 1.15 times the screen's own pace, twice in a row (90 frames each), the resolution drops to 0.8, then 0.6.
+- **Slow devices:** once everything is built, if frames average over 26ms, or over 1.15 times the screen's own pace, twice in a row (90 frames each), the scene steps down, up to three times: first 0.6 of the grains at full resolution, then resolution 0.8, then 0.6 (`STEPS` in `pond.worker.ts`).
 - **Theme change:** the scene is redrawn in the new colours at the same scroll position. The theme bloom waits for it, 0.7s at most.
 - **Reduced motion:** a still per stop (the landing: the finished lotus), cross-faded over the change of section. No opening or dive.
 

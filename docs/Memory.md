@@ -2,6 +2,12 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2027-01-02: step-order test still not run; Motion.md slow-device rule corrected
+**Decision (Vedii):** if the step order explains the 2x dive gap (`c` close to `main`, or `bfix` within 5 fps of `mfix`), keep "grains first" and accept the slower 2x dive for the sharper picture: ready to merge. If not, run one more experiment (the new gallery CSS), report and stop; no site code changes.
+**Test not run, no dive numbers:** first on battery, then three headless Chrome processes left from another project's session stayed open for over 3 hours, so the runner never got a quiet machine. Nothing measured, so the PR is still not ready to merge.
+**Changed:** `Motion.md` "Rules of the scene" said resolution drops first; it now matches `STEPS` (grains first, then resolution).
+**Next:** close the leftover browsers, laptop on mains, then in `~/pond-frames/work-grains-step2/exp`: `systemd-inhibit --what=sleep:idle:handle-lid-switch node exp2.js ../exp-steps-4.jsonl`.
+
 ## 2027-01-01 (late night): 2x dive gap is real; cause not yet proven (not ready to merge)
 **Vercel toolbar ruled out.** Preview `d1c8951`, toolbar blocked (requested once a load, nothing received), six 1440x900 2x pairs on a quiet machine: median gap by pair **6.6 fps** (5.9 to 8.0), over the 5 fps limit. Five pairs count: one `main` load stalled downloading the worker (no 3D). Rows: `~/pond-frames/work-grains-step2/dive2x-notoolbar-2027-01-01.jsonl`.
 
