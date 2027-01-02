@@ -2,6 +2,11 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2027-01-02 (later): step-order test stopped on battery; still no dive numbers
+**Vedii allowed** stopping three leftover headless Chrome processes (397980, 400279, 405372) if each was unchanged and idle for a minute. Only 397980 was (blank page); it and its children were stopped. 400279 and 405372 used 11 to 13% of a core each and were left running; both showed an "All In" page, so calling all three "Chroma Lab work" was wrong.
+**Test:** started once, stopped on its first check because the laptop was on battery. Not queued again. Nothing measured; not ready to merge. The gallery CSS experiment did not run (it depends on this result).
+**Next:** laptop on mains, close the two remaining headless browsers and Chrome, then in `~/pond-frames/work-grains-step2/exp`: `systemd-inhibit --what=sleep:idle:handle-lid-switch node exp2.js ../exp-steps-5.jsonl`.
+
 ## 2027-01-02: step-order test still not run; Motion.md slow-device rule corrected
 **Decision (Vedii):** if the step order explains the 2x dive gap (`c` close to `main`, or `bfix` within 5 fps of `mfix`), keep "grains first" and accept the slower 2x dive for the sharper picture: ready to merge. If not, run one more experiment (the new gallery CSS), report and stop; no site code changes.
 **Test not run, no dive numbers:** first on battery, then three headless Chrome processes left from another project's session stayed open for over 3 hours, so the runner never got a quiet machine. Nothing measured, so the PR is still not ready to merge.
