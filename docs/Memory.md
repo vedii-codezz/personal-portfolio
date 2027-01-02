@@ -2,6 +2,18 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2027-01-02 (night, last): the 2x dive passes on an equal scroll: ready to merge
+**Decision (Vedii):** re-run with both builds scrolling the same 900px (`#work - 900` to `#work`). Local production builds, 1440x900 at 2x, 6 rounds, quiet machine, on mains, none discarded (`exp-same900.jsonl`, runner `exp/exp4.js`).
+
+| Build | Median dive fps | By round, against the branch |
+|---|---|---|
+| Branch (`base`) | 45.4 | |
+| `main` | 42.95 | -3.3, -3.0, -1.3, -1.9, -3.0, -1.0 |
+
+The branch is **2.45 fps faster** than `main` (median by round). The 6 to 6.6 fps gap came from the test: `main`'s window ran on into its solid gallery, where the pond pauses. Earlier "2x dive too slow" and "not ready" entries are superseded. The 1x dive passed even with that flaw, which favoured `main`.
+**Verdict: ready to merge.** Not merged (needs Vedii's say-so). Still untested: real phones, Safari, Firefox.
+**For later dive tests:** scroll both builds the same distance.
+
 ## 2027-01-02 (night): step order and gallery CSS ruled out; the dive test compares different scrolls
 Local production builds, 1440x900 at 2x (the canvas renders at 1.5), 6 rounds, quiet machine, on mains, no round discarded. Rows in `~/pond-frames/work-grains-step2/`. Vedii had allowed stopping 400279 and 405372 too (done).
 
