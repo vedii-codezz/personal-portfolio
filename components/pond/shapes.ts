@@ -59,35 +59,6 @@ const rod = (a: number[], b: number[], w: number, tint = 0): Shape => (r) => {
   const t = r(), h = r() * TAU, d = w * Math.sqrt(r()), at = (i: number) => a[i] + (b[i] - a[i]) * t;
   return [at(0) + Math.cos(h) * d, at(1) + Math.sin(h) * d * 0.6, at(2) + Math.sin(h) * d, tint];
 };
-const lathe = (profile: P2[], tint = 0): Shape => (r) => {
-  const t = r() * (profile.length - 1), i = Math.floor(t), f = t - i, a = r() * TAU, [p, q] = [profile[i], profile[i + 1]];
-  const R = p[0] + (q[0] - p[0]) * f;
-  return [Math.cos(a) * R, p[1] + (q[1] - p[1]) * f, Math.sin(a) * R, tint];
-};
-const move = (f: Shape, x: number, y: number): Shape => (r) => {
-  const p = f(r);
-  return [p[0] + x, p[1] + y, p[2], p[3]];
-};
-
-/** Assay's balance, slightly tipped. */
-export function balance(): Shape {
-  const pan = lathe([[0, 0], [0.2, 0.015], [0.33, 0.06], [0.4, 0.14], [0.42, 0.15]], 1);
-  const left = [-1.02, 1.56, 0], right = [1.02, 1.88, 0];
-  const parts: [number, Shape][] = [
-    [3, lathe([[0.62, 0], [0.62, 0.07], [0.4, 0.13], [0.3, 0.17], [0.12, 0.26]])],
-    [3, lathe([[0.06, 0.26], [0.12, 0.45], [0.06, 0.6], [0.05, 1.2], [0.09, 1.35], [0.05, 1.5], [0.06, 1.75], [0.1, 1.85], [0, 1.98]])],
-    [1.5, (r) => { const h = heap(r, 0.27); return [left[0] + h[0], left[1] - 1 + h[1], h[2], 0]; }], // the heap in the lower pan
-  ];
-  for (const end of [left, right]) {
-    const y = end[1] - 1.02;
-    parts.push([1.7, rod([0, 1.76, 0], end, 0.04)], [2.8, move(pan, end[0], y)]);
-    for (let i = 0; i < 3; i++) {
-      const a = (i / 3) * TAU + 0.5;
-      parts.push([0.55, rod(end, [end[0] + Math.cos(a) * 0.41, y + 0.15, Math.sin(a) * 0.41], 0.01, 1)]);
-    }
-  }
-  return mix(parts);
-}
 
 /* The Tech Stack garlands. */
 export type Garland = { x: number; top: number; plates: number[]; pitch: number }; // plates: their y; pitch: from one to the next

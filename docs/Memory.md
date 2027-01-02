@@ -2,6 +2,152 @@
 
 Running log of decisions, changes and open questions. Newest entries first. Update after every task.
 
+## 2027-01-02 (night, last): the 2x dive passes on an equal scroll: ready to merge
+**Decision (Vedii):** re-run with both builds scrolling the same 900px (`#work - 900` to `#work`). Local production builds, 1440x900 at 2x, 6 rounds, quiet machine, on mains, none discarded (`exp-same900.jsonl`, runner `exp/exp4.js`).
+
+| Build | Median dive fps | By round, against the branch |
+|---|---|---|
+| Branch (`base`) | 45.4 | |
+| `main` | 42.95 | -3.3, -3.0, -1.3, -1.9, -3.0, -1.0 |
+
+The branch is **2.45 fps faster** than `main` (median by round). The 6 to 6.6 fps gap came from the test: `main`'s window ran on into its solid gallery, where the pond pauses. Earlier "2x dive too slow" and "not ready" entries are superseded. The 1x dive passed even with that flaw, which favoured `main`.
+**Verdict: ready to merge.** Not merged (needs Vedii's say-so). Still untested: real phones, Safari, Firefox.
+**For later dive tests:** scroll both builds the same distance.
+
+## 2027-01-02 (night): step order and gallery CSS ruled out; the dive test compares different scrolls
+Local production builds, 1440x900 at 2x (the canvas renders at 1.5), 6 rounds, quiet machine, on mains, no round discarded. Rows in `~/pond-frames/work-grains-step2/`. Vedii had allowed stopping 400279 and 405372 too (done).
+
+**Step order** (`exp-steps-5.jsonl`):
+
+| Build | Median dive fps | Step at dive start → logged during the dive (grains, dpr) |
+|---|---|---|
+| `base` (branch) | 45.9 | 0 (all, 1.5) → 1 (0.6, 1.5) |
+| `c` (branch, main's order) | 45.4 | 0 → 1 (all, 1.2) |
+| `main` | 52.05 | 0 → 1 (all, 1.2) |
+| `bfix` (branch, no steps) | 45.7 | 0 throughout |
+| `mfix` (main, no steps) | 50.7 | 0 throughout |
+
+The time of the step inside the dive wasn't recorded. `c` is no faster than `base` (6.3 behind `main` by round), so the order is not the cause. `bfix` is 5.0 behind `mfix` by medians (4.85 by round): that met Vedii's first wording ("within 5 fps") only at the margin, and was not used because `c` shows the order changes nothing.
+
+**Gallery CSS** (`exp-css.jsonl`; `exp/css`: the branch's gallery kept in layout but `visibility: hidden`): `base` 45.55, `css` 45.55 (median by round 0.0), `main` 51.85. Painting the gallery is not the cause.
+
+**Found: the dive number isn't like for like.** The runner scrolls from `#work - 900` to `#work-1` in 3s. Branch: 900px (`#work-1` = `#work` = 2880). `main`: 2351px (`#work-1` = 4331), reaching its opaque `data-cover` gallery, where the pond pauses (`main`'s `Work.tsx`, `host.ts`). So part of `main`'s window is probably frames with no 3D drawn, and its dive takes under half the window. How much of the ~6 fps this explains is **not measured**. It affects every earlier dive comparison with `main`, 1x included. Same-path comparisons (`base`, `c`, `css`) still hold.
+
+**Verdict:** not yet "ready to merge". No site code changed.
+**Open question (Vedii):** re-run with both builds scrolling the same 900px (`#work - 900` to `#work`), about 10 minutes?
+
+## 2027-01-02 (later): step-order test stopped on battery; still no dive numbers
+**Vedii allowed** stopping three leftover headless Chrome processes (397980, 400279, 405372) if each was unchanged and idle for a minute. Only 397980 was (blank page); it and its children were stopped. 400279 and 405372 used 11 to 13% of a core each and were left running; both showed an "All In" page, so calling all three "Chroma Lab work" was wrong.
+**Test:** started once, stopped on its first check because the laptop was on battery. Not queued again. Nothing measured; not ready to merge. The gallery CSS experiment did not run (it depends on this result).
+**Next:** laptop on mains, close the two remaining headless browsers and Chrome, then in `~/pond-frames/work-grains-step2/exp`: `systemd-inhibit --what=sleep:idle:handle-lid-switch node exp2.js ../exp-steps-5.jsonl`.
+
+## 2027-01-02: step-order test still not run; Motion.md slow-device rule corrected
+**Decision (Vedii):** if the step order explains the 2x dive gap (`c` close to `main`, or `bfix` within 5 fps of `mfix`), keep "grains first" and accept the slower 2x dive for the sharper picture: ready to merge. If not, run one more experiment (the new gallery CSS), report and stop; no site code changes.
+**Test not run, no dive numbers:** first on battery, then three headless Chrome processes left from another project's session stayed open for over 3 hours, so the runner never got a quiet machine. Nothing measured, so the PR is still not ready to merge.
+**Changed:** `Motion.md` "Rules of the scene" said resolution drops first; it now matches `STEPS` (grains first, then resolution).
+**Next:** close the leftover browsers, laptop on mains, then in `~/pond-frames/work-grains-step2/exp`: `systemd-inhibit --what=sleep:idle:handle-lid-switch node exp2.js ../exp-steps-4.jsonl`.
+
+## 2027-01-01 (late night): 2x dive gap is real; cause not yet proven (not ready to merge)
+**Vercel toolbar ruled out.** Preview `d1c8951`, toolbar blocked (requested once a load, nothing received), six 1440x900 2x pairs on a quiet machine: median gap by pair **6.6 fps** (5.9 to 8.0), over the 5 fps limit. Five pairs count: one `main` load stalled downloading the worker (no 3D). Rows: `~/pond-frames/work-grains-step2/dive2x-notoolbar-2027-01-01.jsonl`.
+
+**Local production builds, 2x dive, 6 rounds** (`exp-dive2x-2027-01-01.jsonl`, same folder):
+
+| Build | Median dive fps | Against the branch, by round |
+|---|---|---|
+| branch, unchanged | 45.3 | |
+| stem fade off | 45.3 | 0.0 |
+| grains not formed into the picture until the pin (still drawn) | 45.9 | +0.7 |
+| `main` | 51.7 | +6.5 |
+
+So the gap shows locally, and **neither the stem fade nor the picture grains causes it**.
+
+- **Next suspect, from reading the code, not measured:** the slow-device steps in `pond.worker.ts`. `main` lowers resolution first (`[1, 0.8, 0.6]`); the branch drops grains first and keeps full resolution (`STEPS`). The 2x opening is about 29 fps on both, so the order may decide how many pixels the dive draws.
+- **Test ready, not run:** the laptop went onto battery at 23:37:58, before the first load. Builds in `~/pond-frames/work-grains-step2/exp/` (`base`, `c` = branch with `main`'s order, `main`, `bfix` and `mfix` = stepping off), each logging its steps; runner `exp/exp2.js`.
+- No site code changed or committed. Not checked: a real phone.
+
+## 2027-01-01 (night): dive re-run and 2x loads: not ready to merge
+Replaces the two "not ready / waiting" entries below. Preview `d1c8951` against main, 1440x900, real GPU, quiet machine (2 clean minutes first; no pair discarded). Rows: `~/pond-frames/work-grains-step2/dive12-2027-01-01.jsonl`.
+
+**Dive, 12 pairs (order swapped each pair):** median fps preview **51.7**, main **55.9**; median gap between pairs **4.3 fps** (3.0 to 4.9, slower in all 12). Within the 5 fps limit.
+
+| 2x, 6 loads each | preview | main |
+|---|---|---|
+| 3D shown | 6/6 | 6/6 |
+| First frame, median (slowest) | 1462ms (2073) | 1586ms (1774) |
+| Opening fps, median | 29.0 | 29.2 |
+| Dive fps, median | **46.2** | **51.9** |
+| Selected Work fps, median | 59.6 | 59.8 |
+
+- "Clearly slower" was set before the run as more than 5 fps behind. The 2x dive is 5.7 behind (6.0 median by pair, all 6 pairs 5.6 to 6.6). Opening, work and first frame match main.
+- **Likely cause, not confirmed:** drawing this PR adds during the dive (the stem fade shader, the grain picture forming). Not split. One other difference: every preview load asked for the Vercel toolbar (`vercel.live`), main never did, so part of the gap may be that.
+- The opening is about 29 fps at 2x on **both** builds.
+- No code changed. Not checked: a real phone.
+
+## 2027-01-01 (later): follow-up load test waiting; the three slow loads
+**Not run:** the 12-pair 1440x900 dive re-run and the six 2x loads. Another session's headless test (`node fling2.mjs`) was running.
+**Slow first frames in the stopped run** (preview 12.1s, 390x844 dark; preview 15.9s, 1280x720 light; main 16.8s, 1024x700 dark): **the log does not show the cause.** None logged a pond error or a retry, and their frame rates were normal. The log has only the total time to the first 3D frame, no network or build-step timings.
+
+## 2027-01-01: Load test of `d1c8951` against main (stopped early, not ready to merge)
+**Stopped** at 21:40:49 by the watcher: a Chrome window opened (a support.claude.com page). 58 of 66 pairs complete; none of the six 1440x900 2x loads ran. Log: `~/pond-frames/work-grains-step2/load60-2027-01-01-stopped.log`.
+
+| 58 loads each | preview | main |
+|---|---|---|
+| 3D shown | 58 | 58 |
+| First frame, median | 1553ms | 1554ms |
+| First frame, slowest (next) | 15932ms (12097) | 16822ms (4314) |
+
+Median fps, preview / main (opening, dive, Selected Work; 8 or 9 loads a size):
+
+| Size | Opening | Dive | Work |
+|---|---|---|---|
+| 1440x900 | 50 / 49 | **51 / 55** | 60 / 60 |
+| 1280x720 | 58 / 58 | 56 / 57 | 60 / 60 |
+| 1024x700 | 59 / 60 | 58 / 59 | 60 / 60 |
+| 390x844 | 58 / 60 | 55 / 58 | 60 / 60 |
+| 412x732 | 58 / 59 | 54 / 56 | 60 / 60 |
+| 393x659 | 58 / 58 | 58 / 58 | 60 / 60 |
+| 390x664 | 58 / 59 | 58 / 58 | 60 / 60 |
+
+- The dive at 1440x900 was lower than main in 7 of 9 pairs. Not confirmed by a re-run (stopped), cause not looked into. 390x844 is slightly lower too.
+- One preview load (393x659 dark) stalled downloading the worker and recovered on the retry. Main logged one lost context.
+- Low single results appear on both builds in the later pairs; another session's headless test started at 21:39:56.
+
+## 2027-01-01: Stems fade around the gallery picture (`work-grains`, PR #14)
+**Problem:** on phones the main lotus's stem ran through the grain lotus between projects; thinner stems crossed the frame at both sizes.
+**Change:** the stem material fades out inside one area covering every project's picture plus the frame (`depths.ts`, `scene.ts`, `picture.ts`), by the stop and the box only, so it reverses. Stems elsewhere are unchanged. During the dive, before the gallery pins, they still cross the forming picture.
+**Checked:** lint, build; 390x664 and 1440x900, both themes, at rest and mid-change, forwards and back (differences are a few drifting specks; the first position also differs by sub-pixel text placement). Not checked: a real phone.
+
+## 2026-12-31: grain gallery, step 2 (same branch and draft pull request, not merged)
+**Built:** all five projects in the gallery; "More work" grid for a sixth onwards (tried with a temporary one, then removed); `FEATURED` in `content/work.ts` is the one number; old gallery, its CSS, the "All projects" list and `AlponaRing` removed.
+**Phones (all five):** the gallery pins at 390x664, 393x659, 412x732 and 390x844. Smaller screens get plain cards: 375x667 is 11px too tall (Assay, Finora), 360x640 31px, 375x548 130px. On the shortest four most cards leave "What I built" to the case study.
+**Checked (localhost, production build):** images within 1px; text at least 5.2:1; forward and back differ by 0.6 at most; jumps play no project in between; nothing moves on a resize with the same `100svh`; links, keyboard, deep links, reduced motion, no WebGL, a blocked cover, the 3D failing mid-change.
+**Fixed after review:** the lotus's bottom petals were thinner (a float hash; now an integer hash); a real resize could leave the reader part-way into a change (now put back on the same project and point; turning a phone to landscape and back keeps the project); on short phones the grains' box could reach the text between a full and a 75% picture.
+**Rechecked after those, all seven sizes, both themes:** alignment, contrast, reversal, links, keyboard, give-up, deep links, fast and backward scrolling.
+**Not done:** the 60-load test (laptop on battery, Chrome open). Script: `~/pond-frames/work-grains-step2/load60.js`. Frame rates on the final build against `main` are part of it.
+**Open:** a real phone, Safari, Firefox; merge.
+
+## 2026-12-31: the lotus is made of grains (branch `work-grains`, draft pull request, not merged)
+**Change (Vedii):** the change between projects fades to the palette before anything moves, and passes through a round, symmetrical lotus of separate grains with a clear centre. Checked: forward and back differ by 0.6 at most (mean pixel value); images still line up within 1px.
+**Decisions (Vedii):** Finora uses the proposed short text; short phones keep the grain gallery.
+
+## 2026-12-29 (later): step 1 fixes (Vedii's five points; same branch and draft pull request)
+**Bug:** a `//` comment inside the shader string hid `fly=sin(g*3.14159);`, so no grain flew in an arc anywhere. Comments for that shader now live above it. From My Story to Contact the grains match `main` again.
+**Frame:** a thin line, even scallops, a five-petal lotus at each corner, spaced by index (the old one was placed by a float hash, which clumped).
+**Change:** a curved sweep through a two-ringed lotus swirl, inside the picture's box, a function of scroll alone (reverses exactly; a jump back runs it backwards).
+**Text:** "What I built" always shows: Stack goes, then the short version (`builtShort`, Aptly's in Vedii's words), then a smaller picture; a screen still too short gets plain stacked cards (390x664 does; 390x740 pins). Finora's short version is proposed, not committed. Assay keeps `cover.webp`.
+**Short phones:** 390x664 is about what a common iPhone shows in Safari with its bars, and the pin is sized in `svh`, so many phones probably get plain cards and no grain gallery. Vedii to decide.
+**Measured:** 1x: 60fps in Work, dive 52 to 59 (`main` 51 to 58). 2x: 60fps in Work after the automatic steps. 2x dive on a quiet machine: 1440x900 44 to 48 (`main` 46 to 48), 1280x720 47 to 49 (`main` 46 to 49); 1440x900 reached step 2 (fewer grains, resolution 0.8) in 3 of 4 dives, `main` in 1 of 4. After the last swirl tuning the machine was busier and both builds read lower (1440 dive 35 to 39, `main` 38 to 40; 1280 41 to 43, `main` 44 to 49). Text at least 4.99:1; images line up within 1px.
+**Open:** Finora's short text; whether plain cards on very short phones is acceptable; real phone, Safari, Firefox not tried.
+
+## 2026-12-29: grain gallery, step 1 (branch `work-grains`, draft pull request, not merged)
+**Built:** Assay and Aptly form in grains over their HTML images in one pinned track (`--per` 150svh: 0.9 resting, 0.6 changing); the other three are plain cards below. Behaviour in `Motion.md`.
+**Changed from the approved plan:** one shared pinned track, not a section per project (with 0.6 screens to change, per-project pins would move the image mid-swap). The grain balance and floating covers are already gone; `WorkGallery.tsx`, its CSS and `SelectedWork.tsx` are unused and go in step 2.
+**Fit (all five, tried):** everything at 1440x900; Finora drops Stack at 1280x720; Aptly and Finora at 1024x700; at 390x844 Assay, Veyra, Luma drop Stack, Aptly and Finora also "What I built".
+**Measured (localhost, Intel integrated graphics, mains):** images line up within 1px at 4 sizes, 2 themes, DPR 1/1.5/2; Selected Work 60fps at 1x and 2x; first 3D frame 0.87s, same as `main`; text at least 4.86:1.
+**Quality steps (same on `main` in the opening and dive):** none at 1x, at 1024 2x (once in one of two runs) or at 390 2x. 1280 2x: fewer grains (step 1) by Selected Work. 1440 2x: step 2 (fewer grains, resolution 0.8), after the opening (41 to 46fps) and dive (42 to 49fps). Dive fps: 1x 52 to 60, 2x 44 to 58; `main` 50 to 58 and 42 to 55.
+**Fixed after review:** giving up the 3D kept Assay on screen whatever the reader was on (`.gw-from` added to `pondOff`); the heading's patch swept across the picture on the way in (the bar now fades in at the pin, `--enter`).
+**Open:** Vedii picks Assay's picture (`cover.webp` or `valuation.webp`); no project has a status, so none shows; a real phone, Safari and Firefox not tried. `.next/cache/images` held the old Aptly cover locally (cleared); production was current.
+
 ## 2026-12-29: 200 cold production loads to catch the missing 3D (no code changed)
 **Setup:** 1440x900, a fresh headless browser per load, one at a time, mains, 16 minutes.
 **Result:** 200 of 200 showed the 3D; no failed scripts, retries or `data-pond-error`. Page scripts had all arrived by 1.7s at worst; the 3D was on by 3.1s (median 1.6s).

@@ -42,9 +42,9 @@ In this order:
 - No Resume button for now (see Resume).
 
 ## Selected Work
-Five projects, in this order (Vedii, 2026-12-28): **1 Assay, 2 Aptly, 3 Veyra, 4 Luma, 5 Finora**. Since V2 Phase 02 they are shown as a **pinned gallery** on desktop and as stacked cards elsewhere (see `Design.md` and `Motion.md`).
+Five projects, in this order (Vedii, 2026-12-28): **1 Assay, 2 Aptly, 3 Veyra, 4 Luma, 5 Finora**, all in the grain gallery (see `Design.md` and `Motion.md`); a sixth or later goes in the "More work" grid.
 
-**Gallery card (always visible):** chapter marker ("Project 01"), title, one-line outcome (`oneLine`, falling back to the tagline until Vedii fills it), category, role, "Team project" or "Solo project", a status chip (Shipped or Prototype), and two actions: **GitHub** and **Live**. Under that: **Problem, What I built (or What the team built), My contribution, Stack**, and **Results** only when there is a real result. Then the button **Read the case study**.
+**Gallery card:** "Project 01", title, one-line outcome (`oneLine`, falling back to the tagline until Vedii fills it), category, role, "Team project" or "Solo project", a status chip (Shipped or Prototype), **My contribution**, **What I built (or What the team built)**, **Stack**, **GitHub**, **Live** and **Read the case study**. Plain (unpinned) cards also show **Problem**, and **Results** when there is a real result. What a short screen leaves to the case study is in `Rules.md`.
 
 **Case study panel:** Problem, What I built, Planned, not built yet (Luma), My contribution, Technical decisions, Architecture, Results, Limitations, Stack, then the real desktop and mobile screenshots. A project with a `study` (Assay) shows that instead. Only facts from the project READMEs or Vedii's own fields. An unknown field shows nothing in production (no heading, no "TODO").
 
@@ -52,7 +52,7 @@ Five projects, in this order (Vedii, 2026-12-28): **1 Assay, 2 Aptly, 3 Veyra, 4
 
 **Visuals (V2 Phase 02):** real screenshots of each project's public live page only (no logins), captured with Playwright on 2026-12-10 at 1440×900 (the 16:10 cover, also the poster for a future demo) and 390×844, saved as WebP in `public/projects/<slug>/` (`cover.webp`, `mobile.webp`, each under 120 KB, no metadata). A project without a usable capture shows an honest labelled placeholder: **"Screenshot coming"**. Never a made-up interface, never the old abstract `ProjectMark`. Exception (Vedii, 2026-12-28): Assay, whose app is not online (cover: its 3D still; case study: local app screenshots).
 - Real captures: Aptly, Veyra, Luma, Finora.
-- **Demo loop (optional):** `demo` takes a silent 6 to 10s WebM or MP4 that Vedii provides; it uses the cover as its poster and plays only while its project is active.
+- **Demo loop (optional):** `demo` takes a silent 6 to 10s WebM or MP4 that Vedii provides; it uses the cover as its poster and has its own controls (it does not play by itself).
 
 **Unknown fields:** shown as a dashed TODO in `npm run dev`, left out entirely in production.
 
@@ -85,6 +85,8 @@ Facts from Vedii, checked against the Assay repo (README, docs) and the app on a
 - **Technical decisions:** Gemini only reads the job posting; a deterministic TypeScript engine decides eligibility, so mandatory rules give the same answer every time. Missing evidence stays UNKNOWN instead of becoming FAILED. (draft from README, confirm)
 - **Architecture:** Job posting → Gemini → structured JSON → Zod validation → user review, and resume → deterministic parser → user confirms details; then deterministic core → evidence and decision → explainable report. Opportunity links are validated, fetched, extracted, structured and reviewed before analysis, with private-address and redirect checks. (draft from README, confirm)
 - **Limitations:** Dynamic or blocked job pages may need the description pasted in; universal website support is not claimed. It does not predict recruiter decisions or hiring chances. (draft from README, confirm)
+
+- **Short "What I built"** (`builtShort`, Vedii's wording, 2026-12-29; the pinned card uses it only when the full text doesn't fit): "Checks a resume against a job's requirements. Gemini reads only the job posting; fixed rules decide eligibility and show the evidence."
 
 ### 03. Veyra
 - **Area:** TODO: ask Vedii
@@ -122,6 +124,7 @@ Facts from Vedii, checked against the Assay repo (README, docs) and the app on a
 - **Live:** https://vibeforge-cyan.vercel.app/
 - **Problem:** Finance apps show charts and leave the thinking to the user, and a single-prompt AI finance app can get the arithmetic wrong. (draft from README, confirm)
 - **What the team built:** An AI "personal CFO": a multi-agent system that answers money questions with deterministic calculations, a rule-based judge that checks every recommendation, and a visible trace of which agents ran. (draft from README, confirm)
+- **Short "What the team built"** (`builtShort`, approved by Vedii 2026-12-31): "An AI “personal CFO”: agents answer money questions with fixed calculations, and a rule-based judge checks every recommendation."
 - **My contribution:** The demo video and the pitch speech. I did not work on the engineering; the code is the team's.
 - **Stack (team's):** FastAPI, Python, a multi-agent orchestrator, Groq-hosted LLM, three.js, Vercel serverless, GitHub Actions CI/CD. (draft from README, confirm)
 - **Result:** 2nd runner-up, Build with Gemma buildathon.

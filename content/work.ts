@@ -12,6 +12,8 @@ export type Project = Links & {
   tagline: Field;
   problem: Field;
   built: Field;
+  /** For the pinned card when `built` doesn't fit (the case study keeps the full text). Vedii's wording only. */
+  builtShort?: Field;
   /** Team projects must not claim the code. */
   builtLabel: "What I built" | "What the team built";
   contribution: Field;
@@ -153,6 +155,7 @@ export const projects: Project[] = [
       text: "A system that compares a profile and resume with an opportunity’s requirements. Gemini reads only the job posting, and a deterministic parser reads the resume; a deterministic TypeScript engine decides eligibility and shows the evidence, gaps, ATS risks and resume fixes.",
       draft: true,
     },
+    builtShort: { text: "Checks a resume against a job's requirements. Gemini reads only the job posting; fixed rules decide eligibility and show the evidence." },
     builtLabel: "What I built",
     contribution: { text: "Solo build." },
     stack: {
@@ -300,6 +303,7 @@ export const projects: Project[] = [
       text: "An AI “personal CFO”: a multi-agent system that answers money questions with deterministic calculations, a rule-based judge that checks every recommendation, and a visible trace of which agents ran.",
       draft: true,
     },
+    builtShort: { text: "An AI “personal CFO”: agents answer money questions with fixed calculations, and a rule-based judge checks every recommendation." },
     builtLabel: "What the team built",
     contribution: {
       text: "The demo video and the pitch speech. I did not work on the engineering; the code is the team’s.",
@@ -332,6 +336,11 @@ export const projects: Project[] = [
     demo: null,
   },
 ];
+
+// How many projects the grain gallery shows, the one place it is set; any after them go in the "More work" grid.
+const FEATURED = 5;
+export const featured = projects.slice(0, FEATURED);
+export const moreWork = projects.slice(FEATURED);
 
 export const minorProjects: MinorProject[] = [
   {

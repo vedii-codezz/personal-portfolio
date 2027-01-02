@@ -38,7 +38,7 @@ personal-portfolio/
 │   ├── SiteFooter.tsx       # lotus mark, year, social links, back to top
 │   ├── motion/              # ScrollProgress, ScrollReveal
 │   ├── pond/                # the 3D scene and the sections that stand in it (see "Component map")
-│   ├── sections/            # SelectedWork (WorkProjects) + ProjectCard + WorkGallery, CreativeLab + lab/ (ChromaMini, IteraMini, PenguMini), CopyEmail
+│   ├── sections/            # Gallery + ProjectCard + DialogFallback, CreativeLab + lab/ (ChromaMini, IteraMini, PenguMini), CopyEmail
 │   ├── typography/          # OrnamentedHeading: DEFERRED, kept unused
 │   └── illustrations/       # lotus.ts, AlponaRing
 │       └── ornaments.tsx    # Bud, Bloom, Tendril, Bindu, Flourish: DEFERRED, kept unused
@@ -66,7 +66,7 @@ Scaffold facts (Phase 1): Next.js 16.5.1, React 19.3.1, Tailwind CSS 4.3.3, Moti
 ## Page and section flow
 Single route `/`. Order top to bottom:
 1. Landing (over the pond)
-2. Selected Work (opens in the pond; then a pinned gallery on desktop, stacked cards elsewhere)
+2. Selected Work (opens in the pond; the grain gallery while the 3D runs, stacked cards otherwise)
 3. The Creative Lab (Chroma Lab, Itera, Pengu miniatures)
 4. My Story (three chapters in the pond, with the portrait)
 5. Tech Stack (19 items on garlands)
@@ -86,9 +86,9 @@ Extra route: `/type-specimen`, unlinked, excluded from the sitemap, `robots: noi
 | `pond.worker.ts` | `host.ts` (`new Worker`) | The render loop, resolution steps, software-GL check. `scene.ts` builds the scene in two stages from `grains`, `shapes`, `lotus`, `water`, `depths`, `around` and `words`; `flight.ts` turns the scroll into the opening and the dive; `stage.ts` holds the camera's stops, `flight.ts` the opening and the dive |
 | `Stop` | the pond's sections | One pinned stop (`data-stop`) |
 | `Landing`, `Work`, `Story`, `Stack`, `Reach` | `page.tsx` | Server. The five sections that stand in the pond: landing, Selected Work's opener, My Story, Tech Stack, Contact |
-| `WorkProjects` (`SelectedWork.tsx`) | `Work` | Server. `WorkGallery` around one `ProjectCard` per project, the plain "All projects" list and the dialogs |
-| `ProjectCard` | `WorkProjects` | Server. Optional `liveLabel` renames the live link; optional `study` replaces the dialog's sections and screenshots. One `<article id="work-N">`: real screenshot (or "Screenshot coming"), chapter marker, masked title, outcome, meta, status chip, GitHub / Live, the compact details and the case-study `<dialog>` |
-| `WorkGallery` | `WorkProjects` | Client. Decides pinned vs stacked (media query, reduced motion, fonts ready); one Motion `useScroll` → active index (synchronous DOM writes), progress bar, odometer, chapter buttons, parallax, tilt, deep links, demo play/pause, case-study open buttons |
+| `Gallery` | `Work` | Server. The featured projects as gallery cards (`gallery.css` pins them into one track), the "More work" grid for any others (not rendered while empty), and the case-study dialogs. How many are featured is set once, in `content/work.ts` |
+| `ProjectCard` | `Gallery` | Server. One `<article>`: real screenshot (or "Screenshot coming"), number, title, tagline, team or solo, status, contribution, what was built, stack, GitHub / Live and the case study. Optional `liveLabel` renames the live link; optional `study` replaces the dialog's sections and screenshots; optional `builtShort` is used when the full text doesn't fit |
+| `DialogFallback` | `Gallery` | Client. Opens the case study in browsers without the `command` attribute |
 | `CreativeLab` | `page.tsx` | Server. "The Creative Lab": three cards (miniature, title, summary, stack, GitHub, Live) from `content/work.ts` |
 | `ChromaMini` | `CreativeLab` | Client. Five swatches and "Generate palette" (random OKLCH palettes, 0.25s colour change) |
 | `IteraMini` | `CreativeLab` | Client. Eight-bar bubble sort; plays once in view, pauses offscreen; Pause/Play, Replay; sorted state without JS or with reduced motion |
